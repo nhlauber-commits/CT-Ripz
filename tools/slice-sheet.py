@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cut a Higgsfield grid sheet into card art files.
 
-  python3 tools/slice-sheet.py sheet.png 3x3 monsters 18 19 20 21 22 23 24 25 26
+  python3 tools/slice-sheet.py sheet.png 3x3 animals 18 19 20 21 22 23 24 25 26
 
 The sheet is a grid of paintings separated by white gutters. Cells are found from
 the gutters (not by dividing the sheet evenly), read left to right, top to bottom,

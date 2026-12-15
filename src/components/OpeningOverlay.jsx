@@ -15,6 +15,7 @@ import {
   sellOne,
   stepCard,
   closeStage,
+  IGNORE_KEYS_MS,
 } from '../state/game.js'
 import Coins from './Coins.jsx'
 import Card from './Card.jsx'
@@ -22,13 +23,23 @@ import Pack from './Pack.jsx'
 import { ROSETTE_SMALL } from '../vault/guilloche.js'
 
 const BACK = { __html: `<svg class="guil" viewBox="-420 -420 840 840" aria-hidden="true">${ROSETTE_SMALL}</svg><span>CT</span>` }
+// Touch screens have no Space bar, so the overlay talks about tapping there.
+const touch = typeof matchMedia == 'function' && matchMedia('(pointer:coarse)').matches
+// Rare (2) and better hint their rarity on the card back; Epic (3) and better get the full moment.
+const HINT = 2,
+  PEAK = 3
 
 // A pack being opened: the sealed wrapper, then the cards flipping over, then the summary.
 function packStage(st) {
   const { t, ti, tier, pulls, best, nw } = st
+  const last = pulls.length - 1
   const slot = st.flips ? (
     pulls.map((p, i) => (
-      <div key={i} className={('flip ' + st.flips[i]).trim()}>
+      <div
+        key={i}
+        className={('flip ' + st.flips[i] + (i == last && best >= PEAK ? ' peak' : '')).trim()}
+        data-r={p.c.ri >= HINT ? R[p.c.ri].id : undefined}
+      >
         <Card c={p.c} />
         <div className="back" dangerouslySetInnerHTML={BACK}></div>
         {p.isNew ? (
@@ -49,10 +60,10 @@ function packStage(st) {
           <b>
             Opening {t.name} {tier.name} pack…
           </b>
-          <span>Tap anywhere or press Space to reveal all at once</span>
+          <span>{touch ? 'Tap anywhere to reveal all at once' : 'Click anywhere or press Space to reveal all at once'}</span>
         </>
       ),
-      actions: [{ cls: 'ghost', label: 'Reveal all now (Space)', fn: revealNow }],
+      actions: [{ cls: 'ghost', label: touch ? 'Reveal all now' : 'Reveal all now (Space)', fn: revealNow }],
     }
   }
   const unsold = pulls.filter((p) => !p.isNew && !p.sold && own(p.c) > 1)
@@ -64,9 +75,12 @@ function packStage(st) {
   return {
     slot,
     r: R[best].id,
+    peak: best >= PEAK,
     result: (
       <>
-        <b>{tier.n == 1 ? `${R[best].name} — ${pulls[0].c.n}` : `Best pull: ${R[best].name} (${bestCard.n})`}</b>
+        {best >= PEAK && <span className="seal">{R[best].name} pull</span>}
+        <b>{bestCard.n}</b>
+        <span className="best-label">{tier.n == 1 ? R[best].name : `${R[best].name} · best pull`}</span>
         <span>
           {unsold.length ? (
             <>
@@ -82,14 +96,6 @@ function packStage(st) {
             `All ${nw} cards are new to your binder!`
           )}
         </span>
-        <div className="result-pills">
-          {pulls.map((p, i) => (
-            <span key={i} data-r={R[p.c.ri].id}>
-              <i></i>
-              {p.c.n} ({p.isNew ? 'New' : p.sold ? 'Sold' : '×' + own(p.c)})
-            </span>
-          ))}
-        </div>
       </>
     ),
     actions: [
@@ -107,24 +113,19 @@ function packStage(st) {
           </>
         ),
       },
-      {
+      // only offered while there is something to sell; the summary line reports what was sold
+      unsold.length && {
         cls: 'sell',
-        off: !unsold.length,
         fn: sellPackDupes,
-        label: unsold.length ? (
+        label: (
           <>
             Sell duplicates from this pack ({unsold.length}) · +<Coins n={dupeVal} />
           </>
-        ) : st.soldCount ? (
-          <>
-            Sold duplicates from this pack · +<Coins n={st.soldCoins} />
-          </>
-        ) : (
-          'No duplicates in this pack'
         ),
       },
-      { cls: 'ghost', label: 'Done', fn: closeStage },
-    ],
+      // the keyboard lands here, never on a button that spends or sells
+      { cls: 'ghost', label: 'Done', fn: closeStage, home: true },
+    ].filter(Boolean),
   }
 }
 
@@ -172,9 +173,15 @@ function cardStage(st) {
           ),
       },
       { cls: 'ghost', label: 'Next →', off: idx < 0 || idx >= tot - 1, fn: () => stepCard(1) },
-      { cls: 'ghost', label: 'Close', fn: closeStage },
+      { cls: 'ghost', label: 'Close', fn: closeStage, home: true },
     ],
   }
+}
+
+// True for a moment after the reveal ends, while a key or tap may still be meant for "reveal".
+const settling = () => {
+  const st = ui.stage
+  return !!(st && st.doneAt && Date.now() - st.doneAt < IGNORE_KEYS_MS)
 }
 
 export default function OpeningOverlay() {
@@ -183,13 +190,31 @@ export default function OpeningOverlay() {
     actions = useRef(null)
   const focus = st ? st.focus : 0
 
-  // Each new set of buttons puts the keyboard on the first one that can be pressed.
+  // Each new set of buttons puts the keyboard on a safe button: the one the player was using
+  // (Previous / Next in the card detail), else Done / Close, never one that spends or sells.
   useEffect(() => {
     if (!focus) return
     const keep = actions.current.querySelectorAll('button')[ui.stage && ui.stage.focusIdx]
-    const f = keep && !keep.disabled ? keep : actions.current.querySelector('button:not(:disabled)')
+    const f =
+      keep && !keep.disabled
+        ? keep
+        : actions.current.querySelector('button[data-home]') || actions.current.querySelector('button:not(:disabled)')
     if (f) f.focus()
   }, [focus])
+
+  // While the stage is open it is a modal dialog: the page behind can't be reached with Tab or a
+  // screen reader, and closing it puts the keyboard back where it was.
+  const open = !!st
+  useEffect(() => {
+    if (!open) return
+    const opener = document.activeElement
+    const behind = document.querySelectorAll('header, .wrap')
+    behind.forEach((el) => (el.inert = true))
+    return () => {
+      behind.forEach((el) => (el.inert = false))
+      if (opener && opener.isConnected && opener.focus) opener.focus()
+    }
+  }, [open])
 
   useEffect(() => {
     function key(e) {
@@ -197,6 +222,10 @@ export default function OpeningOverlay() {
       if (revealing() && (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape')) {
         e.preventDefault()
         revealNow()
+        return
+      }
+      if (settling() && (e.key === ' ' || e.key === 'Enter')) {
+        e.preventDefault()
         return
       }
       if (ui.stage.kind == 'card' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
@@ -238,19 +267,41 @@ export default function OpeningOverlay() {
 
   const v = !st ? null : st.kind == 'pack' ? packStage(st) : cardStage(st)
   return (
-    <div className="stage" id="stage" ref={stage} hidden={!st} onClick={click} onPointerMove={move} onPointerOut={out}>
+    <div
+      className="stage"
+      id="stage"
+      ref={stage}
+      hidden={!st}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="result"
+      onClick={click}
+      onPointerMove={move}
+      onPointerOut={out}
+    >
       <div className="stage-in">
         <div className={v ? v.slotCls || 'slot n' + st.tier.n : 'slot'} id="slot">
           {v && v.slot}
         </div>
-        {/* a div, not the <p> of pack-rip.html: the summary holds a div, which a <p> may not contain */}
-        <div className="result" id="result" aria-live="polite" data-r={v ? v.r : undefined}>
+        {/* a div, not the <p> of pack-rip.html, so the summary can hold block content */}
+        <div className={v && v.peak ? 'result peak' : 'result'} id="result" aria-live="polite" data-r={v ? v.r : undefined}>
           {v && v.result}
         </div>
         <div className="actions" id="actions" ref={actions} hidden={!v}>
           {v &&
             v.actions.map((a, i) => (
-              <button key={i} className={a.cls} type="button" disabled={!!a.off} onClick={a.fn}>
+              <button
+                key={i}
+                className={a.cls}
+                type="button"
+                disabled={!!a.off}
+                data-home={a.home ? '' : undefined}
+                onClick={(e) => {
+                  // a second tap in the instant the reveal ends was meant for "reveal", not this
+                  if (settling() && !a.home) return e.stopPropagation()
+                  a.fn()
+                }}
+              >
                 {a.label}
               </button>
             ))}

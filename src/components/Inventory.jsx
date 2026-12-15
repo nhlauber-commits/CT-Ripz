@@ -22,7 +22,7 @@ function SellAllButton() {
     sellAll()
   }
   return (
-    <button className="sell" id="sellAll" type="button" disabled={!dv} onClick={click}>
+    <button className="sell" id="sellAll" type="button" disabled={!dv} data-armed={armed ? '' : undefined} onClick={click}>
       {!dv ? (
         'No duplicates to sell'
       ) : armed ? (
@@ -41,6 +41,9 @@ function SellAllButton() {
 export default function Inventory() {
   const { cur, filter } = ui
   const search = useRef(null)
+  // on phones, sort and the ownership toggles fold away behind a Filters button
+  const [more, setMore] = useState(false)
+  const extra = (ui.sortBy !== 'num') + ui.ownedOnly + ui.dupesOnly
   const baseRarity = filter < 0 ? cur.cards : cur.cards.filter((c) => c.ri === filter)
   return (
     <>
@@ -48,12 +51,11 @@ export default function Inventory() {
         <h2>Pick a binder</h2>
         <Rack id="rackI" />
       </section>
-      <section>
+      <section className={more ? 'inv more-open' : 'inv'}>
         <div className="head">
           <h2 id="binderTitle">
             {cur.name} binder · {found(cur)}/{cur.cards.length}
           </h2>
-          <SellAllButton />
         </div>
         <div className="inv-tools">
           <div className="search-wrap">
@@ -62,7 +64,7 @@ export default function Inventory() {
               className="search"
               id="invSearch"
               type="search"
-              placeholder="Search cards in this binder by name…"
+              placeholder="Search this binder…"
               aria-label="Search cards by name"
               autoComplete="off"
               value={ui.searchQuery}
@@ -82,7 +84,16 @@ export default function Inventory() {
               ×
             </button>
           </div>
-          <label className="sort-wrap" htmlFor="invSort">
+          <button
+            className="ghost more-btn"
+            type="button"
+            aria-expanded={more}
+            aria-controls="invSort togOwned togDupes"
+            onClick={() => setMore(!more)}
+          >
+            {more ? 'Hide filters' : extra ? `Filters (${extra})` : 'Filters'}
+          </button>
+          <label className="sort-wrap more" htmlFor="invSort">
             <span className="label">Sort by</span>
             <select className="sort" id="invSort" value={ui.sortBy} onChange={(e) => setSort(e.target.value)}>
               <option value="num">Card number (#001–100)</option>
@@ -109,7 +120,7 @@ export default function Inventory() {
               )
             })}
           </div>
-          <div className="toggles" role="group" aria-label="Filter by ownership">
+          <div className="toggles more" role="group" aria-label="Filter by ownership">
             <button type="button" id="togOwned" aria-pressed={ui.ownedOnly} onClick={toggleOwned}>
               Owned only ({baseRarity.filter(own).length})
             </button>
@@ -119,6 +130,10 @@ export default function Inventory() {
           </div>
         </div>
         <Binder />
+        {/* selling touches all eight binders, so it sits apart from the filters, at the binder's foot */}
+        <div className="binder-foot">
+          <SellAllButton />
+        </div>
       </section>
     </>
   )

@@ -43,10 +43,10 @@ export default function Binder() {
         own(c) ? (
           <Cell key={c.key} c={c} navList={ownedInView} />
         ) : (
-          <div key={c.key} className="slotc" data-r={R[c.ri].id}>
-            <b>?</b>
+          // a missing card is a quiet engraved outline: its number and a small rarity mark
+          <div key={c.key} className="slotc" data-r={R[c.ri].id} role="img" aria-label={`${num(c)}, ${R[c.ri].name}, not found yet`}>
             <span>{num(c)}</span>
-            <i>{R[c.ri].name}</i>
+            <i aria-hidden="true"></i>
           </div>
         ),
       )}

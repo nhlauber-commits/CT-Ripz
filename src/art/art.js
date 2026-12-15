@@ -18,6 +18,8 @@ const sk=(x,y,s,f,o='')=>P(`M${x},${fx(y-s)}Q${x},${y} ${fx(x+s)},${y}Q${x},${y}
 const GLASS='rgba(255,255,255,.26)';
 
 const M={
+/* animals: one paw print for every card, a filler until the painted art arrives */
+paw:x=>E(100,100,27,22,x.c)+E(64,74,10,14,x.c)+E(87,55,10.5,15,x.c)+E(113,55,10.5,15,x.c)+E(136,74,10,14,x.c)+E(92,92,9,6,x.l,op(.45)),
 /* drugs */
 cup:x=>L('M124,74q20,0 20,15t-20,15',x.c,7)+B(70,62,54,54,9,x.c)+E(97,65,24,5,x.d)+B(76,82,6,24,3,x.l,op(.6))+L('M84,52q-7,-9 0,-18M98,52q-7,-9 0,-18M112,52q-7,-9 0,-18',W,3,op(.7)),
 pill:x=>x.r()<.55?G('rotate(-35 100 80)',B(56,62,88,36,18,x.c)+P('M100,62h26a18,18 0 0 1 0,36h-26z',PAPER)+B(64,67,30,6,3,W,op(.5))+L('M100,62v36',K,1.5,op(.35))):C(100,82,37,x.d)+C(100,80,36,PAPER)+C(100,80,36,'none',st(x.c,6))+L('M76,80h48',x.d,3)+E(88,63,12,5,W,op(.9)),
@@ -75,6 +77,7 @@ astro:x=>C(100,25,6,'none',st(GOLD,3))+C(100,82,45,GOLD)+C(100,82,39,'#23303b')+
 kaaba:x=>E(100,128,52,6,'#000',op(.3))+P('M62,58l32,-12l46,10l-32,12z','#2c333a')+P('M62,58l46,10v56l-46,-12z','#14181d')+P('M108,68l32,-12v54l-32,14z','#1f252b')+P('M62,72l46,10v9l-46,-10z',GOLD)+P('M108,82l32,-12v9l-32,12z',GD)+P('M78,116v-22l12,2.6v22.4z',GOLD)
 };
 M.pillar=M.star;
+'farm pet bird bug wild sea reptile safari jungle polar'.split(' ').forEach(k=>M[k]=M.paw);
 const ball=(x,cx,cy,sc)=>G(`translate(${cx} ${cy}) scale(${sc}) translate(-100 -80)`,M[x.k](x));
 const bat=B(95,20,10,86,5,'#c9975b')+B(96,104,8,22,3,'#8a5a2b')+B(94,124,12,5,2,'#8a5a2b');
 const PROP={
@@ -93,39 +96,6 @@ const sport=x=>{
 };
 const UPRIGHT=new Set('mosque arch kaaba screen vault chart palm astro star pillar coin beads'.split(' '));
 const STRETCH=new Set('bottle juice cup flask mush crystal battery dispo pod tank mod lantern arch mosque phone screen cable herb leaf'.split(' '));
-
-function monster(x){
-  const r=x.r,el=x.k,ri=x.ri,p={fire:[14,88,56],water:[208,78,56],leaf:[128,55,46],bug:[78,62,46],bolt:[48,95,56],ice:[192,70,74],rock:[28,22,52],ghost:[266,48,62],wind:[172,42,70],dragon:[348,70,50],star:[285,70,62]}[el];
-  const h=p[0]+r()*26-13,c=hsl(h,p[1],p[2]),d=hsl(h,p[1],p[2]-20),l=hsl(h,p[1]-10,Math.min(p[2]+22,92));
-  const w=fx(30+r()*10+ri*2.5),hh=fx(28+r()*10+ri*2.5),cx=100,cy=92-ri,top=fx(cy-hh),bot=fx(cy+hh);
-  let b='',s='';
-  if(el=='wind'||el=='dragon'||el=='star'||(el=='bug'&&r()<.6)){const ws=fx(w*.5+22+ri*2);b+=mir(P(`M${fx(cx-w+8)},${cy-4}q${fx(-ws*.5)},${fx(-hh)} ${-ws},${fx(-hh*.7)}q${fx(ws*.1)},${fx(hh*.5)} ${fx(ws*.25)},${fx(hh*.55)}q${fx(-ws*.05)},${fx(hh*.3)} ${fx(ws*.3)},${fx(hh*.45)}z`,d))}
-  if(el!='ghost'){const tx=fx(cx+w+18),ty=fx(cy+hh*.5-16);b+=L(`M${fx(cx+w-8)},${fx(cy+hh*.5)}q22,6 26,-16`,d,7);b+=el=='fire'?C(tx,ty-4,8,'#ff9a2e')+C(tx,ty-3,4,'#ffe24a'):el=='bolt'?P(`M${tx},${ty-14}l-8,11h6l-3,10l10,-13h-6z`,'#ffe24a'):C(tx,ty,5,l);b+=E(fx(cx-w*.45),bot-1,9,5,d)+E(fx(cx+w*.45),bot-1,9,5,d)}
-  const e=el=='dragon'?2:el=='bug'?3:(el=='rock'||el=='ghost'||el=='ice')?4:Math.floor(r()*4);
-  if(e==0)b+=mir(P(`M${fx(cx-w*.8)},${fx(cy-hh*.5)}l-5,-24l22,10z`,c)+P(`M${fx(cx-w*.8+2)},${fx(cy-hh*.5-4)}l-3,-13l12,6z`,l));
-  if(e==1)b+=mir(C(fx(cx-w*.7),top+8,10,c)+C(fx(cx-w*.7),top+8,5,l));
-  if(e==2)s+=mir(P(`M${fx(cx-w*.5)},${top+9}q-11,-14 -2,-27q2,14 13,20z`,'#f4ead2'));
-  if(e==3)b+=mir(L(`M${cx-9},${top+4}q-10,-16 -20,-18`,d,3)+C(cx-30,top-14,4,l));
-  s=(el=='ghost'?P(`M${fx(cx-w)},${cy}a${w},${hh} 0 0 1 ${fx(2*w)},0v${fx(hh*.85)}q${fx(-w/3)},-12 ${fx(-w*2/3)},0t${fx(-w*2/3)},0t${fx(-w*2/3)},0z`,c):el=='rock'?(()=>{let q='';for(let i=0;i<9;i++){const a=i*40*Math.PI/180,k=.86+r()*.2;q+=fx(cx+w*k*Math.cos(a))+','+fx(cy+hh*k*Math.sin(a))+' '}return`<polygon points="${q}" fill="${c}" stroke="${c}" stroke-width="7" stroke-linejoin="round"/>`})():E(cx,cy,w,hh,c))+s;
-  s+=E(cx,fx(cy+hh*.38),fx(w*.6),fx(hh*.48),l,op(.75));
-  if(r()<.5)s+=C(fx(cx-w*.55),fx(cy-hh*.5),4,d,op(.5))+C(fx(cx+w*.6),fx(cy-hh*.35),3,d,op(.5))+C(fx(cx+w*.4),fx(cy-hh*.62),2.5,d,op(.5));
-  if(el=='fire')s+=P(`M${cx},${top-22}q15,14 7,27q-7,7 -14,0q-9,-11 7,-27z`,'#ff9a2e')+P(`M${cx},${top-10}q7,7 3,13q-3,3 -6,0q-4,-5 3,-13z`,'#ffe24a');
-  if(el=='leaf')s+=L(`M${cx},${top+4}v-12`,'#2e7d3a',3)+P(`M${cx},${top-8}q-16,-14 -22,0q10,8 22,0z`,'#49b85a')+P(`M${cx},${top-8}q16,-14 22,0q-10,8 -22,0z`,'#6fd07c');
-  if(el=='water')s+=P(`M${cx-10},${top+6}q10,-26 22,-22q-6,10 -2,22z`,d)+C(cx+26,top-6,3,l)+C(cx+33,top+6,2,l);
-  if(el=='ice')s+=P(`M${cx-18},${top+10}l6,-22l7,19z`,'#e8fbff')+P(`M${cx-5},${top+5}l5,-28l6,27z`,W)+P(`M${cx+8},${top+8}l7,-20l5,22z`,'#e8fbff');
-  if(el=='bolt')s+=P(`M${cx+4},${top-24}l-12,16h8l-4,14l14,-18h-8z`,'#ffe24a');
-  if(el=='rock')s+=C(cx-12,top+5,8,d)+C(cx+9,top+2,10,d)+C(cx+6,top-1,4,l,op(.5));
-  if(el=='ghost')s+=C(cx+w+8,cy-hh*.6,4,l,op(.7))+C(cx+w+16,fx(cy-hh*.9),2.5,l,op(.5));
-  if(el=='wind')s+=L(`M${cx-12},${top-4}q12,-14 22,-4t-8,8`,W,3,op(.8));
-  if(el=='dragon')s+=P(`M${cx-12},${top+6}l5,-14l5,12l5,-16l5,16l5,-12l4,14z`,d);
-  if(el=='star')s+=E(cx,top-8,24,6,'none',st(GOLD,3))+sk(cx-w-8,top+6,5,W)+sk(cx+w+10,top+18,4,W);
-  const ey=fx(cy-hh*.18),ex=fx(w*.4),er=fx(5.5+r()*3);
-  if(r()<.1)s+=C(cx,ey,er+4,W)+C(cx,ey+1,er*.6+2,K)+C(cx-2,ey-2,2,W);
-  else{s+=mir(C(fx(cx-ex),ey,er,W)+C(fx(cx-ex+1),fx(ey+1),fx(er*.58),K)+C(fx(cx-ex-1),fx(ey-1.5),fx(er*.22),W));if(ri>=2)s+=mir(L(`M${fx(cx-ex-er)},${fx(ey-er-4)}l${fx(er*1.9)},5`,K,2.6));else s+=mir(E(fx(cx-ex-er),fx(ey+er+4),4,2.5,'#ff8fa3',op(.6)))}
-  const my=fx(cy+hh*.3);
-  s+=ri>=3?P(`M${cx-11},${my-2}q11,15 22,0z`,'#3a0d14')+mir(P(`M${cx-8},${my-1}l3,7l3,-6z`,W)):L(`M${cx-7},${my}q7,7 14,0`,K,2.5)+(ri==2?mir(P(`M${cx-6},${my+2}l2.5,6l2.5,-5z`,W)):'');
-  return b+s;
-}
 
 function car(x){
   const r=x.r,S={hatch:[42,158,110,93,75,46,60,104,128,3,10.5],sedan:[28,172,110,94,77,54,76,110,132,3,10.5],coupe:[28,172,110,95,80,40,84,108,132,3,11],suv:[34,166,107,86,63,38,48,108,128,2,13],classic:[26,174,110,95,80,50,72,96,112,2,11],super:[24,176,111,97,84,38,82,100,134,5,12],hyper:[22,178,111,98,86,34,80,100,138,4,12]}[x.k];
@@ -154,7 +124,6 @@ function motif(c){
   const t=c.t,r=rng(hash(c.n)+1),H=t.h[hash(c.n)%t.h.length]+170+r()*60;
   const x={r,k:c.k,ri:c.ri,n:c.n,id:'a'+t.i+'_'+c.i,c:hsl(H,78,60),d:hsl(H,70,40),l:hsl(H,90,80)};
   if(c.ri==4){x.c=GOLD;x.d=GD;x.l='#fff3b0'}
-  if(t.id=='monsters')return c.m=monster(x);
   if(t.id=='cars')return c.m=car(x);
   if(t.id=='sports')return c.m=sport(x);
   // same base drawing per category, so vary size, proportions and lean per card
@@ -180,10 +149,10 @@ function art(c){
   for(let i=0;i<50;i++)s+=C(rn(0,200),rn(0,280),rn(.3,1.5),pick(INK),op(rn(.4,1)));
   s+=E(100,198,74,7,'#000',op(.55));
   if(ri==4)s+=C(100,140,86,'none',st(GOLD,1.6)+' stroke-dasharray="2 6" '+op(.9));
-  s+=`<g filter="url(#lit)" transform="translate(100 142) scale(${t.id=='monsters'?1.12:1.22}) translate(-100 -82)">${motif(c)}</g>`;
+  s+=`<g filter="url(#lit)" transform="translate(100 142) scale(1.22) translate(-100 -82)">${motif(c)}</g>`;
   for(let i=[0,2,4,7,10][ri];i>0;i--){const a=r()*6.283,q=rn(70,110);s+=sk(fx(100+q*.9*Math.cos(a)),fx(140+q*Math.sin(a)),rn(3,8),ri==4?'#fff3b0':W,op(.95))}
   return c.svg=`<svg viewBox="0 0 200 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${d}</defs><rect width="200" height="280" fill="url(#${id}g)"/>${s}</svg>`;
 }
 const emblem=t=>`<svg viewBox="10 0 180 160" aria-hidden="true"><g filter="url(#lit)">${motif(t.cards.find(c=>c.n==t.em))}</g></svg>`;
 
-export { art, motif, monster, car, sport, M, PROP, emblem }
+export { art, motif, car, sport, M, PROP, emblem }

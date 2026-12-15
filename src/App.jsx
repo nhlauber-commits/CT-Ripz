@@ -6,6 +6,7 @@ import TopBar from './components/TopBar.jsx'
 import Home from './components/Home.jsx'
 import Store from './components/Store.jsx'
 import Inventory from './components/Inventory.jsx'
+import Stats from './components/Stats.jsx'
 import OpeningOverlay from './components/OpeningOverlay.jsx'
 import Toast from './components/Toast.jsx'
 
@@ -28,6 +29,9 @@ export default function App() {
         </div>
         <div className="view" id="v-inv" hidden={view != 'inv'}>
           {view == 'inv' && <Inventory />}
+        </div>
+        <div className="view" id="v-stats" hidden={view != 'stats'}>
+          {view == 'stats' && <Stats />}
         </div>
       </div>
       <OpeningOverlay />

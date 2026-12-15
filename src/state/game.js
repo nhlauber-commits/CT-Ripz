@@ -30,7 +30,7 @@ T.forEach((t) => t.cards.forEach((c) => (BY[c.key] = c)))
 // What the screen is showing. stage is null, a pack being opened, or one card in detail.
 export const ui = {
   cur: T.find((t) => t.id === S.theme) || T[0],
-  view: ['home', 'store', 'inv'].includes(S.view) ? S.view : 'home',
+  view: ['home', 'store', 'inv', 'stats'].includes(S.view) ? S.view : 'home',
   filter: -1,
   searchQuery: '',
   ownedOnly: false,
@@ -252,6 +252,8 @@ export function openPack(ti) {
   const rs = []
   for (let i = 0; i < tier.n; i++) rs.push(roll())
   if (tier.min && Math.max(...rs) < tier.min) rs[tier.n - 1] = roll(tier.min)
+  // Cards come out of the pack in rising rarity, so the best pull is always turned last.
+  rs.sort((a, b) => a - b)
   const pulls = rs.map((ri) => {
     const pool = t.cards.filter((c) => c.ri === ri),
       c = pool[Math.floor(Math.random() * pool.length)],
@@ -287,6 +289,8 @@ export function openPack(ti) {
     st.flips = pulls.map(() => 'up')
     busy = false
     st.done = true
+    // keys pressed in the moment the reveal ends (still meant for "reveal") are ignored
+    st.doneAt = Date.now()
     st.focus = ++focusN
     emit()
   }
@@ -298,21 +302,31 @@ export function openPack(ti) {
   later(() => {
     st.flips = pulls.map(() => 'down')
     emit()
-    pulls.forEach((p, i) =>
+    // Commons and Uncommons turn at a steady beat. Before a Rare or better the hand stops
+    // (longer for Epic and Legendary), so the best card gets its own moment.
+    let at = 120
+    pulls.forEach((p, i) => {
+      if (i) at += 480
+      at += HOLD[p.c.ri] || 0
       later(() => {
         st.flips[i] = ''
         emit()
         later(() => {
           st.flips[i] = 'up'
           emit()
-        }, 700)
-      }, 120 + i * 480),
-    )
+        }, FLIP)
+      }, at)
+    })
+    // the summary waits until the last card has finished turning
     later(() => {
       if (finishReveal) finishReveal()
-    }, 120 + tier.n * 480 + 500)
+    }, at + FLIP + 150)
   }, 900)
 }
+// How long a card takes to turn (matches .flip's transition), and the pause before each rarity.
+const FLIP = 700
+const HOLD = [0, 0, 600, 900, 1200]
+export const IGNORE_KEYS_MS = 400
 // Sells the duplicates that came out of the pack on stage.
 export function sellPackDupes() {
   const st = ui.stage

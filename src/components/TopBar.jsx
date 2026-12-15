@@ -6,9 +6,10 @@ const TABS = [
   ['home', 'Home'],
   ['store', 'Store'],
   ['inv', 'Inventory'],
+  ['stats', 'Stats'],
 ]
 
-// Sticky header: logo, the three tabs and the wallet.
+// Sticky header: logo, the four tabs and the wallet.
 export default function TopBar() {
   return (
     <header>
