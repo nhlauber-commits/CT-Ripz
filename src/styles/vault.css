@@ -608,3 +608,82 @@ body,header,.scene,.wallet,.guide,.guide-steps li,.stats div,.srows li,.recent,.
 #rackI b{font-size:13px}
 #rackI svg{width:18px;height:18px}
 @media (max-width:600px){#rackI button{flex:0 0 auto;padding:8px 10px 7px}}
+
+/* ================= the reveal as an event (Epic and Legendary turned last) =================
+   No glow: the room darkens, the other cards step back, the best card rises face down,
+   trembles once, then turns larger than the rest. Reduced motion shows the end state only. */
+.stage{transition:background-color .6s ease}
+.stage:has(.slot.peaking),.stage:has(.slot.peaked){background-color:color-mix(in srgb,var(--navy-deep) 55%,var(--shadow))}
+.stage:has(.slot.peaked.settled){background-color:color-mix(in srgb,var(--navy-deep) 75%,var(--shadow))}
+.slot .flip{transition:transform .7s cubic-bezier(.2,.8,.2,1),filter .5s ease,scale .5s ease}
+.slot.peaking .flip:not(.peak),.slot.peaked .flip:not(.peak){filter:brightness(.38) saturate(.6);scale:.94}
+.slot.peaked.settled .flip:not(.peak){filter:brightness(.78) saturate(.9);scale:.97}
+.slot.peaking .flip.peak{animation:rise .55s cubic-bezier(.2,.8,.2,1) forwards,tremble .36s ease-in-out .7s 1}
+@keyframes rise{to{scale:1.12;translate:0 -6%}}
+@keyframes tremble{0%,100%{rotate:0deg}20%{rotate:-1.6deg}45%{rotate:1.4deg}70%{rotate:-.8deg}}
+.slot.peaked .flip.peak:not(.up){scale:1.12;translate:0 -6%}
+.flip.peak.up{animation:lift .9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes lift{0%{scale:1.12;translate:0 -6%}40%{scale:1.34;translate:0 -10%}100%{scale:1.26;translate:0 -8%}}
+.slot.peaked.settled .flip.peak.up{animation:none;scale:1.26;translate:0 -8%}
+/* five-card packs: the best card's neighbours give it room */
+.slot.n5.peaked{column-gap:28px}
+/* a Legendary plate carries a band of crinkled gold foil along its top edge */
+.result.peak[data-r=legendary]{border-top:0;padding-top:28px}
+.result.peak[data-r=legendary]::before{content:'';position:absolute;left:-1px;right:-1px;top:0;height:8px;
+  background:var(--gold) var(--foil-crinkle) 0 0/220px;border-bottom:1px solid var(--gold-lo)}
+@media (max-width:600px){
+  @keyframes lift{0%{scale:1.12;translate:0 -6%}40%{scale:1.2;translate:0 -8%}100%{scale:1.15;translate:0 -6%}}
+  .slot.peaked.settled .flip.peak.up{scale:1.15;translate:0 -6%}
+}
+@media (prefers-reduced-motion:reduce){.slot.peaked.settled .flip.peak.up{scale:1.15;translate:0 -4%}}
+
+/* ================= the binder as an album: nine-pocket pages on a leather cover ================= */
+.binder,.binder:has(.spread){display:block;padding:26px 24px 20px}
+.binder::before{display:none}
+.spread{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0 34px}
+.spread.one{grid-template-columns:1fr}
+/* the stitched spine down the middle of a two-page spread */
+.spread:not(.one)::before{content:'';position:absolute;left:50%;top:-8px;bottom:-8px;width:20px;translate:-50% 0;
+  background-color:var(--navy-deep);border-left:1px solid var(--edge);border-right:1px solid var(--edge);
+  background-image:repeating-linear-gradient(180deg,var(--gold-lo) 0 7px,transparent 7px 14px);background-size:1px 100%;background-repeat:no-repeat;background-position:50% 0;
+  box-shadow:inset 6px 0 8px -6px var(--shadow),inset -6px 0 8px -6px var(--shadow)}
+/* a page: a sheet of nine clear sleeves on cloth, lightly shaded toward the spine */
+.page{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:16px;
+  background-color:var(--navy-hi);background-image:var(--linen);background-blend-mode:multiply;
+  border:1px solid var(--navy-deep);box-shadow:0 8px 16px -10px var(--shadow)}
+.spread:not(.one) .page:first-child{box-shadow:inset -14px 0 16px -14px var(--shadow),0 8px 16px -10px var(--shadow)}
+.spread:not(.one) .page:last-child{box-shadow:inset 14px 0 16px -14px var(--shadow),0 8px 16px -10px var(--shadow)}
+.page.blank{background-color:var(--navy);box-shadow:none}
+/* each pocket shows the edge of its plastic sleeve */
+.page>.cell,.page>.slotc,.page>.sleeve{outline:1px solid color-mix(in srgb,var(--ink) 12%,transparent);outline-offset:4px}
+.page>.sleeve{aspect-ratio:5/7;background-color:color-mix(in srgb,var(--navy-deep) 40%,transparent)}
+.pager{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:18px}
+.pager span{font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);min-width:12ch;text-align:center}
+.pager .ghost{min-height:44px;padding:10px 16px}
+@media (max-width:600px){
+  .binder,.binder:has(.spread){padding:16px 12px 14px}
+  .page{gap:10px;padding:12px}
+  .pager{gap:8px}
+  .pager .ghost{padding:10px 12px}
+}
+
+/* ================= pack labels printed into the foil, not stuck on top ================= */
+/* dark ink multiplied into the foil, so the crinkle shows through the letters */
+.pack .nm,.pack.t1 .nm,.pack.t2 .nm,.pack.t3 .nm{background:none;border:0;box-shadow:none;text-shadow:none;
+  color:var(--gold-ink);mix-blend-mode:multiply;font-weight:900;font-size:clamp(17px,4.6vw,24px);letter-spacing:.06em;padding:0;margin-top:2px}
+.pack .tag,.pack.t1 .tag,.pack.t2 .tag,.pack.t3 .tag{background:none;color:var(--gold-ink);mix-blend-mode:multiply;
+  border:0;border-top:1.5px solid currentColor;border-bottom:1.5px solid currentColor;padding:2px 2px 1px;font-weight:800;letter-spacing:.14em;font-size:10.5px}
+/* the emblem is struck into the wrapper: a pressed edge instead of a floating shadow */
+.pack svg{filter:drop-shadow(0 1px 0 color-mix(in srgb,var(--white) 35%,transparent)) drop-shadow(0 -1px 0 color-mix(in srgb,var(--shadow) 55%,transparent))}
+.pack .tag,.pack.t1 .tag,.pack.t2 .tag,.pack.t3 .tag{font-size:12.5px;font-weight:900;font-family:var(--display);letter-spacing:.12em}
+@media (max-width:600px){
+  /* phones stack the cards, so the best card grows downward from its own row instead of rising into the row above */
+  .slot .flip.peak{transform-origin:50% 0}
+  @keyframes rise{to{scale:1.06;translate:0 0}}
+  .slot.peaked .flip.peak:not(.up){scale:1.06;translate:0 0}
+  @keyframes lift{0%{scale:1.06;translate:0 0}40%{scale:1.16;translate:0 0}100%{scale:1.12;translate:0 0}}
+  .slot.peaked.settled .flip.peak.up{scale:1.12;translate:0 0}
+  .slot.peaking,.slot.peaked{padding-bottom:calc(26px + 12%)}
+  .pack .nm,.pack.t1 .nm,.pack.t2 .nm,.pack.t3 .nm{font-size:15px}
+  .pack .tag,.pack.t1 .tag,.pack.t2 .tag,.pack.t3 .tag{font-size:10px;letter-spacing:.08em}
+}
