@@ -1,7 +1,7 @@
 # CT Ripz
 
 A card-pack opening game: 8 themes of 100 cards, three pack tiers, a coin wallet,
-Home / Store / Inventory tabs, and a flip-reveal opening overlay.
+Home / Store / Inventory / Stats tabs, and a flip-reveal opening overlay.
 
 **Current priority: a unique, elaborate, textured visual identity ("The Vault").**
 `BRIEF.md` is the owner's direction; read it before any visual work. A plain or blank-looking
@@ -13,8 +13,12 @@ both exist:
 | Path | What it is |
 |---|---|
 | `pack-rip.html` | The current, playable game. One self-contained file. Source of truth for game data and behaviour. |
-| `src/` | The React version (Vite + Tailwind CSS v4). Only a shell so far; game code gets ported here as components. The redesign happens here. |
-| `src/styles.css` | Tailwind import and the colour tokens (`@theme`): `bg-navy`, `text-gold`, `border-legendary` etc. Add new colours there, not as raw hex in components. |
+| `src/` | The React version (Vite + Tailwind CSS v4): a port of `pack-rip.html` that plays the same (`data/`, `art/`, `state/`, `components/`, `styles/`). The redesign happens here. |
+| `src/styles.css` | Tailwind import and the colour tokens (`@theme`): `bg-navy`, `text-gold`, `border-legendary` etc. Add new colours there, not as raw hex in components. Tailwind's reset (preflight) is left out so the ported game looks the same as `pack-rip.html`. |
+| `src/styles/game.css` | The game's styles and `:root` tokens, copied from `pack-rip.html`. |
+| `src/styles/vault.css` | The Vault look (fonts, textures, plates, shelves, album page, foil buttons). Loads in a later CSS layer than `game.css`, so its rules win. Restyle here, not in `game.css`. |
+| `src/components/Scene.jsx`, `Logo.jsx`, `Corners.jsx`, `src/vault/guilloche.js` | The page background, the legendary-card logo, corner ornaments and the guilloché maths. |
+| `design/sheet.html` | The approved design sheet for The Vault. |
 | `public/art/` | Card art (Higgsfield, made by Nick), plus `prelude.jpg`. Both versions load images from here. |
 | `public/textures/` | Background and surface textures for the React version (Higgsfield, made by Nick). |
 | `BRIEF.md` | The owner's design brief: art direction, fonts, logo, rules. |
@@ -29,7 +33,8 @@ both exist:
 
 ## Commands
 - `npm install` once, then `npm run dev` to run the React app, `npm run build` to build it.
-- `npm test` checks that the `ART` list and the files in `public/art/` match.
+- `npm test` checks that the `ART` list and the files in `public/art/` match, and that the game
+  data, art code and CSS in `src/` still match `pack-rip.html` (until the redesign changes the CSS).
 - `npm run check` must end with `CHECK OK` before any commit that touches `pack-rip.html`.
 - With `npm run dev` running, the old game is also at `http://localhost:5173/pack-rip.html`.
   Opening `pack-rip.html` directly from the repo folder works too.
@@ -45,7 +50,7 @@ These come from `BRIEF.md` and apply to the React version too.
 - Coins: start 1000, +1000 every 60 seconds only while under 5000 (`START`, `PAY`, `WAIT`, `CAP`).
 - Saved state stays in localStorage under the same key (`packrip-v2`) and shape. New fields
   must be optional; old saves must still load.
-- Monsters theme: original creatures only, no Pokémon names or likenesses.
+- Animals theme: real animals. Its painted art is not made yet; every card shows a paw-print filler (`M.paw`).
   Islam theme: no depictions of people.
 - Look: navy and gold, elaborate and textured, as described in BRIEF.md "Art direction".
   Fonts: Big Shoulders Display, Big Shoulders Inline Display (wordmark only), Libre Franklin.
@@ -65,7 +70,7 @@ Make small separate edits; never rewrite the whole file at once.
 ## Rules for `src/` (React)
 - Plain JavaScript + JSX with React and Vite. Ask before adding any other library.
 - Port first, then redesign (see PROMPT.md). Game data (`T`, `R`, `TIERS`, economy constants)
-  moves to `src/data/` unchanged; the card art functions (`art()`, `motif()`, `monster()`,
+  moves to `src/data/` unchanged; the card art functions (`art()`, `motif()`,
   `car()`, `sport()`, `M`, `PROP`) move to `src/art/` unchanged and stay pure functions.
 - One component per file in `src/components/`. Keep state in one place
   (a hook or context) that reads and writes the same localStorage key as `pack-rip.html`.
@@ -85,7 +90,7 @@ Make small separate edits; never rewrite the whole file at once.
   `"<themeId>:<cardIndex>"` key is also added to the `ART` list. `npm test` fails if the list
   and the folder disagree.
 - The Honda Prelude card uses `public/art/prelude.jpg` as its whole face (the `IMG` override).
-- Same rules as above for Monsters and Islam. Keep card images small (JPEG, about 50 KB each,
+- Same rule as above for Islam. Keep card images small (JPEG, about 50 KB each,
   300 KB at most).
 - Nick: to turn Higgsfield on, add `"enabledMcpjsonServers": ["higgsfield"]` to your own
   `.claude/settings.local.json` (not committed), then sign in with `/mcp`.
