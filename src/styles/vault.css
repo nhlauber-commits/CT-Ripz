@@ -63,7 +63,7 @@ h2{
 .label{font-weight:600;letter-spacing:.12em;color:var(--muted)}
 
 /* ================= top bar ================= */
-header{border-bottom:var(--rule);box-shadow:0 3px 0 -2px var(--gold),0 6px 0 var(--shadow)}
+header{border-bottom:var(--rule);box-shadow:0 3px 0 -2px var(--gold),0 12px 22px -14px var(--shadow)}
 .mark{width:24px;height:auto}
 .nav{gap:0}
 .nav button{font-weight:700;font-size:17px;letter-spacing:.06em;text-transform:uppercase;padding:8px 14px;border-radius:0;min-height:40px}
@@ -82,7 +82,7 @@ header{border-bottom:var(--rule);box-shadow:0 3px 0 -2px var(--gold),0 6px 0 var
 /* primary: gold foil, navy text, engraved edge */
 .primary,.buy{
   background-color:var(--gold);background-image:var(--foil);color:var(--gold-ink);
-  border:1px solid var(--gold-lo);box-shadow:inset 0 1px 0 var(--gold-hi),0 2px 0 var(--shadow);font-size:13.5px;
+  border:1px solid var(--gold-lo);box-shadow:inset 0 1px 0 var(--gold-hi),0 8px 16px -10px var(--shadow);font-size:13.5px;
 }
 .primary::after,.buy::after{border-color:color-mix(in srgb,var(--gold-ink) 42%,transparent)}
 .primary:not(:disabled):hover,.buy:not(:disabled):hover{background-color:var(--gold);background-image:var(--foil);border-color:var(--gold-lo);filter:brightness(1.08)}
@@ -105,7 +105,7 @@ header{border-bottom:var(--rule);box-shadow:0 3px 0 -2px var(--gold),0 6px 0 var
   position:relative;overflow:hidden;
   display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 30px;
   padding:48px 46px 44px;border-radius:0;
-  background-color:var(--navy-hi);border:1px solid var(--navy-deep);box-shadow:0 2px 0 var(--shadow);
+  background-color:var(--navy-hi);border:1px solid var(--navy-deep);box-shadow:0 8px 16px -10px var(--shadow);
 }
 .home-cta::before{content:'';position:absolute;inset:5px;border:1px solid var(--gold);pointer-events:none}
 .home-cta .rosette{position:absolute;left:50%;top:50%;width:max(118%,640px);aspect-ratio:1;transform:translate(-50%,-50%);color:var(--edge-hi);opacity:.8}
@@ -144,11 +144,11 @@ header{border-bottom:var(--rule);box-shadow:0 3px 0 -2px var(--gold),0 6px 0 var
 
 /* latest pulls: a display-case shelf with a foil front edge */
 .recent,.empty{border-radius:0;border:1px solid var(--navy-deep);border-bottom:0;background-color:var(--navy-deep);background-image:var(--hatch-soft);position:relative;margin-bottom:9px}
-.recent::after,.empty::after{content:'';position:absolute;left:-1px;right:-1px;bottom:-9px;height:9px;background-image:var(--foil);border-top:1px solid var(--gold-hi);border-bottom:1px solid var(--gold-lo);box-shadow:0 4px 0 var(--shadow)}
+.recent::after,.empty::after{content:'';position:absolute;left:-1px;right:-1px;bottom:-9px;height:9px;background-image:var(--foil);border-top:1px solid var(--gold-hi);border-bottom:1px solid var(--gold-lo);box-shadow:0 8px 14px -8px var(--shadow)}
 .recent{padding:20px 18px 22px}
 
 /* theme tiles: drawer labels with a thin theme-colour edge */
-.rack button{border-radius:0;border:1px solid var(--navy-deep);border-top:3px solid var(--a);background-color:var(--navy-hi);padding:12px 8px 10px;box-shadow:0 2px 0 var(--shadow)}
+.rack button{border-radius:0;border:1px solid var(--navy-deep);border-top:3px solid var(--a);background-color:var(--navy-hi);padding:12px 8px 10px;box-shadow:0 8px 16px -10px var(--shadow)}
 .rack button:hover{border-color:var(--gold-lo);border-top-color:var(--a)}
 .rack b{font-weight:800;font-size:17px;text-transform:uppercase;letter-spacing:.03em;line-height:1}
 .rack small{font-family:var(--display);font-weight:700;font-size:15px;color:var(--gold-hi);letter-spacing:.02em}
@@ -169,10 +169,10 @@ header{border-bottom:var(--rule);box-shadow:0 3px 0 -2px var(--gold),0 6px 0 var
 .offer,.offer:nth-child(2),.offer:nth-child(3),.offer.short{
   border-radius:0;border:1px solid var(--navy-deep);border-top:1px solid var(--navy-deep);
   background-color:var(--navy-deep);background-image:var(--hatch-soft);
-  padding:22px 0 0;gap:0;overflow:visible;box-shadow:0 2px 0 var(--shadow);
+  padding:22px 0 0;gap:0;overflow:visible;box-shadow:0 8px 16px -10px var(--shadow);
 }
 .offer .pack{margin:0 14px 14px;width:calc(100% - 28px)}
-.shelf-lip{align-self:stretch;height:9px;margin:0 -1px;background-image:var(--foil);border-top:1px solid var(--gold-hi);border-bottom:1px solid var(--gold-lo);box-shadow:0 4px 0 var(--shadow)}
+.shelf-lip{align-self:stretch;height:9px;margin:0 -1px;background-image:var(--foil);border-top:1px solid var(--gold-hi);border-bottom:1px solid var(--gold-lo);box-shadow:0 8px 14px -8px var(--shadow)}
 .offer.short .shelf-lip{background-image:none;background-color:var(--gold-lo);border-top-color:var(--gold-lo)}
 .offer-foot{align-self:stretch;flex:1;display:flex;flex-direction:column;gap:12px;padding:16px 12px 12px;background-color:var(--navy-hi);background-image:var(--linen)}
 .offer .info{gap:4px;align-items:center}
@@ -202,7 +202,7 @@ header{border-bottom:var(--rule);box-shadow:0 3px 0 -2px var(--gold),0 6px 0 var
 /* the album page: a stitched spine on the left, ruled slots */
 .binder{
   position:relative;border-radius:0;border:1px solid var(--navy-deep);border-top:1px solid var(--gold-lo);
-  background-color:var(--navy-hi);padding:22px 20px 22px 50px;box-shadow:0 2px 0 var(--shadow);
+  background-color:var(--navy-hi);padding:22px 20px 22px 50px;box-shadow:0 8px 16px -10px var(--shadow);
 }
 .binder::before{content:'';position:absolute;left:0;top:0;bottom:0;width:30px;background-color:var(--navy-deep);border-right:1px solid var(--edge);
   background-image:repeating-linear-gradient(180deg,var(--gold-lo) 0 8px,transparent 8px 16px);background-size:1px 100%;background-repeat:no-repeat;background-position:50% 0}
@@ -228,10 +228,10 @@ header{border-bottom:var(--rule);box-shadow:0 3px 0 -2px var(--gold),0 6px 0 var
           mask-image:radial-gradient(ellipse 70% 62% at 50% 45%,transparent 50%,var(--shadow) 100%)}
 .stage::after{content:'';position:fixed;inset:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));border:var(--rule);pointer-events:none}
 .stage-in{position:relative;z-index:1}
-.flip>.card{box-shadow:0 10px 0 -4px var(--shadow),0 14px 22px color-mix(in srgb,var(--shadow) 80%,transparent)}
+.flip>.card{box-shadow:0 14px 22px color-mix(in srgb,var(--shadow) 80%,transparent)}
 /* card back: engraved rings and the monogram */
 .back{background-image:none;background-color:var(--navy-deep);border:2px solid var(--gold);overflow:hidden;
-  box-shadow:inset 0 0 0 4px var(--navy-deep),inset 0 0 0 5px var(--gold-lo),0 10px 0 -4px var(--shadow)}
+  box-shadow:inset 0 0 0 4px var(--navy-deep),inset 0 0 0 5px var(--gold-lo),0 14px 22px -10px var(--shadow)}
 .back svg{position:absolute;inset:-8%;width:116%;height:116%;color:var(--gold-lo)}
 .back span{position:relative;font-family:var(--inline);font-weight:900;font-size:34px;letter-spacing:.04em;padding:2px 10px;background-color:var(--navy-deep);border:1px solid var(--gold-lo)}
 /* the foil catches the light once as each card turns face up */
@@ -264,7 +264,7 @@ header{border-bottom:var(--rule);box-shadow:0 3px 0 -2px var(--gold),0 6px 0 var
 }
 
 /* a Rare or better shows its rarity on the edge of the card back before it turns */
-.flip[data-r]>.back{border-color:var(--rc);box-shadow:inset 0 0 0 4px var(--navy-deep),inset 0 0 0 5px var(--rc),0 10px 0 -4px var(--shadow)}
+.flip[data-r]>.back{border-color:var(--rc);box-shadow:inset 0 0 0 4px var(--navy-deep),inset 0 0 0 5px var(--rc),0 14px 22px -10px var(--shadow)}
 
 /* An Epic or Legendary turned last: it lifts out of the row inside an engraved double frame and
    the foil crosses it twice. scale / translate compose with the pointer tilt on transform. */
@@ -277,7 +277,7 @@ header{border-bottom:var(--rule);box-shadow:0 3px 0 -2px var(--gold),0 6px 0 var
 
 /* result: a certificate plate. The best pull is set at price-board size. */
 .result{border-radius:0;border:1px solid var(--navy-deep);border-top:3px solid var(--rc,var(--gold));background-color:var(--navy-hi);padding:18px 26px 20px;position:relative;
-  box-shadow:inset 0 0 0 4px var(--navy-hi),inset 0 0 0 5px var(--gold-lo),0 2px 0 var(--shadow)}
+  box-shadow:inset 0 0 0 4px var(--navy-hi),inset 0 0 0 5px var(--gold-lo),0 8px 16px -10px var(--shadow)}
 .result b{font-weight:900;font-size:clamp(32px,7.5vw,54px);line-height:.92;text-transform:uppercase;letter-spacing:.01em;margin-bottom:6px;color:var(--gold-hi)}
 .result .best-label{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px;
   font-family:var(--display);font-weight:800;font-size:17px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink)}
@@ -285,7 +285,7 @@ header{border-bottom:var(--rule);box-shadow:0 3px 0 -2px var(--gold),0 6px 0 var
 .result.peak{border-top-width:6px;padding-top:22px}
 /* Epic and Legendary: an engraved seal is stamped onto the plate */
 .result .seal{position:absolute;right:18px;top:-22px;display:grid;place-items:center;width:84px;height:84px;border-radius:50%;
-  background-color:var(--navy-deep);border:2px solid var(--rc);box-shadow:inset 0 0 0 4px var(--navy-deep),inset 0 0 0 5px var(--gold),0 3px 0 var(--shadow);
+  background-color:var(--navy-deep);border:2px solid var(--rc);box-shadow:inset 0 0 0 4px var(--navy-deep),inset 0 0 0 5px var(--gold),0 8px 16px -10px var(--shadow);
   font-family:var(--display);font-weight:900;font-size:13px;line-height:1;letter-spacing:.06em;text-transform:uppercase;text-align:center;color:var(--gold-hi);padding:12px;
   rotate:-10deg;animation:stamp .45s cubic-bezier(.3,1.4,.5,1) .1s both}
 @keyframes stamp{from{scale:1.8;opacity:0}to{scale:1;opacity:1}}
@@ -339,7 +339,7 @@ header{border-bottom:var(--rule);box-shadow:0 3px 0 -2px var(--gold),0 6px 0 var
 
 /* Stats: a collector's ledger page, not another price board */
 .ledger{position:relative;gap:26px;padding:38px 40px 40px;background-color:var(--navy-hi);border:1px solid var(--navy-deep);
-  box-shadow:inset 0 0 0 5px var(--navy-hi),inset 0 0 0 6px var(--gold-lo),0 2px 0 var(--shadow)}
+  box-shadow:inset 0 0 0 5px var(--navy-hi),inset 0 0 0 6px var(--gold-lo),0 8px 16px -10px var(--shadow)}
 .ledger .corner{width:40px;height:40px}
 .ledger-title{display:flex;align-items:center;gap:16px;justify-content:center;border:0;box-shadow:none;padding:0;text-align:center}
 .ledger-title::before,.ledger-title::after{content:'';flex:1;max-width:180px;height:5px;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold-lo)}
@@ -367,8 +367,73 @@ header{border-bottom:var(--rule);box-shadow:0 3px 0 -2px var(--gold),0 6px 0 var
 .lines .fill i{display:block;height:100%;background-image:var(--foil)}
 .lines li[data-r] .fill i{background:var(--rc)}
 
+/* ================= less template, more Vault (Dec 2026) =================
+   Removes the patterns that read as machine-made: three equal stat boxes, one heading style
+   everywhere, full-colour clip-art emblems with a rainbow of tile bars, an orphaned odds cell,
+   flat packs, and foil that moves for no reason. */
+
+/* Home: the totals are engraved along the foot of the hero plate, like a certificate's serial line */
+.home-cta .serial{grid-column:1/-1;position:relative;display:flex;flex-wrap:wrap;gap:8px 0;margin:24px 0 0;padding-top:16px;border-top:3px double var(--gold-lo)}
+.serial div{display:flex;align-items:baseline;gap:10px;padding:0 24px;border-left:1px solid var(--edge-hi)}
+.serial div:first-child{padding-left:0;border-left:0}
+.serial dt{font-family:var(--body);font-size:13px;font-weight:500;color:var(--dim)}
+.serial dd{margin:0;font-family:var(--display);font-weight:900;font-size:32px;line-height:1;color:var(--gold-hi);font-variant-numeric:tabular-nums}
+.serial dd small{font-size:.58em;font-weight:700;color:var(--dim)}
+.serial dd .coin{width:.55em;height:.55em;vertical-align:.08em}
+
+/* Headings change with the surface they label instead of one template everywhere.
+   A shelf gets a gold-leaf shop sign; a ledger gets a centred caption between double rules. */
+h2.sign{align-self:flex-start;padding:9px 20px 8px;border:1px solid var(--gold-lo);color:var(--gold-ink);font-size:22px;
+  background-color:var(--gold);background-image:var(--foil);
+  box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--gold) 0%,transparent),inset 0 0 0 4px color-mix(in srgb,var(--gold-ink) 45%,transparent),0 8px 16px -10px var(--shadow)}
+h2.caption{display:flex;align-items:center;justify-content:center;gap:16px;border:0;box-shadow:none;padding:0;text-align:center}
+h2.caption::before,h2.caption::after{content:'';flex:1;max-width:220px;height:5px;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold-lo)}
+
+/* Theme tiles: emblems struck in gold like the rest of the engraving; the theme colour shrinks to a
+   small diamond (BRIEF: a thin accent on theme tiles); the chosen drawer gets a foil tab under it */
+.rack button,.rack button:hover,.rack button[aria-pressed=true]{position:relative;border-top-width:1px;border-top-color:var(--navy-deep)}
+.rack button:hover{border-color:var(--gold-lo)}
+.rack svg{filter:grayscale(1) sepia(1) saturate(2.6) hue-rotate(-6deg) brightness(.92) contrast(1.15)}
+.rack button:hover svg,.rack button[aria-pressed=true] svg{filter:grayscale(1) sepia(1) saturate(3) hue-rotate(-6deg) brightness(1.08) contrast(1.15)}
+.rack small::before{content:'';display:inline-block;width:6px;height:6px;margin-right:7px;vertical-align:.14em;background:var(--a);transform:rotate(45deg)}
+.rack button[aria-pressed=true]{border-color:var(--gold);outline:0}
+.rack button[aria-pressed=true]::after{content:'';position:absolute;left:-1px;right:-1px;bottom:-7px;height:5px;background-image:var(--foil);border-bottom:1px solid var(--gold-lo)}
+
+/* Odds: five ruled columns on wide screens, so Legendary never sits alone on a second row */
+.odds li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;white-space:normal}
+.odds li>b{margin-right:0}
+.odds li>span{margin-left:auto;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (min-width:900px){#odds{grid-template-columns:repeat(5,minmax(0,1fr))}#odds li{padding:14px 16px}#odds li>span{flex-basis:100%;margin-left:15px}}
+
+/* Pack wrappers: an engraved inner border and a struck tier mark (I / III / V) */
+.pack{outline:1px solid color-mix(in srgb,var(--white) 32%,transparent);outline-offset:-8px}
+.pack .mint{position:absolute;z-index:2;top:11%;right:9%;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;
+  border:1px solid color-mix(in srgb,var(--white) 60%,transparent);background-color:color-mix(in srgb,var(--navy-deep) 55%,transparent);
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--navy-deep) 50%,transparent);
+  font-family:var(--display);font-weight:900;font-size:12px;line-height:1;letter-spacing:.02em;color:var(--white)}
+.pack.t2 .mint{border-color:var(--silver-hi,var(--ink))}
+.pack.t3 .mint{border-color:var(--gold-hi);color:var(--gold-hi)}
+button.pack:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
+
+/* Foil moves only when there is a reason: the pointer is on the card, or it is in focus */
+.card[data-r=legendary]{animation:none}
+.card[data-r=epic] .foil::before,.card[data-r=legendary] .foil::before{animation:none}
+.cell:hover .card[data-r=legendary],.cell:focus-visible .card[data-r=legendary],.flip.tilt .card[data-r=legendary]{animation:frame 6s linear infinite}
+.cell:hover .card[data-r=epic] .foil::before,.cell:hover .card[data-r=legendary] .foil::before,
+.cell:focus-visible .card[data-r=epic] .foil::before,.cell:focus-visible .card[data-r=legendary] .foil::before{animation:foil 5s ease-in-out infinite alternate}
+
+@media (max-width:600px){
+  .home-cta .serial{margin-top:16px;padding-top:12px;gap:10px 0}
+  .home-cta .serial{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .serial div{flex-direction:column-reverse;align-items:flex-start;gap:4px;padding:0 10px}
+  .serial dt{font-size:12px}
+  .serial dd{font-size:24px}
+  h2.sign{font-size:19px;padding:8px 14px 7px}
+  h2.caption::before,h2.caption::after{max-width:none}
+}
+
 /* ================= toast ================= */
-.toast{border-radius:0;border:1px solid var(--gold);border-left:1px solid var(--gold);background-color:var(--navy-deep);box-shadow:inset 0 0 0 3px var(--navy-deep),inset 0 0 0 4px var(--gold-lo),0 3px 0 var(--shadow)}
+.toast{border-radius:0;border:1px solid var(--gold);border-left:1px solid var(--gold);background-color:var(--navy-deep);box-shadow:inset 0 0 0 3px var(--navy-deep),inset 0 0 0 4px var(--gold-lo),0 8px 16px -10px var(--shadow)}
 
 /* ================= phones ================= */
 @media (max-width:600px){

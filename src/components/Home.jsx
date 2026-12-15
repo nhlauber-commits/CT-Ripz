@@ -55,6 +55,26 @@ export default function Home() {
         <button className="primary" id="homeStoreBtn" type="button" onClick={() => setView('store')}>
           {totFound ? `Open ${cur.name} packs in Store →` : 'Go to the Store →'}
         </button>
+        {/* the running totals, engraved along the foot of the plate like a certificate's serial line */}
+        <dl className="serial">
+          <div>
+            <dt>Packs ripped</dt>
+            <dd id="nOpened">{S.opened}</dd>
+          </div>
+          <div>
+            <dt>Cards found</dt>
+            <dd id="nFound">
+              {totFound}
+              <small>/{TOTAL}</small>
+            </dd>
+          </div>
+          <div>
+            <dt>Duplicates worth</dt>
+            <dd id="nDupes">
+              <Coins n={dupeValue()} />
+            </dd>
+          </div>
+        </dl>
       </div>
       <div className="guide" id="homeGuide" hidden={!!(totFound > 0 || S.guideDismissed)}>
         <div className="guide-head">
@@ -88,26 +108,8 @@ export default function Home() {
           </li>
         </ol>
       </div>
-      <div className="stats">
-        <div>
-          <b id="nOpened">{S.opened}</b>
-          <span className="label">Packs ripped</span>
-        </div>
-        <div>
-          <b id="nFound">
-            {totFound}/{TOTAL}
-          </b>
-          <span className="label">Cards found</span>
-        </div>
-        <div>
-          <b id="nDupes">
-            <Coins n={dupeValue()} />
-          </b>
-          <span className="label">Duplicates worth</span>
-        </div>
-      </div>
       <section>
-        <h2>Latest pulls</h2>
+        <h2 className="sign">Latest pulls</h2>
         {list.length ? (
           <div id="recent" className="recent">
             {list.map((c) => (
@@ -125,7 +127,7 @@ export default function Home() {
         <Rack id="rackH" home />
       </section>
       <section>
-        <h2>Odds and sell prices</h2>
+        <h2 className="caption">Odds and sell prices</h2>
         <Odds id="odds" />
         <div className="foot">
           <ResetButton />

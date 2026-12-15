@@ -8,7 +8,10 @@ export default function Odds({ id }) {
       {R.map((r) => (
         <li key={r.id} data-r={r.id}>
           <i></i>
-          <b>{r.name}</b> {r.w}% · sells <Coins n={r.sell} />
+          <b>{r.name}</b>
+          <span>
+            {r.w}% · sells <Coins n={r.sell} />
+          </span>
         </li>
       ))}
     </ul>
