@@ -19,7 +19,10 @@ both exist:
 | `src/styles/vault.css` | The Vault look (fonts, textures, plates, shelves, album page, foil buttons). Loads in a later CSS layer than `game.css`, so its rules win. Restyle here, not in `game.css`. |
 | `src/components/Scene.jsx`, `Logo.jsx`, `Corners.jsx`, `src/vault/guilloche.js` | The page background, the legendary-card logo, corner ornaments and the guilloché maths. |
 | `design/sheet.html` | The approved design sheet for The Vault. |
-| `public/art/` | Card art (Higgsfield, made by Nick), plus `prelude.jpg`. Both versions load images from here. |
+| `public/art/` | Card art: real photos from Wikimedia Commons (Animals so far) and Higgsfield paintings by Nick, plus `prelude.jpg`. Both versions load images from here. |
+| `design/art-sources/` | One JSON file per theme listing each card photo's Commons source, author and licence. |
+| `tools/photo-grade.swift` | macOS tool that crops a downloaded photo to a 360×504 card image; per-card crops live in `design/art-sources/<theme>-crops.txt`. |
+| `tools/credits.mjs` | Builds `public/credits.html` (linked from Stats) from `design/art-sources/`. Run it after adding photos. |
 | `public/textures/` | Background and surface textures for the React version (Higgsfield, made by Nick). |
 | `BRIEF.md` | The owner's design brief: art direction, fonts, logo, rules. |
 | `PROMPT.md` | Prompts for the next rounds of work: React port, visual identity, usability. |
@@ -50,7 +53,7 @@ These come from `BRIEF.md` and apply to the React version too.
 - Coins: start 1000, +1000 every 60 seconds only while under 5000 (`START`, `PAY`, `WAIT`, `CAP`).
 - Saved state stays in localStorage under the same key (`packrip-v2`) and shape. New fields
   must be optional; old saves must still load.
-- Animals theme: real animals. Its painted art is not made yet; every card shows a paw-print filler (`M.paw`).
+- Animals theme: real animals. Every card has a real photo; the paw-print (`M.paw`) is only the fallback if an image fails.
   Islam theme: no depictions of people.
 - Look: navy and gold, elaborate and textured, as described in BRIEF.md "Art direction".
   Fonts: Big Shoulders Display, Big Shoulders Inline Display (wordmark only), Libre Franklin.
@@ -80,6 +83,17 @@ Make small separate edits; never rewrite the whole file at once.
 - Every image lives in `public/art/` (card art) or `public/textures/` (React textures).
 - `pack-rip.html` loads `public/art/<theme>_<index>.jpg` (relative to the repo root).
 - React loads `art/<theme>_<index>.jpg` and `textures/<name>` (Vite serves `public/` at the root).
+
+## Card photos (Wikimedia Commons, Dec 2026 direction)
+- Nick's direction: card art should look real, not illustrated or AI-made. Card art is moving to
+  real, freely licensed photos from Wikimedia Commons, one theme at a time (Animals is done).
+- Only Commons files with a CC0, public-domain, CC BY or CC BY-SA licence. No GFDL-only files
+  (they need the full licence text shipped) and no non-free "fair use" files.
+- Every photo gets the same 5:7 crop on its subject at 360×504, JPEG about 50 KB
+  (`tools/photo-grade.swift`). The colour grade and soft dark edge are applied to every card face
+  in `vault.css`, so photos, paintings and drawn cards match. Record each photo in `design/art-sources/<theme>.json`
+  and run `node tools/credits.mjs`; CC BY and BY-SA require the credit.
+- Islam: no photos with people. No brand logos or identifiable people as the subject elsewhere.
 
 ## Card art and textures (Higgsfield, on Nick's computer)
 - Higgsfield runs on Nick's computer, not everyone's. Other contributors (and their agents)

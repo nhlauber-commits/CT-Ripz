@@ -687,3 +687,24 @@ body,header,.scene,.wallet,.guide,.guide-steps li,.stats div,.srows li,.recent,.
   .pack .nm,.pack.t1 .nm,.pack.t2 .nm,.pack.t3 .nm{font-size:15px}
   .pack .tag,.pack.t1 .tag,.pack.t2 .tag,.pack.t3 .tag{font-size:10px;letter-spacing:.08em}
 }
+
+/* Stats: link to the photo credits page */
+.credits{margin:22px 0 0;text-align:center}
+.credits a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-hi);text-underline-offset:3px}
+.credits a:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+
+/* ================= one look for every card face (Dec 2026) =================
+   Photos, Higgsfield paintings and drawn cards all get the same grade here, so a binder reads
+   as one printed set: a little less saturation, slightly warm, a touch more contrast, and a
+   soft dark edge like a printed photo. Photos are baked with the crop only (tools/photo-grade.swift). */
+.card .art img,.card .art svg{filter:saturate(.8) contrast(1.06) sepia(.08)}
+.card .in::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse 75% 70% at 50% 48%,transparent 55%,color-mix(in srgb,var(--shadow) 48%,transparent) 100%)}
+/* drawn cards: their burst backdrop is calmed so the icon reads like a printed plate, not a light show */
+.card:not(.painted) .art svg{filter:saturate(.55) contrast(1.04) sepia(.12) brightness(.92)}
+
+/* Legendary: struck gold foil, not a rainbow. It stays still; the foil sheen still follows the pointer. */
+.card[data-r=legendary]{background:linear-gradient(135deg,color-mix(in srgb,var(--gold-hi) 55%,transparent),transparent 40%,color-mix(in srgb,var(--gold-lo) 40%,transparent) 75%),var(--gold) url("/textures/brushed-gold.jpg") 0 0/160px;
+  background-blend-mode:normal,multiply;animation:none}
+.cell:hover .card[data-r=legendary],.cell:focus-visible .card[data-r=legendary],.flip.tilt .card[data-r=legendary]{animation:none}
+.card[data-r=legendary] .tab{background:linear-gradient(180deg,var(--gold-hi),var(--gold))}
