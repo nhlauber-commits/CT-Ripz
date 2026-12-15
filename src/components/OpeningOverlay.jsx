@@ -33,6 +33,16 @@ const HINT = 2,
 function packStage(st) {
   const { t, ti, tier, pulls, best, nw } = st
   const last = pulls.length - 1
+  // The moment around an Epic or Legendary turned last: 'peaking' while it waits face down after
+  // the others have turned, 'peaked' once it turns, 'settled' when the summary is up.
+  let phase = ''
+  if (st.flips && best >= PEAK) {
+    const f = st.flips[last]
+    if (st.done) phase = ' peaked settled'
+    else if (f !== 'down') phase = ' peaked'
+    else if (last == 0 || st.flips[last - 1] === 'up') phase = ' peaking'
+  }
+  const slotCls = 'slot n' + tier.n + phase
   const slot = st.flips ? (
     pulls.map((p, i) => (
       <div
@@ -55,6 +65,7 @@ function packStage(st) {
   if (!st.done) {
     return {
       slot,
+      slotCls,
       result: (
         <>
           <b>
@@ -74,6 +85,7 @@ function packStage(st) {
     short = tier.cost - S.coins
   return {
     slot,
+    slotCls,
     r: R[best].id,
     peak: best >= PEAK,
     result: (
