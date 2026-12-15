@@ -492,3 +492,119 @@ button.pack:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
   @keyframes lift{0%{scale:1}45%{scale:1.1}100%{scale:1.05}}
   .new,.dupe-badge{top:auto;bottom:-14px;font-size:10px;padding:1px 6px}
 }
+
+/* ================= fixes from the Neon review ================= */
+/* the coin on a gold button is struck, not a dark dot: a thin double ring in the button's ink */
+.primary .coin,.buy .coin{background:transparent;border:1.5px solid var(--gold-ink);box-shadow:inset 0 0 0 1.5px var(--gold-hi),inset 0 0 0 2.5px var(--gold-ink)}
+.primary:disabled .coin,.buy:disabled .coin{background:transparent;border-color:var(--muted);box-shadow:none}
+/* the wallet keeps a short reason for the pause where the full line has no room */
+.wallet .rule-short{display:none}
+@media (max-width:600px){
+  .wallet .rule-short{display:block;font-size:10.5px;color:var(--dim);line-height:1.1;white-space:nowrap}
+  /* phone Store: each tier is one shelf row, the wrapper on the left and its price and button on the right */
+  .offers{grid-template-columns:minmax(0,1fr);gap:12px}
+  .offer,.offer:nth-child(2),.offer:nth-child(3),.offer.short{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;padding:12px 0 0}
+  .offer .pack{grid-column:1;grid-row:1;margin:0 0 12px 12px;width:auto}
+  .offer .shelf-lip{grid-column:1/-1;grid-row:2}
+  .offer-foot{grid-column:2;grid-row:1;align-self:center;background:none;padding:0 12px 12px 16px;gap:10px}
+  .offer .info{align-items:flex-start;text-align:left;gap:2px}
+  .offer .info b{font-size:20px}
+  .offer .info span{font-size:12.5px}
+  .offer .price{font-size:34px;margin-top:4px}
+  .offer .status{padding-top:4px}
+  .offer .buy{font-size:13px;padding:10px 8px}
+}
+
+/* ================= real material textures (CC0 photo scans, see design/TEXTURES.md) =================
+   Cloth, paper and leather are grey tiles; each surface multiplies one over its own navy, so panels keep
+   their tone and gain a real weave. Gold is a coloured scan of brushed metal with a soft sheen on top. */
+:root{
+  --linen:url("/textures/linen.jpg");
+  --grain:var(--linen);
+  --paper:url("/textures/paper.jpg");
+  --leather:url("/textures/leather.jpg");
+  --hatch-soft:var(--linen);
+  --foil:linear-gradient(100deg,transparent 18%,color-mix(in srgb,var(--gold-hi) 40%,transparent) 46%,transparent 74%),url("/textures/brushed-gold.jpg");
+  --foil-crinkle:url("/textures/foil-gold.jpg");
+}
+body,header,.scene,.wallet,.guide,.guide-steps li,.stats div,.srows li,.recent,.empty,.rack button,.offer,.offer-foot,
+.odds li,.search,.sort,.tabs button,.toggles button,.binder-empty,.slotc,.sell,.stage,.back,.toast,
+.nav button[aria-current=page]{background-blend-mode:multiply}
+/* pressed filters and gold controls carry the gold scan, which must not be multiplied */
+.tabs button[aria-pressed=true],.toggles button[aria-pressed=true]{background-blend-mode:normal}
+.nav button[aria-current=page]{background-color:var(--navy-raise);background-image:var(--linen)}
+/* certificate plates are printed on paper */
+.home-cta,.result,.ledger{background-image:var(--paper);background-size:512px;background-blend-mode:multiply}
+/* the binder is a navy leather cover with the pages set into it */
+.binder{background-color:var(--navy-raise);background-image:var(--leather);background-size:300px;background-blend-mode:multiply}
+/* engraved hatching stays only as the faint frame toward the page edges */
+.scene .edges{opacity:.5}
+/* pack wrappers are crinkled foil: the theme's colour on Single and Triple, plain gold on Mega */
+.pack{background:linear-gradient(color-mix(in srgb,var(--navy-deep) 38%,transparent),color-mix(in srgb,var(--navy-deep) 38%,transparent)),var(--foil-crinkle) 0 0/260px,var(--a);background-blend-mode:normal,luminosity}
+.pack.t3{background:var(--gold) var(--foil-crinkle) 0 0/260px;background-blend-mode:normal}
+/* empty pockets are solid cloth, so the leather only shows as the cover around and between them */
+.slotc{background-color:var(--navy-hi);background-image:var(--linen);box-shadow:inset 0 2px 6px -2px var(--shadow)}
+
+/* ================= fewer glows, tighter corners ================= */
+/* card corners: a die-cut card has a small, tight radius, not a soft rounded rectangle */
+.card,.cell,.flip>.back,.flip>.card{border-radius:3%/2.1%}
+.card .in{border-radius:1.6cqw}
+.cell{border-radius:3%/2.1%}
+/* holo on Epic and Legendary: a faint print shimmer instead of a colour-dodge glow; no glare following the pointer */
+.foil::before{mix-blend-mode:soft-light}
+.card[data-r=rare]{--fo:.12}.card[data-r=epic]{--fo:.2}.card[data-r=legendary]{--fo:.28}.card.painted{--fo:.08}
+.foil::after{display:none}
+/* the best card in a reveal gets one quiet pass of light, not two */
+.flip.peak.up>.card::before{animation:sweep .9s ease-out .1s 1 both}
+/* the sheen on pack wrappers is the foil's own crinkle; the drawn diagonal shine goes */
+.pack .shine{display:none}
+.pack svg{filter:drop-shadow(0 2px 1px color-mix(in srgb,var(--shadow) 70%,transparent))}
+
+/* ================= confirmed items from the second Neon review ================= */
+/* 1. the Inline face is for the wordmark only (BRIEF.md); the hero headline is solid Display */
+.home-cta-text b{font-family:var(--display);letter-spacing:0}
+/* 2. the coin on gold is a struck navy coin with a gold rim, not a ring that reads as "@" */
+.primary .coin,.buy .coin{background:var(--gold-ink);border:0;box-shadow:inset 0 0 0 1.5px var(--gold-ink),inset 0 0 0 2.5px var(--gold-hi)}
+/* 3. gold buttons as stamped foil: a darker base, a narrow specular line, a lit top edge and a shaded bottom edge */
+.primary,.buy,.primary:not(:disabled):hover,.buy:not(:disabled):hover{
+  background-color:var(--gold);
+  background-image:linear-gradient(100deg,transparent 40%,color-mix(in srgb,var(--white) 38%,transparent) 48%,transparent 56%),
+    linear-gradient(color-mix(in srgb,var(--gold-lo) 22%,transparent),color-mix(in srgb,var(--gold-lo) 22%,transparent)),
+    url("/textures/brushed-gold.jpg");
+  background-size:100% 100%,100% 100%,256px;
+  border:1px solid var(--gold-lo);
+  box-shadow:inset 0 1px 0 var(--gold-hi),inset 0 -2px 0 color-mix(in srgb,var(--gold-lo) 80%,transparent),0 6px 12px -8px var(--shadow)}
+.primary:not(:disabled):hover,.buy:not(:disabled):hover{filter:brightness(1.06)}
+/* 4. reveal badges hang fully below each card instead of covering its frame */
+.slot .new,.slot .dupe-badge,.flip~.new,.flip~.dupe-badge,.new,.dupe-badge{bottom:auto;top:calc(100% + 7px)}
+/* 5. the Home hero shows the best card owned on its right, like a piece in a case */
+.hero-best{position:relative;grid-column:3;grid-row:1/span 2;align-self:center;margin:0;width:168px;display:grid;gap:10px;justify-items:center}
+.hero-best .cell{width:100%;outline:1px solid var(--gold-lo);outline-offset:6px}
+.hero-best figcaption{font-size:12px;color:var(--dim);text-align:center;display:grid;gap:2px}
+.hero-best figcaption b{font-family:var(--display);font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--gold-hi)}
+.home-cta:has(.hero-best){grid-template-columns:auto minmax(0,1fr) auto}
+/* 6. Inventory picks a binder from divider tabs along its top edge, not the Store's tile shelf */
+#rackI{display:flex;gap:3px;align-items:flex-end;border-bottom:1px solid var(--gold-lo);overflow-x:auto;scrollbar-width:thin}
+#rackI button{flex:1 0 auto;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px 7px;border:1px solid var(--edge);border-bottom:0;
+  border-radius:2px 2px 0 0;background-color:var(--navy-hi);box-shadow:none}
+#rackI svg{width:22px;height:22px;flex:0 0 auto}
+#rackI b{font-size:14px;white-space:nowrap}
+#rackI small{font-size:12px;color:var(--dim)}
+#rackI small::before{display:none}
+#rackI .bar,#rackI button::after{display:none}
+#rackI button[aria-pressed=true]{background-color:var(--navy-raise);border-color:var(--gold);border-top:2px solid var(--gold-hi);padding-bottom:9px;margin-bottom:-1px}
+#rackI button[aria-pressed=true] b{color:var(--gold-hi)}
+@media (max-width:900px){.home-cta:has(.hero-best){grid-template-columns:auto minmax(0,1fr)}.hero-best{display:none}}
+@media (max-width:600px){
+  #rackI{margin:0 -12px;padding:0 12px}
+  #rackI button{flex:0 0 auto;padding:8px 10px 7px}
+}
+.hero-best .cnt{display:none}
+#rackI button{flex-direction:row;justify-content:center;text-align:left}
+#rackI button>*{margin:0}
+/* room under the revealed cards for the badges that now hang below them */
+.slot:has(.flip){padding-bottom:26px}
+#rackI button{flex:1 1 auto;gap:6px;padding:8px 8px 7px}
+#rackI b{font-size:13px}
+#rackI svg{width:18px;height:18px}
+@media (max-width:600px){#rackI button{flex:0 0 auto;padding:8px 10px 7px}}

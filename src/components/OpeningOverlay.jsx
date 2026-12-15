@@ -105,7 +105,7 @@ function packStage(st) {
         fn: () => openPack(ti),
         label: can ? (
           <>
-            Open another {tier.name} · <Coins n={tier.cost} />
+            Open another {tier.name} <Coins n={tier.cost} />
           </>
         ) : (
           <>
@@ -119,7 +119,7 @@ function packStage(st) {
         fn: sellPackDupes,
         label: (
           <>
-            Sell duplicates from this pack ({unsold.length}) · +<Coins n={dupeVal} />
+            Sell duplicates from this pack ({unsold.length}) +<Coins n={dupeVal} />
           </>
         ),
       },

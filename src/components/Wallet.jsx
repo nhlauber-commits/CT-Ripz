@@ -31,6 +31,9 @@ export default function Wallet() {
         <span className="rule" id="walletRule">
           {capped ? `Spend <${cap} for +${pay}/min` : `Free every min, pauses at ${cap}`}
         </span>
+        <span className="rule-short">
+          {capped ? `Spend below ${cap} to refill` : `Pauses at ${cap}`}
+        </span>
         <span className="meter">
           <i id="meter" style={{ width: (capped ? 0 : 100 - (left / WAIT) * 100) + '%' }}></i>
         </span>

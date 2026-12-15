@@ -43,7 +43,7 @@ export default function PackOffer({ tier, ti }) {
       <button className="buy" type="button" disabled={!can} onClick={() => openPack(ti)}>
         {can ? (
           <>
-            Buy · <Coins n={tier.cost} />
+            Buy <Coins n={tier.cost} />
           </>
         ) : (
           <>

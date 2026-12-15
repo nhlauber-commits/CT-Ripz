@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { T, TIERS } from '../data/game.js'
+import { T, TIERS, R } from '../data/game.js'
 import { TOTAL } from '../art/helpers.js'
 import { S, ui, BY, own, found, dupeValue, setView, dismissGuide, resetGame } from '../state/game.js'
 import Coins from './Coins.jsx'
@@ -36,6 +36,10 @@ export default function Home() {
   const totFound = T.reduce((n, t) => n + found(t), 0)
   const have = S.coins.toLocaleString('en-US')
   const list = S.recent.map((k) => BY[k]).filter((c) => c && own(c))
+  // the rarest card owned, shown in the hero like a piece in a display case
+  const best = T.flatMap((t) => t.cards)
+    .filter((c) => own(c))
+    .reduce((b, c) => (!b || c.ri > b.ri ? c : b), null)
   return (
     <>
       <div className="home-cta">
@@ -55,6 +59,14 @@ export default function Home() {
         <button className="primary" id="homeStoreBtn" type="button" onClick={() => setView('store')}>
           {totFound ? `Open ${cur.name} packs in Store →` : 'Go to the Store →'}
         </button>
+        {best && (
+          <figure className="hero-best">
+            <Cell c={best} navList={[best]} />
+            <figcaption>
+              Best in collection <b>{R[best.ri].name}</b>
+            </figcaption>
+          </figure>
+        )}
         {/* the running totals, engraved along the foot of the plate like a certificate's serial line */}
         <dl className="serial">
           <div>
