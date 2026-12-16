@@ -222,7 +222,7 @@ export function setSetting(k, v) {
 
 /** Start over: wipes coins and cards in ctripz-v3 only (Classic's save is untouched). Settings are kept.
  *  The fresh save is written, not removed, so Classic's save is never copied in again. */
-export function reset() { S = { ...freshSave(), settings: S.settings }; save(); emit() }
+export function reset() { wonder.clear(); S = { ...freshSave(), settings: S.settings }; save(); emit() }
 
 // ---- Arcade (Part 13): Wonder Pick, Upgrader, Rip Battle. The rules are pure, in arcade.js. ----
 /** Wonder Pick charges ready. */

@@ -286,7 +286,10 @@ test('Rip Battle: a bonus still owed is paid, not overwritten, when the next bat
   assert.equal(battleRun(poor, T0, 0, seeded(3)), null)
   assert.equal(poor.coins, tier.cost - 1)
   assert.equal(poor.battleDue, 50) // a refusal settles nothing
-  assert.equal(battleRun(open({ xp: xpAt(3) }), T0, 3, seeded(1)), null) // Hyper is locked until level 5
+  const lvl3 = open({ xp: xpAt(3) })
+  assert.equal(arcadeOpen(lvl3), true) // the Arcade is open, so the refusal is the tier's own level
+  assert.equal(battleRun(lvl3, T0, 3, seeded(1)), null) // Hyper is locked until level 5
+  assert.equal(lvl3.coins, 10_000)
 })
 
 test('Upgrader: staking the last copy is refused with coins and cards unchanged; a win moves one stake out and one target in', () => {
@@ -310,4 +313,16 @@ test('Upgrader: staking the last copy is refused with coins and cards unchanged;
   assert.equal(countCards(loss.S), countCards(S) - 1)
   assert.equal(loss.S.coins, S.coins)
   assert.equal(S.owned[stake.key], 3) // the original save is never touched
+})
+
+test('Start over drops an open Wonder deal: a late take adds nothing and a new start works', () => {
+  const w = wonderSession()
+  const S = open({ wonder: { n: 2, last: Date.now() } })
+  assert.ok(w.start(S, seeded(1)))
+  w.clear() // what game.js reset() does
+  const fresh = open({ wonder: { n: 1, last: Date.now() } })
+  assert.equal(w.take(fresh, 0, seeded(2)), null)
+  assert.equal(countCards(fresh), 0)
+  assert.ok(w.start(fresh, seeded(3)))
+  assert.equal(fresh.wonder.n, 0)
 })

@@ -16,6 +16,8 @@ export function wonderSession() {
   let open = null
   return {
     get open() { return open },
+    /** Drops any open deal (the save was replaced, e.g. Start over). */
+    clear() { open = null },
     /** Returns the CPU's pack, or null (locked, no charge, or a deal is already open: nothing is spent). */
     start(S, rand = Math.random, now = Date.now()) {
       if (open || !arcadeOpen(S)) return null
