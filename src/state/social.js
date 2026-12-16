@@ -88,7 +88,9 @@ export function loadLeague(s) {
   const results = (Array.isArray(l.results) ? l.results : [])
     .filter((r) => r && typeof r.week == 'string' && num(r.rank) >= 1)
     .map((r) => ({ week: r.week, rank: num(r.rank), gain: num(r.gain), claimed: !!r.claimed }))
-  return { week: typeof l.week == 'string' ? l.week : '', start: num(l.start), results: results.slice(0, LEAGUE.keep + 10) }
+  const byWeek = new Map() // one result per week: an older save may hold a duplicate (keep the claimed one)
+  for (const r of results) if (!byWeek.has(r.week) || (r.claimed && !byWeek.get(r.week).claimed)) byWeek.set(r.week, r)
+  return { week: typeof l.week == 'string' ? l.week : '', start: num(l.start), results: results.filter((r) => byWeek.get(r.week) === r).slice(0, LEAGUE.keep + 10) }
 }
 
 /**
@@ -98,9 +100,11 @@ export function loadLeague(s) {
  */
 export function syncLeague(S, date = new Date()) {
   const now = weekKey(date), L = S.league
-  if (L.week === now) return false
+  if (L.week === now || L.week > now) return false // never move back: a clock that went back must not reopen a week
   const score = collectionScore(S)
-  if (L.week && L.week < now) {
+  // After weeks closed, one result is right: the score cannot change while the game is closed, so all of the gain
+  // happened in the last active week (L.week). The skipped weeks had no activity and pay nothing.
+  if (L.week && !L.results.some((r) => r.week === L.week)) {
     const t = league(L.week, { gain: score - L.start, at: weekEnd(L.week) })
     L.results.unshift({ week: L.week, rank: t.rank, gain: t.gain, claimed: false })
     S.counts.leagueWeeks = (S.counts.leagueWeeks || 0) + 1

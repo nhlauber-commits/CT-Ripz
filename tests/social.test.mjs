@@ -158,3 +158,44 @@ test('league achievements exist, count finishes and pay once', () => {
   assert.equal(P.claimItem(S, 'ach:lgpod1').ok, true)
   assert.equal(P.claimItem(S, 'ach:lgweek5').ok, true)
 })
+
+test('a clock that goes back a week and forward again settles the week once', () => {
+  const S = freshSave(MON.getTime())
+  S.owned = { 'animals:0': 1 }
+  const nextMon = new Date(2026, 11, 21), backWed = new Date(2026, 11, 9, 12)
+  SO.syncLeague(S, nextMon)
+  assert.equal(S.league.week, '2026-12-21')
+  assert.equal(SO.syncLeague(S, backWed), false) // back in time: nothing moves
+  assert.equal(S.league.week, '2026-12-21')
+  SO.syncLeague(S, nextMon); SO.syncLeague(S, new Date(2026, 11, 28))
+  assert.equal(S.league.results.filter((r) => r.week === WEEK).length, 1)
+  assert.equal(S.league.results.length, 2) // WEEK and 2026-12-21, one each
+  assert.equal(S.counts.leagueWeeks, 2)
+})
+
+test('a save with a duplicate result loads with one, and it can be claimed', () => {
+  const dup = { week: '2026-12-07', rank: 1, gain: 9 }
+  const L = SO.loadLeague({ week: '2026-12-14', start: 0, results: [{ ...dup, claimed: false }, { ...dup, claimed: true }, { ...dup, rank: 3, claimed: false }] })
+  assert.equal(L.results.length, 1)
+  assert.equal(L.results[0].claimed, true)
+  const S = freshSave(MON.getTime())
+  S.league = SO.loadLeague({ week: '2026-12-14', start: 0, results: [{ ...dup, claimed: false }, { ...dup, claimed: false }] })
+  assert.equal(S.league.results.length, 1)
+  assert.equal(SO.claimLeague(S, dup.week).ok, true)
+  assert.equal(SO.pending(S), null)
+})
+
+test('weeks closed: one result for the last active week, nothing for the skipped weeks', () => {
+  const S = freshSave(MON.getTime()) // week A = 2026-12-14, score 0 at its start
+  S.owned = { 'animals:0': 1, 'animals:1': 1 } // played in week A
+  const gain = P.collectionScore(S), coins = S.coins
+  const back = new Date(2027, 0, 5, 10) // closed for three weeks, reopened in 2027-01-04's week
+  SO.syncLeague(S, back)
+  assert.equal(S.league.results.length, 1)
+  assert.equal(S.league.results[0].week, WEEK)
+  assert.equal(S.league.results[0].gain, gain)
+  assert.equal(S.counts.leagueWeeks, 1)
+  assert.equal(S.league.week, P.weekKey(back))
+  assert.equal(S.league.start, gain) // the new week starts from the current score
+  assert.equal(S.coins, coins); assert.equal(S.freePacks.length, 0) // nothing paid for the skipped weeks
+})
