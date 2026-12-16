@@ -19,7 +19,7 @@ both exist:
 | `src/styles/vault.css` | The Vault look (fonts, textures, plates, shelves, album page, foil buttons). Loads in a later CSS layer than `game.css`, so its rules win. Restyle here, not in `game.css`. |
 | `src/components/Scene.jsx`, `Logo.jsx`, `Corners.jsx`, `src/vault/guilloche.js` | The page background, the legendary-card logo, corner ornaments and the guilloché maths. |
 | `design/sheet.html` | The approved design sheet for The Vault. |
-| `public/art/` | Card art: real photos from Wikimedia Commons (Animals so far) and Higgsfield paintings by Nick, plus `prelude.jpg`. Both versions load images from here. |
+| `public/art/` | Card art: real photos from Wikimedia Commons (Animals and Whips so far) and Higgsfield paintings by Nick. Both versions load images from here. |
 | `design/art-sources/` | One JSON file per theme listing each card photo's Commons source, author and licence. |
 | `tools/photo-grade.swift` | macOS tool that crops a downloaded photo to a 360×504 card image; per-card crops live in `design/art-sources/<theme>-crops.txt`. |
 | `tools/credits.mjs` | Builds `public/credits.html` (linked from Stats) from `design/art-sources/`. Run it after adding photos. |
@@ -86,7 +86,7 @@ Make small separate edits; never rewrite the whole file at once.
 
 ## Card photos (Wikimedia Commons, Dec 2026 direction)
 - Nick's direction: card art should look real, not illustrated or AI-made. Card art is moving to
-  real, freely licensed photos from Wikimedia Commons, one theme at a time (Animals is done).
+  real, freely licensed photos from Wikimedia Commons, one theme at a time (Animals and Whips are done).
 - Only Commons files with a CC0, public-domain, CC BY or CC BY-SA licence. No GFDL-only files
   (they need the full licence text shipped) and no non-free "fair use" files.
 - Every photo gets the same 5:7 crop on its subject at 360×504, JPEG about 50 KB
@@ -94,6 +94,8 @@ Make small separate edits; never rewrite the whole file at once.
   in `vault.css`, so photos, paintings and drawn cards match. Record each photo in `design/art-sources/<theme>.json`
   and run `node tools/credits.mjs`; CC BY and BY-SA require the credit.
 - Islam: no photos with people. No brand logos or identifiable people as the subject elsewhere.
+- Whips: one photo per model (no photo shared by two cards), the car itself as the subject; its own
+  badges are fine. Wide car photos get a portrait crop on the front three-quarters; zoom past crowds.
 
 ## Card art and textures (Higgsfield, on Nick's computer)
 - Higgsfield runs on Nick's computer, not everyone's. Other contributors (and their agents)
@@ -103,7 +105,7 @@ Make small separate edits; never rewrite the whole file at once.
 - Card art files are `public/art/<themeId>_<cardIndex>.jpg`. A new image only shows when its
   `"<themeId>:<cardIndex>"` key is also added to the `ART` list. `npm test` fails if the list
   and the folder disagree.
-- The Honda Prelude card uses `public/art/prelude.jpg` as its whole face (the `IMG` override).
+- The `IMG` override (a supplied image as a card's whole face) is empty: the Honda Prelude now uses a real photo like the other Whips cards.
 - Same rule as above for Islam. Keep card images small (JPEG, about 50 KB each,
   300 KB at most).
 - Nick: to turn Higgsfield on, add `"enabledMcpjsonServers": ["higgsfield"]` to your own
