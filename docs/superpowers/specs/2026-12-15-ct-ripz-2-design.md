@@ -131,10 +131,10 @@ from this section.
 
 | Tier | Cards | Cost | Guarantee | Unlocks | Simulated return |
 |---|---|---|---|---|---|
-| Single | 1 | 100 | none | start | ~80% |
-| Triple | 3 | 290 | none | start | ~83% |
-| Mega | 5 | 550 | one Rare or better | start | ~86% |
-| Hyper | 10 | 1100 | one Epic or better | level 5 | ~89% |
+| Single | 1 | 100 | none | start | 80.5% |
+| Triple | 3 | 290 | none | start | 83.2% |
+| Mega | 5 | 550 | one Rare or better | start | 86.0% |
+| Hyper | 10 | 1100 | one Epic or better | level 5 | 89.6% |
 
 "Return" is the average sell value of the cards divided by the cost, pity included. Bigger packs
 are better value, and none returns 100% or more. The old prices are a money loop: a Mega at
@@ -197,6 +197,15 @@ Part 15's "first week" simulation counts everything together.
 
 If tuning is needed, the builder changes `economy.js` until these pass, and records the final
 numbers here.
+
+**Final numbers (Part 15).** No value in `economy.js` changed in Part 15; every invariant passes. Measured with
+200,000 seeded packs per tier: returns with pity 80.5% / 83.2% / 86.0% / 89.6%, 31 to 40 cards per Legendary,
+longest droughts 89 (Legendary) and 29 (Epic+). Rip Battle 77.4% / 86.3% / 93.6% / 94.9%. Upgrader exactly 85%.
+The first-week simulation (`tests/sim/player.mjs`, details and reasoning in [`docs/economy.md`](../../economy.md)):
+a player opening the game 4 times a day for 10 minutes reaches level 5 on day 1 to 3 and a first Legendary on
+day 1 (both on target), but completes a theme in 1 to 9 days and the whole collection within about two weeks,
+against a 2-to-4-week target for one theme. Inside the 75% floor and with one-tap sell-back, coins do not limit
+an engaged player, so this is left as an owner decision (lower income, a lower floor, or less sell-back).
 
 ### 5.3 Opening 2.0
 

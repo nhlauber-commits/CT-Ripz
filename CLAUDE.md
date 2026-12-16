@@ -1,8 +1,10 @@
 # CT Ripz
 
-A play-money card-pack opening game: 8 themes of 100 cards, four pack tiers, a coin wallet,
-Home / Store / Binder / Arcade / Stats tabs, and a flip-reveal opening overlay. It is being built
-into "CT Ripz 2" (Parts 8 to 15), designed in
+A play-money card-pack opening game: 8 themes of 100 cards, four pack tiers with a pity "Hype meter"
+and a daily Hot Drop, a coin wallet, Ink and duplicates (sell, shred, craft, forge), Opening 2.0 (tear,
+honest tells, walkouts, Open x10, pull summary, reel), XP, missions, a login streak, achievements,
+an Arcade (Wonder Pick, Upgrader, Rip Battle) and simulated social (a CPU pulls feed and a league).
+This is "CT Ripz 2", built in Parts 8 to 15 from
 [`docs/superpowers/specs/2026-12-15-ct-ripz-2-design.md`](docs/superpowers/specs/2026-12-15-ct-ripz-2-design.md).
 
 **Current priority: a vibrant, textured, high-contrast, very stimulating look ("Hyperprint").**
@@ -23,9 +25,8 @@ stays the source of truth for cards and art, but no longer for the economy.
    - Editing `pack-rip.html`: [`docs/pack-rip.md`](docs/pack-rip.md), hard technical rules.
    - Adding or using images (card art, textures, paths, sizes): [`docs/images.md`](docs/images.md).
    - A numbered task ("Part 1" to "Part 15"): [`docs/prompts/`](docs/prompts/README.md).
-   - CT Ripz 2 (Parts 8–15): [the approved spec](docs/superpowers/specs/2026-12-15-ct-ripz-2-design.md).
-     Until Part 8 lands, the "Rules that never change" below describe the current game;
-     the spec says which of them CT Ripz 2 changes.
+   - Any economy number (what it is, why, and the invariants): [`docs/economy.md`](docs/economy.md).
+     The seeded player simulation behind it is `tests/sim/player.mjs` (`node tests/sim/player.mjs`).
 
 ## Commands
 - `npm install` once; `npm run dev` runs the React app (old game at `/pack-rip.html`).

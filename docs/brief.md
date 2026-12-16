@@ -14,6 +14,19 @@ quiet screen is a failed screen.** Usability must not get worse, but the look is
 The reference page is [`design/ripz-template.html`](../design/ripz-template.html). The older
 "Vault" study (`design/vault-template.html`) is kept for history only.
 
+## The finished game, screen by screen
+Every screen below is held to this brief: a plain, flat or quiet one is a failure.
+- **Home:** the login streak calendar, the free Triple and the reward-pack stash, the Hot Drop poster,
+  missions, the level bar and collection score, recent big pulls (CPU and yours) and the Legendaries.
+- **Store:** theme picker (Hot Drop marked), four pack tiers with the Hype meter, Open x10, and the odds
+  "i" (real odds, the meter's effect on this pack, and today's Hot Drop rate-up).
+- **Binder:** theme pages with category sets, the card view (sell, shred, craft), Forge, bulk sell/shred.
+- **Arcade** (level 3): Wonder Pick, Upgrader (the dial shows the real chance), Rip Battle.
+- **Stats:** history, Arcade counters, the league (Weekly and Lifetime) and achievements.
+- **Opening overlay:** drop and tear, the honest tell, rim steps, the Legendary walkout, the pull summary.
+  Under reduced motion: no tear, reel, shake or particles; cards fade in face up, stamps still show.
+- **CPU players** always appear through one component, `CpuTag`: a cyan-on-ink "CPU" chip before the handle.
+
 ## Art direction: "Hyperprint"
 Overprinted ink, halftone, die-cut stickers, holo foil.
 
