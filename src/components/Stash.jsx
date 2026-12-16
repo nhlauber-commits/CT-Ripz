@@ -10,7 +10,7 @@ export default function Stash({ theme, setTheme, onOpen }) {
   const S = useGame()
   const [say, setSay] = useState('')
   const list = S.freePacks.map((p, i) => ({ ...p, i })).filter((p) => TIERS.some((t) => t.id === p.tier))
-  const open = (i) => { onOpen(i); setSay('Opening a reward pack.') }
+  const open = (p) => { onOpen(p.i, p.tier); setSay('Opening a reward pack.') }
   return (
     <div className={'sticker stash' + (list.length ? ' ready' : '')}>
       <div className="ht" aria-hidden="true" />
@@ -31,7 +31,7 @@ export default function Stash({ theme, setTheme, onOpen }) {
               return (
                 <li key={p.i}>
                   <span className="st-tier">{tier.name}<small>{FROM[p.from] || 'Reward'}</small></span>
-                  <button type="button" className="btn" onClick={() => open(p.i)}><span className="vh">Open a {tier.name} reward pack in {theme.name}: </span>Open</button>
+                  <button type="button" className="btn" onClick={() => open(p)}><span className="vh">Open a {tier.name} reward pack in {theme.name}: </span>Open</button>
                 </li>
               )
             })}

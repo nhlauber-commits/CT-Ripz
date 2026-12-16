@@ -2,13 +2,12 @@
 // On first start a Classic save (packrip-v2) is copied across once and never written (src/state/save.js).
 import { useSyncExternalStore } from 'react'
 import { R, T } from '../data/game.js'
-import { TIERS, CAP, WAIT, FREE, PITY, INK, OPEN, FEED } from '../data/economy.js'
+import { TIERS, CAP, WAIT, PITY, OPEN, FEED } from '../data/economy.js'
 import '../art/helpers.js' // builds t.cards for every theme
-import { recordPack } from './stats.js'
-import { KEY, load, freshSave, freshSettings, RECENT_MAX } from './save.js'
-import { rollPack, pickCard, accrue, accrueFree, claimFree, untilFree as freeIn, hotDrop } from './economy.js'
+import { KEY, load, freshSave, freshSettings } from './save.js'
+import { pickCard, accrue, accrueFree, untilFree as freeIn, hotDrop } from './economy.js'
+import * as PK from './packs.js'
 import * as P from './progress.js'
-import { tellFor } from './opening.js'
 import * as D from './dupes.js'
 import * as SO from './social.js'
 import * as A from './arcade.js' // Arcade (Part 13)
@@ -105,69 +104,29 @@ if (import.meta.env.DEV) {
   }
 }
 
-// Opens one pack for `cost` coins (0 for a free one): rolls it with pity and today's Hot Drop, then records it.
-function open(t, ti, cost, rand) {
-  const tier = TIERS[ti]
-  S.opened++
-  const { pulls: rolled, pity } = rollPack(t, tier, S.pity, rand, hotDrop(today()))
-  if (import.meta.env.DEV && forced) {
-    rolled[rolled.length - 1] = { c: pickCard(t, forced.ri, rand), ri: forced.ri }
-    if (--forced.packs < 1) forced = null
-  }
-  S.pity = pity
-  S.ink = (S.ink || 0) + tier.n * INK.perCard // 1 Ink for every card opened
-  const pulls = rolled.map(({ c }) => {
-    const isNew = !own(c)
-    S.owned[c.key] = own(c) + 1
-    return { c, isNew }
-  })
-  recordPack(S.stats, ti, cost, pulls.map((p) => ({ key: p.c.key, ri: p.c.ri, isNew: p.isNew })))
-  const keys = [...new Set(pulls.map((p) => p.c.key))] // the same card twice in one pack is listed once
-  S.recent = keys.concat(S.recent.filter((k) => !keys.includes(k))).slice(0, RECENT_MAX)
-  const rs = rolled.map((r) => r.ri)
-  P.track(S, 'packOpened')
-  rs.forEach((ri) => P.track(S, 'cardPulled', 1, ri))
-  if (t.id === hotDrop(today()).theme.id) P.track(S, 'hotDropOpened')
-  const xp = P.awardXp(S, P.xpOf(rs)) // XP for every card; a new level pays its reward here, once
-  save(); emit()
-  return { pulls, rs, xp, tell: tellFor(rs, rand) } // the tear line's colour is decided here, with the pack
-}
+// Packs (src/state/packs.js decides; these save and emit). The dev force hook swaps the last card of the next pack(s).
+const force = import.meta.env.DEV ? (rolled, t, rand) => {
+  if (!forced) return
+  rolled[rolled.length - 1] = { c: pickCard(t, forced.ri, rand), ri: forced.ri }
+  if (--forced.packs < 1) forced = null
+} : null
+const saved = (r) => { if (r) { save(); emit() } return r }
 
-/** Buys and opens one pack. Returns the pulls, or null if it is locked or there are not enough coins. */
-export function openPack(t, ti, rand = Math.random) {
-  const tier = TIERS[ti]
-  if (!tier || !unlocked(tier.lvl) || S.coins < tier.cost) return null
-  S.coins -= tier.cost
-  return open(t, ti, tier.cost, rand)
-}
+/** Buys and opens one pack. Returns { pulls, rs, xp, tell }, or null if it is locked or there are not enough coins. */
+export const openPack = (t, ti, rand = Math.random) => saved(PK.buyPack(S, t, ti, rand, today(), force))
 
 /** Whether the player can afford an Open x10 of tier `ti` (and has it unlocked). */
-export const canTen = (ti) => { const tier = TIERS[ti]; return !!tier && unlocked(tier.lvl) && S.coins >= tier.cost * OPEN.ten }
+export const canTen = (ti) => PK.canBuy(S, ti, OPEN.ten)
 
 /** Open x10: buys and opens OPEN.ten packs of one tier back to back, paid in coins (never stashed free packs).
- *  Returns { packs: [{ pulls, rs, tell }] }, or null unless all of them can be paid for. */
-export function openTen(t, ti, rand = Math.random) {
-  if (!canTen(ti)) return null
-  const packs = []
-  for (let i = 0; i < OPEN.ten; i++) packs.push(openPack(t, ti, rand))
-  return { packs, xp: P.mergeXp(packs.map((p) => p.xp)) }
-}
+ *  Returns { packs: [{ pulls, rs, tell }], xp }, or null unless all of them can be paid for. */
+export const openTen = (t, ti, rand = Math.random) => saved(PK.buyTen(S, t, ti, rand, today(), force))
 
 /** Opens one free Triple in theme `t`, if one is ready. Counts toward pity and stats at cost 0. Returns the pulls, or null. */
-export function openFree(t, rand = Math.random) {
-  const f = claimFree(S.free)
-  if (!f) return null
-  S.free = f
-  return open(t, FREE.tier, 0, rand)
-}
+export const openFree = (t, rand = Math.random) => saved(PK.openFreeInto(S, t, rand, today(), force))
 
-/** Opens a reward pack from the stash (`freePacks[i]`) in theme `t`; the player picked the theme. Returns the pulls, or null. */
-export function openStash(i, t, rand = Math.random) {
-  const p = S.freePacks[i], ti = p ? TIERS.findIndex((x) => x.id === p.tier) : -1
-  if (ti < 0 || !unlocked(TIERS[ti].lvl)) return null
-  S.freePacks.splice(i, 1)
-  return { ti, ...open(t, ti, 0, rand) }
-}
+/** Opens a reward pack from the stash (`freePacks[i]`, which must still be a `tier` pack) in theme `t`. Returns the pulls, or null. */
+export const openStash = (i, t, tier = null, rand = Math.random) => saved(PK.openStashInto(S, i, t, rand, today(), force, tier))
 
 // Applies a result from src/state/dupes.js: a success replaces the save, a refusal changes nothing.
 // `ev` names the progression event it counts as (dupeSold, dupeShredded, forged), with `n` of them.

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { T } from './data/game.js'
 import { FREE } from './data/economy.js'
 import { openPack, openFree, openStash, openTen, useGame } from './state/game.js'
@@ -23,6 +23,10 @@ export default function App() {
   const [tab, setTab] = useState('home')
   const [theme, setTheme] = useState(T[0])
   const [stage, setStage] = useState(null) // { kind: 'pull' | 'card', ... } while the overlay is open
+  // A pack opens only while no overlay is up, so a double click can never open a second pack behind the first.
+  const busy = useRef(false)
+  const show = (st) => { busy.current = st.kind !== 'card'; setStage(st) }
+  const close = () => { busy.current = false; setStage(null) }
 
   useEffect(() => { document.body.dataset.tab = tab; window.scrollTo(0, 0) }, [tab])
   useEffect(() => { setSound(S.settings.sound) }, [S.settings.sound])
@@ -53,26 +57,30 @@ export default function App() {
     return () => document.removeEventListener('pointermove', move)
   }, [])
 
-  const buy = (t, ti) => {
+  const buy = (t, ti, again) => {
+    if (busy.current && !again) return
     const res = openPack(t, ti)
-    if (res) setStage({ kind: 'pull', id: Date.now(), theme: t, ti, ...res })
+    if (res) show({ kind: 'pull', id: Date.now(), theme: t, ti, ...res })
   }
-  const buyTen = (t, ti) => {
+  const buyTen = (t, ti, again) => {
+    if (busy.current && !again) return
     const res = openTen(t, ti)
-    if (res) setStage({ kind: 'ten', id: Date.now(), theme: t, ti, ...res })
+    if (res) show({ kind: 'ten', id: Date.now(), theme: t, ti, ...res })
   }
-  const again = () => (stage.kind === 'ten' ? buyTen : buy)(stage.theme, stage.ti)
+  const again = () => (stage.kind === 'ten' ? buyTen : buy)(stage.theme, stage.ti, true)
   const claim = (t) => {
+    if (busy.current) return
     const res = openFree(t)
-    if (res) setStage({ kind: 'pull', id: Date.now(), theme: t, ti: FREE.tier, free: true, ...res })
+    if (res) show({ kind: 'pull', id: Date.now(), theme: t, ti: FREE.tier, free: true, ...res })
   }
-  const claimStash = (i) => {
-    const res = openStash(i, theme)
-    if (res) setStage({ kind: 'pull', id: Date.now(), theme, free: true, ...res })
+  const claimStash = (i, tier) => {
+    if (busy.current) return
+    const res = openStash(i, theme, tier)
+    if (res) show({ kind: 'pull', id: Date.now(), theme, free: true, ...res })
   }
   // A forge is already decided and saved; the overlay shows the new card through the normal reveal.
-  const forged = ({ theme: t, ri, c, isNew }) => setStage({ kind: 'pull', id: Date.now(), theme: t, ti: 0, forge: true, pulls: [{ c, isNew }], rs: [ri] })
-  const showCard = (c) => setStage({ kind: 'card', id: c.key, c })
+  const forged = ({ theme: t, ri, c, isNew }) => show({ kind: 'pull', id: Date.now(), theme: t, ti: 0, forge: true, pulls: [{ c, isNew }], rs: [ri] })
+  const showCard = (c) => show({ kind: 'card', id: c.key, c })
   const go = (id) => { setTab(id); document.getElementById('tab-' + id)?.focus() }
 
   return (
@@ -90,7 +98,7 @@ export default function App() {
           <Stats active={tab === 'stats'} go={go} showCard={showCard} />
         </main>
       </div>
-      <OpeningOverlay stage={stage} onAgain={again} onClose={() => setStage(null)} />
+      <OpeningOverlay stage={stage} onAgain={again} onClose={close} />
       <LeagueResults hold={!!stage} />
     </>
   )
