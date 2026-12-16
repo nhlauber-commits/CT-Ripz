@@ -5,6 +5,7 @@ import { useGame, BY, own, found, totalFound, dupeValue, dupeCount } from '../st
 import { TIER_IDS } from '../state/stats.js'
 import Card from './Card.jsx'
 import Achievements from './Achievements.jsx'
+import LeagueTable from './LeagueTable.jsx'
 
 const fmt = (n) => n.toLocaleString('en-US')
 const day = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
@@ -123,6 +124,8 @@ export default function Stats({ active, go, showCard }) {
           </div>
         ))}
       </div>
+
+      <LeagueTable />
 
       <Achievements />
 

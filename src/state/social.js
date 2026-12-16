@@ -113,6 +113,9 @@ export function syncLeague(S, date = new Date()) {
   return true
 }
 
+/** 1 -> '1st', 2 -> '2nd', 11 -> '11th'. */
+export const nth = (n) => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]) }
+
 /** The reward for finishing in place `rank` (1-based), or null below the podium. */
 export const prizeFor = (rank) => LEAGUE.rewards[rank - 1] || null
 
