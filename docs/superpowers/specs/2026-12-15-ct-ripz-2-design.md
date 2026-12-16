@@ -303,6 +303,9 @@ section.
   - A simulation at a full bonus gave returns of about 78% (Single), 86% (Triple), 101% (Mega)
     and 116% (Hyper). So Single and Triple can pay the full rival total. Mega and Hyper need a
     smaller fraction, tuned to the 75–97% invariant (start near 0.6 for Mega and 0.3 for Hyper: battle packs skip pity, so Hyper at 0.4 comes to about 98.6%).
+  - **Final `BATTLE_BONUS`** (Part 13, 200,000 seeded battles per tier, no pity, pack value plus bonus over the price):
+    Single 1.0 returns 77.4%, Triple 1.0 returns 86.3%, Mega 0.6 returns 93.6%, Hyper 0.25 returns 94.9%.
+    All sit inside the 75–97% invariant (`tests/arcade.test.mjs`).
 - **Forge and Craft** live in the Binder (see 5.6), not the Arcade.
 
 ### 5.6 Screens (5 tabs)

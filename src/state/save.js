@@ -5,6 +5,7 @@ import { START, FREE, PITY } from '../data/economy.js'
 import { loadStats, freshStats } from './stats.js'
 import { accrue, accrueFree, freshPity } from './economy.js'
 import { freshLeague, loadLeague, syncLeague } from './social.js'
+import { freshWonder, loadWonder, accrueWonder } from './arcade.js' // Arcade (Part 13)
 import { freshMissions, freshStreak, loadProgress, syncMissions, backfill, noteAchievements } from './progress.js'
 
 export const KEY = 'ctripz-v3'
@@ -19,6 +20,7 @@ export const freshSave = (now = Date.now()) => syncDay({
   xp: 0, pity: freshPity(), free: { n: 1, last: now }, freePacks: [], settings: freshSettings(),
   claimed: {}, counts: {}, achievements: {}, missions: freshMissions(), streak: freshStreak(),
   league: freshLeague(), // Part 14: the week, the score it started with, and results waiting for the results screen
+  wonder: freshWonder(now), // Arcade (Part 13): Wonder Pick charges { n, last }
 }, now)
 function syncDay(S, now) { syncMissions(S, new Date(now)); syncLeague(S, new Date(now)); return S }
 
@@ -56,6 +58,7 @@ export function fill(s, now = Date.now()) {
   Object.assign(S, loadProgress(s))
   S.welcome = s.welcome === true
   S.league = loadLeague(s.league)
+  S.wonder = loadWonder(s.wonder, now) // Arcade (Part 13)
   return S
 }
 
@@ -88,5 +91,6 @@ export function load(storage, now = Date.now()) {
   noteAchievements(S)
   Object.assign(S, accrue(S.coins, S.last, now))
   S.free = accrueFree(S.free, now)
+  S.wonder = accrueWonder(S.wonder, now) // Arcade (Part 13): charges built up while closed
   return S
 }

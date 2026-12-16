@@ -161,3 +161,16 @@ export const LEAGUE = {
 // start + rate * weeks since `epoch` (local date), never above `cap` (a bit under the best possible score, so a
 // complete collection is always 1st). start and rate are spread by each CPU's seed: start = start[0] + (start[1] - start[0]) * u ^ skew.
 export const LIFETIME = { epoch: [2026, 12, 14], start: [120, 2600], skew: 1.3, rate: [15, 110], cap: 4200 }
+// ---- Arcade (spec 5.5, Part 13) ----
+// Wonder Pick: one charge every `every` ms, up to `max`, building up while the game is closed. A new save starts with
+// `start` charge ready. The CPU's pack is a TIERS[`tier`] pack (the 5-card Mega) rolled at the real odds with no pity.
+// peek: how long the 5 cards show face up (skippable). shuffle: the cosmetic shuffle. gap: delay between the
+// reveal of the other four. The pick itself is decided with rand at the moment of the pick, never by the shuffle.
+export const WONDER = { every: 3 * 60 * 60 * 1000, max: 2, start: 1, tier: 2, ms: { peek: 2000, shuffle: 1500, gap: 260 } }
+// Upgrader: chance = edge * stake sell / target sell, never above cap. spin: the dial's spin in ms (Fast halves it).
+export const UPGRADER = { edge: 0.85, cap: 0.75, ms: { spin: 3600 } }
+// Rip Battle: a win pays this fraction of the rival's total sell value (by tier id). Tuned so every tier's
+// return (cards plus bonus, over the pack price) stays between 75% and 97% (tests/arcade.test.mjs, spec 5.5).
+// ms.card: delay between each card pair being revealed (Fast halves it).
+export const BATTLE_BONUS = { single: 1.0, triple: 1.0, mega: 0.6, hyper: 0.25 }
+export const BATTLE = { ms: { card: 650 } }

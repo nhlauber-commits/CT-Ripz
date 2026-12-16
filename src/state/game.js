@@ -11,12 +11,17 @@ import * as P from './progress.js'
 import { tellFor } from './opening.js'
 import * as D from './dupes.js'
 import * as SO from './social.js'
+import * as A from './arcade.js' // Arcade (Part 13)
+import * as AP from './arcadeApply.js'
+import { seeded } from './rand.js'
 
 export { KEY }
 
 let S = freshSave()
 try { S = load(localStorage) } catch (e) {}
 
+// Arcade (Part 13): a Rip Battle bonus still owed (the player left mid-reveal) is paid now.
+if (S.battleDue > 0) { S.coins += S.battleDue; S.battleDue = 0 }
 const save = () => { P.noteAchievements(S); try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} }
 save() // a copied save now lives under ctripz-v3, so the next start never copies again
 
@@ -71,9 +76,11 @@ export function tick() {
   const f = accrueFree(S.free)
   const got = f.n !== S.free.n
   S.free = f
+  const w = A.accrueWonder(S.wonder), wgot = w.n !== S.wonder.n // Arcade: a Wonder Pick charge
+  S.wonder = w
   const newDay = P.syncMissions(S, today()) // a new day or week: fresh missions, and the streak card re-reads the date
   const newWeek = SO.syncLeague(S, today()) // Part 14: a new Monday settles the league week
-  if (paid || got || newDay || newWeek) { save(); emit() }
+  if (paid || got || wgot || newDay || newWeek) { save(); emit() }
 }
 
 /** Free Triples ready to claim. */
@@ -231,4 +238,69 @@ export function setSetting(k, v) {
 
 /** Start over: wipes coins and cards in ctripz-v3 only (Classic's save is untouched). Settings are kept.
  *  The fresh save is written, not removed, so Classic's save is never copied in again. */
-export function reset() { S = { ...freshSave(), settings: S.settings }; save(); emit() }
+export function reset() { wonder.clear(); S = { ...freshSave(), settings: S.settings }; save(); emit() }
+
+// ---- Arcade (Part 13): Wonder Pick, Upgrader, Rip Battle. The rules are pure, in arcade.js. ----
+/** Wonder Pick charges ready. */
+export const wonderCharges = () => A.accrueWonder(S.wonder).n
+/** Milliseconds until the next Wonder Pick charge, or null while full. */
+export const untilWonderCharge = () => A.untilWonder(S.wonder)
+
+const wonder = AP.wonderSession() // the Wonder Pick in play lives here so the screen cannot swap its pack
+/** Spends a charge and deals a CPU player's 5-card pack: { theme, handle, cards }, or null (locked, no charge, or a deal already open). */
+export function wonderStart(rand = Math.random) {
+  const p = wonder.start(S, rand)
+  if (p) { save(); emit() }
+  return p
+}
+/** The player turned over face-down slot `slot`. Decided now with rand, then added like a pulled card (stats, Ink, XP, missions).
+ *  Returns { c, isNew, got, slots, xp }, or null if no Wonder Pick is in play. */
+export function wonderTake(slot, rand = Math.random) {
+  const r = wonder.take(S, slot, rand)
+  if (r) { save(); emit() }
+  return r
+}
+
+let forcedUp = null, forcedBattle = null // dev only (see window.__ripz below)
+/** Upgrader: stakes a spare copy for a rarer card in its theme. The dial only shows what is decided here (arcade.js upgrade()). */
+export function upgradeCards(stakeKey, targetKey, rand = Math.random) {
+  if (import.meta.env.DEV && forcedUp) { const f = forcedUp; forcedUp = null; rand = () => (f === 'win' ? 0 : 0.9999) }
+  const r = AP.upgradeRun(S, stakeKey, targetKey, rand)
+  if (r.ok) { S = r.S; save(); emit() }
+  return r
+}
+
+/** Rip Battle: settles any bonus still owed, pays for the pack, rolls both packs (no pity) and keeps the player's cards. The new bonus is
+ *  owed (saved) until battleSettle() is called when the reveal ends. Returns { me, rival, mine, theirs, handle, outcome, bonus, xp, tier }, or null. */
+export function battleStart(t, ti, rand = Math.random) {
+  const tier = TIERS[ti]
+  if (import.meta.env.DEV && forcedBattle && tier) {
+    const want = forcedBattle
+    forcedBattle = null
+    for (let n = 1; n < 20000; n++) {
+      const b = A.battlePacks(t, tier, seeded(n))
+      if (A.battleOutcome(tier, b.mine, b.theirs).outcome === want) { rand = seeded(n); break }
+    }
+  }
+  const r = AP.battleRun(S, t, ti, rand)
+  if (r) { save(); emit() }
+  return r
+}
+/** Pays the bonus a won battle is owed (once). Called when the reveal ends or is skipped. */
+export function battleSettle() {
+  const n = AP.battleSettle(S)
+  if (n) { save(); emit() }
+  return n
+}
+
+// Dev only: window.__ripz.charge(n) sets the Wonder Pick charges, give(key, n) sets copies owned, upgrade('win'|'loss') and
+// battle('win'|'loss'|'tie') force the next Upgrader or Rip Battle result (a seeded search), level(n) sets the level.
+if (import.meta.env.DEV) {
+  Object.assign(window.__ripz, {
+    charge: (n = 2) => { S.wonder = { n, last: Date.now() }; save(); emit() },
+    give: (key, n = 2) => { if (BY[key]) { S.owned[key] = n; save(); emit() } },
+    upgrade: (v = 'win') => { forcedUp = v },
+    battle: (v = 'win') => { forcedBattle = v },
+    level: (n = 3) => { S.xp = P.xpAt(n); save(); emit() },
+  })
+}
