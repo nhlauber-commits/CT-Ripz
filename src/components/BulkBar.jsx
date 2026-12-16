@@ -19,7 +19,7 @@ export default function BulkBar({ theme }) {
   const where = scope === 'theme' ? theme.name : 'all themes', what = ri < 0 ? 'duplicates' : R[ri].name + ' duplicates'
 
   // Back to the plain buttons when the filter changes or the spares run out.
-  useEffect(() => { setAsking(null) }, [scope, ri, theme.id])
+  useEffect(() => { setAsking(null); setDone('') }, [scope, ri, theme.id])
   useEffect(() => { if (!count) setAsking(null) }, [count])
   // When the confirm buttons go away, focus goes to what replaced them.
   useEffect(() => {
@@ -46,11 +46,12 @@ export default function BulkBar({ theme }) {
           ))}
         </div>
       </div>
-      <p role="status" ref={status} tabIndex={-1} className="bulk-say">
+      <p ref={status} tabIndex={-1} className="bulk-say">
         {count
           ? <><b>{plural(count, 'spare')}</b> in {where} ({what}): worth {fmt(coins)} coins, or {fmt(ink)} Ink shredded. One copy of each card always stays.</>
           : done || `No spare copies in ${where}${ri < 0 ? '' : ' at ' + R[ri].name}.`}
       </p>
+      <p role="status" className="vh">{done}</p>
       {count > 0 && !asking && (
         <div className="acts">
           <button type="button" className="btn sec" ref={first} onClick={() => setAsking('sell')}>Sell duplicates</button>
