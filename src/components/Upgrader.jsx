@@ -4,7 +4,7 @@ import { UPGRADER } from '../data/economy.js'
 import { useGame, BY, upgradeCards } from '../state/game.js'
 import { upgradeChance, upgradeTargets, upgradeCheck, chanceText } from '../state/arcade.js'
 import { play } from '../audio/sound.js'
-import { useTimers, useReduced } from './useStage.js'
+import { useTimers, useReduced, useMs, msVars } from './useStage.js'
 import Card from './Card.jsx'
 import Dial from './Dial.jsx'
 
@@ -14,7 +14,7 @@ const SHOW = 24 // duplicates listed before "Show more"
 // The result is decided and saved by game.js when the dial starts; the needle only lands where it was already decided.
 export default function Upgrader() {
   const S = useGame()
-  const later = useTimers(), reduced = useReduced()
+  const later = useTimers(), reduced = useReduced(), ms = useMs()
   const speed = S.settings.speed === 'fast' ? 0.5 : 1
   const [themeId, setThemeId] = useState('all')
   const [more, setMore] = useState(false)
@@ -73,7 +73,7 @@ export default function Upgrader() {
     : ''
 
   return (
-    <section className="game g-upgrader sticker" aria-labelledby="gu-h">
+    <section className="game g-upgrader sticker" style={msVars(ms)} aria-labelledby="gu-h">
       <div className="g-bg" aria-hidden="true" />
       <header className="g-head">
         <h3 id="gu-h" className="misreg">Upgrader</h3>

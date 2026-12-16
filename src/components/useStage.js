@@ -1,6 +1,7 @@
 // Small hooks shared by the opening overlay's parts.
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
 import { OPEN } from '../data/economy.js'
+import { msVars } from '../state/opening.js'
 import { useGame } from '../state/game.js'
 
 /** A setTimeout that is cleared when the component unmounts (a closed overlay or the next pack never hears a stale timer). */
@@ -26,5 +27,4 @@ export function useMs() {
   return useCallback((name) => OPEN.ms[name] * k, [k])
 }
 
-/** The durations as CSS custom properties (--t-flip: 520ms ...), so the stylesheet times match the script. */
-export const msVars = (ms) => Object.fromEntries(Object.keys(OPEN.ms).map((k) => ['--t-' + k, ms(k) + 'ms']))
+export { msVars }

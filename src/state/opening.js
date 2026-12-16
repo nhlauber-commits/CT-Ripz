@@ -67,3 +67,7 @@ export function pullTotals(pulls) {
   const dupes = pulls.length - fresh
   return { cards: pulls.length, fresh, dupes, coins, ink, byRarity, best: pulls.length ? Math.max(...pulls.map((p) => p.c.ri)) : 0 }
 }
+
+/** The opening durations as CSS custom properties (--t-flip: 520ms ...), so the stylesheet times match the script.
+ *  `ms(name)` gives the duration for the current speed (Fast halves it). Set on the root of every animated stage. */
+export const msVars = (ms) => Object.fromEntries(Object.keys(OPEN.ms).map((k) => ['--t-' + k, ms(k) + 'ms']))

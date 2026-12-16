@@ -5,7 +5,7 @@ import { R, T } from '../src/data/game.js'
 import { TIERS, OPEN } from '../src/data/economy.js'
 import { seeded } from '../src/state/rand.js'
 import { rollPack, freshPity } from '../src/state/economy.js'
-import { tellFor, dealOrder, rimSteps, buildReel, reelNudge, bestFirst, pullTotals } from '../src/state/opening.js'
+import { tellFor, dealOrder, rimSteps, buildReel, reelNudge, bestFirst, pullTotals, msVars } from '../src/state/opening.js'
 
 test('the tell chance and reel size are the spec values', () => {
   assert.equal(OPEN.tell, 0.6)
@@ -102,4 +102,11 @@ test('the summary lists best first, new before duplicates, and totals the duplic
   assert.equal(tot.coins, R[0].sell + R[3].sell)
   assert.equal(tot.ink, Math.floor(R[0].sell / 2) + Math.floor(R[3].sell / 2))
   assert.deepEqual(tot.byRarity, [1, 1, 0, 2, 0])
+})
+
+test('msVars gives every opening duration as a CSS variable, halved at Fast (the Arcade root uses it)', () => {
+  const normal = msVars((n) => OPEN.ms[n]), fast = msVars((n) => OPEN.ms[n] * 0.5)
+  assert.equal(normal['--t-flip'], OPEN.ms.flip + 'ms')
+  assert.equal(fast['--t-flip'], OPEN.ms.flip / 2 + 'ms')
+  assert.deepEqual(Object.keys(normal).sort(), Object.keys(OPEN.ms).map((k) => '--t-' + k).sort())
 })
