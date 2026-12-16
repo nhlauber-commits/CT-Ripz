@@ -17,9 +17,9 @@ export default function Inventory({ active, theme, setTheme, showCard, onForged 
           <button key={t.id} type="button" className={S.claimed[`ms:${t.id}:100`] ? 'gold' : undefined} aria-pressed={t === theme} style={{ '--ta': t.a, '--tb': t.b }} onClick={() => setTheme(t)}>{t.name}</button>
         ))}
       </div>
-      <Binder key={theme.id} theme={theme} showCard={showCard} />
-      <CollectionSets key={theme.id} theme={theme} />
-      <Forge key={theme.id} theme={theme} onForged={onForged} />
+      <Binder key={'binder:' + theme.id} theme={theme} showCard={showCard} />
+      <CollectionSets key={'sets:' + theme.id} theme={theme} />
+      <Forge key={'forge:' + theme.id} theme={theme} onForged={onForged} />
     </section>
   )
 }
