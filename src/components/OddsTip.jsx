@@ -46,7 +46,7 @@ export default function OddsTip({ tier }) {
         <b>Hype meter</b>
         <span className="note">Every {PITY.leg}th card in a row without a Legendary is one. Every {PITY.epic}th without an Epic or better is an Epic or a Legendary. It counts cards, across all themes and packs.</span>
         <b>Hot Drop</b>
-        <span className="note">A Legendary from today’s Hot Drop theme is the featured card {Math.round(HOT.share * 100)}% of the time. Rarity odds do not change.</span>
+        <span className="note">A Legendary from the Hot Drop theme is the featured card {Math.round(HOT.share * 100)}% of the time. Rarity odds do not change.</span>
       </span>
     </span>
   )

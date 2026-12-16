@@ -20,9 +20,10 @@ export default function FreePack({ theme, setTheme, onClaim, pick = false }) {
       <div className="ht" aria-hidden="true" />
       <h3 className="misreg">Free Triple</h3>
       <p className="fp-count"><b className="num">{n}</b><span> of {FREE.max} ready</span></p>
-      <p className="fp-note" role="status">
-        {n ? `Pick a theme and open it. One more every ${FREE.every / 3600000} hours, up to ${FREE.max}.` : `Next free Triple in ${clock(wait)}.`}
-        {n > 0 && wait != null && <span className="vh"> Next one in {clock(wait)}.</span>}
+      <p className="vh" role="status">{n} of {FREE.max} free Triples ready.</p>
+      <p className="fp-note">
+        {n ? `Pick a theme and open it. One more every ${FREE.every / 3600000} hours, up to ${FREE.max}.` : <>Next free Triple in <span aria-hidden="true">{clock(wait)}</span>.</>}
+        {n > 0 && wait != null && <span aria-hidden="true"> Next one in {clock(wait)}.</span>}
       </p>
       <div className="acts">
         {pick && (
