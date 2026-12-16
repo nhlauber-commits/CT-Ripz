@@ -271,3 +271,15 @@ test('backfill: a copied save with 400 cards gets XP, levels, one welcome bundle
   assert.equal(again.freePacks.length, 1)
   assert.equal(again.xp, xp)
 })
+
+test('a reached achievement stays claimable, and noting achievements counts each stat once', () => {
+  const S = fresh()
+  S.stats.dupesSold = 50
+  assert.ok(P.noteAchievements(S))
+  assert.equal(S.achievements.sell50, 1)
+  S.stats.dupesSold = 0 // the stat falls back (a repaired save): the badge was reached, so it can still be claimed once
+  assert.ok(P.claimItem(S, 'ach:sell50').ok)
+  assert.equal(P.claimItem(S, 'ach:sell50').why, 'claimed')
+  assert.equal(P.claimItem(S, 'ach:sell50' + 'x').why, 'none')
+  assert.equal(P.claimItem(S, 'ach:shred50').why, 'unmet')
+})
