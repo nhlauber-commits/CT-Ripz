@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { R } from '../data/game.js'
+import { PITY, HOT } from '../data/economy.js'
 
 const tail = (k) => R.slice(k).reduce((n, r) => n + r.w, 0) / 100 // chance one card is rarity k or better
 // Chance a pack of n cards holds at least one card of rarity k or better.
@@ -42,6 +43,10 @@ export default function OddsTip({ tier }) {
             <span key={k} data-r={R[k].id}><i />{label}<em>{pct(atLeast(k, tier.n, tier.min))}</em></span>
           ))}
         </span>
+        <b>Hype meter</b>
+        <span className="note">Every {PITY.leg}th card in a row without a Legendary is one. Every {PITY.epic}th without an Epic or better is an Epic or a Legendary. It counts cards, across all themes and packs.</span>
+        <b>Hot Drop</b>
+        <span className="note">A Legendary from today’s Hot Drop theme is the featured card {Math.round(HOT.share * 100)}% of the time. Rarity odds do not change.</span>
       </span>
     </span>
   )

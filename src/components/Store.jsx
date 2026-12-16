@@ -1,19 +1,28 @@
 import { T } from '../data/game.js'
 import { TIERS } from '../data/economy.js'
-import { useGame, found, unlocked } from '../state/game.js'
+import { useGame, found, unlocked, hot } from '../state/game.js'
 import Pack from './Pack.jsx'
 import PackOffer from './PackOffer.jsx'
 import OddsTip from './OddsTip.jsx'
+import HypeMeters from './HypeMeters.jsx'
+import HotDrop from './HotDrop.jsx'
+import FreePack from './FreePack.jsx'
 
-export default function Store({ active, theme, setTheme, onBuy }) {
+export default function Store({ active, theme, setTheme, onBuy, onClaim }) {
   const S = useGame()
+  const hd = hot().theme
   return (
     <section className="view" id="store" role="tabpanel" aria-labelledby="tab-store" hidden={!active}>
+      <HotDrop />
+      <div className="duo">
+        <HypeMeters />
+        <FreePack theme={theme} onClaim={onClaim} />
+      </div>
       <div className="rule"><h2>Pick a theme</h2></div>
       <div className="themes" role="group" aria-label="Theme">
         {T.map((t) => (
           <button key={t.id} type="button" aria-pressed={t === theme} style={{ '--ta': t.a, '--tb': t.b }} onClick={() => setTheme(t)}>
-            {t.name}<small>{found(t)}/{t.cards.length} collected</small>
+            {t === hd && <span className="hot-sticker">Hot Drop</span>}{t.name}<small>{found(t)}/{t.cards.length} collected</small>
           </button>
         ))}
       </div>

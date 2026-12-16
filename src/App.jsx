@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { T } from './data/game.js'
-import { openPack, useGame } from './state/game.js'
+import { FREE } from './data/economy.js'
+import { openPack, openFree, useGame } from './state/game.js'
 import { play, setSound } from './audio/sound.js'
 import Defs from './components/Defs.jsx'
 import Scene from './components/Scene.jsx'
@@ -55,6 +56,10 @@ export default function App() {
     const res = openPack(t, ti)
     if (res) setStage({ kind: 'pull', id: Date.now(), theme: t, ti, ...res })
   }
+  const claim = (t) => {
+    const res = openFree(t)
+    if (res) setStage({ kind: 'pull', id: Date.now(), theme: t, ti: FREE.tier, free: true, ...res })
+  }
   const showCard = (c) => setStage({ kind: 'card', id: c.key, c })
   const go = (id) => { setTab(id); document.getElementById('tab-' + id)?.focus() }
 
@@ -66,8 +71,8 @@ export default function App() {
       <div className="frame">
         <TopBar tab={tab} setTab={setTab} />
         <main>
-          <Home active={tab === 'home'} go={go} showCard={showCard} />
-          <Store active={tab === 'store'} theme={theme} setTheme={setTheme} onBuy={(ti) => buy(theme, ti)} />
+          <Home active={tab === 'home'} go={go} showCard={showCard} theme={theme} setTheme={setTheme} onClaim={() => claim(theme)} />
+          <Store active={tab === 'store'} theme={theme} setTheme={setTheme} onBuy={(ti) => buy(theme, ti)} onClaim={() => claim(theme)} />
           <Inventory active={tab === 'inventory'} theme={theme} setTheme={setTheme} showCard={showCard} />
           <Arcade active={tab === 'arcade'} go={go} />
           <Stats active={tab === 'stats'} go={go} showCard={showCard} />

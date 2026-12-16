@@ -7,6 +7,7 @@ import Card from './Card.jsx'
 import Logo from './Logo.jsx'
 import Burst from './Burst.jsx'
 import Pack from './Pack.jsx'
+import HypeMeters from './HypeMeters.jsx'
 
 const fmt = (n) => n.toLocaleString('en-US')
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -68,7 +69,7 @@ export default function OpeningOverlay({ stage, onAgain, onClose }) {
       </>
     ) : (
       <>
-        <h2 id="rip-title" className="misreg">{tier.name} pack<small>{stage.theme.name}. {all ? 'All cards turned.' : 'Turn each card over.'}</small></h2>
+        <h2 id="rip-title" className="misreg">{tier.name} pack<small>{stage.free ? 'Free. ' : ''}{stage.theme.name}. {all ? 'All cards turned.' : 'Turn each card over.'}</small></h2>
         {gold && <div className="flash" aria-hidden="true" />}
         <div className="pull dealt">
           {pulls.map((p, i) => (
@@ -97,6 +98,7 @@ export default function OpeningOverlay({ stage, onAgain, onClose }) {
             </>
           )}
         </p>
+        {all && <HypeMeters compact />}
         <div className="acts">
           {!all && <button type="button" className="btn" data-snd="none" onClick={() => { turn(pulls.map((_, i) => i)); done.current?.focus() }}>Reveal all</button>}
           {all && <button type="button" className="btn" disabled={!can} onClick={onAgain}>{can ? `Open another ${tier.name} · ${tier.cost}` : 'Not enough coins for another'}</button>}

@@ -626,3 +626,65 @@ dialog.sheet::backdrop{background:color-mix(in srgb,var(--ink) 84%,transparent)}
   letter-spacing: .04em; text-decoration: none; }
 .st-credits a:hover { background: var(--color-pink); }
 .st-credits a:focus-visible { outline: 3px solid var(--color-cyan); outline-offset: 3px; }
+
+/* ---------- 15. HYPE METERS, HOT DROP, FREE TRIPLE (Part 9) ---------- */
+.duo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,2.4vw,30px);margin-bottom:clamp(24px,3vw,34px)}
+.tip .note{display:block;max-width:100%;font-size:12px;font-weight:600;line-height:1.3}
+.tip .note+b{margin-top:10px}
+
+/* Hype meter: two chunky bars, each a loud rarity colour with a hazard edge. The words are the screen-reader text too. */
+.hype{display:flex;flex-direction:column;gap:14px;padding:16px 16px 18px;background:var(--ink);color:var(--cream);border:4px solid var(--cream);box-shadow:8px 8px 0 var(--yellow);transform:rotate(-.6deg)}
+.hype .hm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;align-items:center}
+.hm-name{padding:5px 10px 3px;background:var(--rc);color:var(--ink);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--cream);font:400 20px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;transform:rotate(-2deg)}
+.hm-bar{position:relative;display:block;height:30px;background:var(--stripe);border:4px solid var(--cream);overflow:hidden}
+.hm-bar i{display:block;height:100%;min-width:6%;background:var(--rc);background-image:var(--dots-ink);background-size:7px 7px;border-right:4px solid var(--ink);transition:width .5s cubic-bezier(.3,1.4,.4,1)}
+.hm-text{grid-column:1/-1;font:700 15px/1.25 var(--body)}
+.hype .hm.now .hm-bar{animation:hype-throb .7s ease-in-out infinite alternate}
+.hype .hm.now .hm-text{color:var(--yellow);font-weight:800}
+@keyframes hype-throb{to{box-shadow:0 0 0 4px var(--pink);border-color:var(--yellow)}}
+.hype.compact{position:relative;z-index:1;width:min(100%,520px);padding:12px 14px 14px;gap:10px;box-shadow:6px 6px 0 var(--ink)}
+.hype.compact .hm-bar{height:22px}
+.hype.compact .hm-name{font-size:17px}
+.hype.compact .hm-text{font-size:14px}
+
+/* Free Triple: a lime sticker, loudest while one is ready */
+.freepack{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:18px 18px 20px;overflow:hidden;background:var(--lime);color:var(--ink);--focus:var(--ink);--sh:var(--violet);transform:rotate(.6deg)}
+.freepack>*{position:relative}
+.freepack .ht{position:absolute;inset:0;opacity:.28;pointer-events:none}
+.freepack h3{overflow-wrap:anywhere;font:400 clamp(26px,4vw,44px)/1 var(--mark);text-transform:uppercase;color:var(--cream);--mis:var(--violet)}
+.fp-count{display:flex;align-items:baseline;gap:8px;font:800 14px/1 var(--body);letter-spacing:.1em;text-transform:uppercase}
+.fp-count .num{font-size:52px;padding:2px 12px 0;background:var(--ink);color:var(--yellow)}
+.fp-note{font-size:14px;font-weight:700;max-width:34ch}
+.freepack.ready{--sh:var(--pink)}
+.freepack.ready .btn{animation:wobble 1.6s ease-in-out infinite}
+.fp-pick{display:flex;flex-direction:column;gap:2px;font:800 12px/1 var(--body);letter-spacing:.1em;text-transform:uppercase}
+.fp-pick select{min-height:48px;padding:0 10px;font:400 20px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--ink);background:var(--cream);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.freepack .acts{align-items:flex-end}
+
+/* Hot Drop: the theme's two colours as a sunburst, the featured Legendary big */
+.hotdrop{display:grid;grid-template-columns:minmax(0,1fr) clamp(130px,19vw,230px);align-items:center;gap:clamp(14px,3vw,36px);overflow:hidden;
+  margin-bottom:clamp(24px,3vw,34px);padding:clamp(20px,3vw,34px) clamp(18px,3.4vw,44px);background:var(--ink);--sh:var(--pink);transform:rotate(-.5deg)}
+.hotdrop>*{position:relative}
+.hd-rays{position:absolute!important;left:50%;top:50%;width:200%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;
+  background:repeating-conic-gradient(var(--ta) 0 7deg,var(--tb) 7deg 14deg);opacity:.9;animation:spin-c 80s linear infinite}
+.hotdrop .ht{position:absolute;inset:0;opacity:.45;pointer-events:none}
+.hd-stamp{display:inline-block;padding:7px 14px 4px;background:var(--pink-lo);color:var(--white);border:4px solid var(--yellow);box-shadow:5px 5px 0 var(--ink);
+  font:400 clamp(22px,3.4vw,34px)/1 var(--display);letter-spacing:.12em;text-transform:uppercase;transform:rotate(-4deg)}
+.hd-text{min-width:0}
+.hd-text h3{margin-top:14px;overflow-wrap:anywhere;font:400 clamp(34px,7vw,84px)/.92 var(--mark);text-transform:uppercase;color:var(--yellow);--mis:var(--pink)}
+.hd-text p{width:fit-content;max-width:34ch;margin:14px 0 0;padding:8px 12px;background:var(--ink);color:var(--cream);font-size:16px;font-weight:700;transform:rotate(-1deg)}
+.hd-text p b{color:var(--yellow)}
+.hd-text .btn{margin-top:16px}
+.hd-card{transform:rotate(4deg);filter:drop-shadow(8px 9px 0 var(--ink))}
+.hd-card .card{width:100%}
+.hot-sticker{position:absolute;z-index:2;right:-6px;top:-10px;padding:4px 8px 2px;background:var(--pink-lo);color:var(--white);border:3px solid var(--yellow);box-shadow:3px 3px 0 var(--ink);
+  font:400 14px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;transform:rotate(6deg);pointer-events:none}
+.themes button{overflow:visible}
+.themes button::before{border-radius:inherit}
+@media (max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){
+  .hotdrop{grid-template-columns:minmax(0,1fr);padding:18px 14px}
+  .hd-card{width:150px;justify-self:center}
+  .hd-text p{font-size:14px}
+  .hype .hm-name{font-size:18px}
+}

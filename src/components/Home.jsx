@@ -4,11 +4,13 @@ import { useGame, BY, own, totalFound, dupeValue } from '../state/game.js'
 import Card from './Card.jsx'
 import Burst from './Burst.jsx'
 import Logo from './Logo.jsx'
+import HotDrop from './HotDrop.jsx'
+import FreePack from './FreePack.jsx'
 import Legendaries from './Legendaries.jsx'
 
 const fmt = (n) => n.toLocaleString('en-US')
 
-export default function Home({ active, go, showCard }) {
+export default function Home({ active, go, showCard, theme, setTheme, onClaim }) {
   const S = useGame()
   const got = totalFound()
   const recent = S.recent.map((k) => BY[k]).filter((c) => c && own(c)).slice(0, 5)
@@ -31,6 +33,9 @@ export default function Home({ active, go, showCard }) {
           <span className="badge">{TOTAL}<small>cards</small></span>
         </div>
       </div>
+
+      <HotDrop poster onGo={(t) => { setTheme(t); go('store') }} />
+      <FreePack theme={theme} setTheme={setTheme} onClaim={onClaim} pick />
 
       <dl className="ledger paper">
         <div className="tile">
