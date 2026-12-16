@@ -51,7 +51,7 @@ export default function BulkBar({ theme }) {
           ? <><b>{plural(count, 'spare')}</b> in {where} ({what}): worth {fmt(coins)} coins, or {fmt(ink)} Ink shredded. One copy of each card always stays.</>
           : `No spare copies in ${where}${ri < 0 ? '' : ' at ' + R[ri].name}.`}
       </p>
-      {done && <p role="status" className="bulk-done">{done}</p>}
+      <div role="status" className="live">{done && <p className="bulk-done">{done}</p>}</div>
       {count > 0 && !asking && (
         <div className="acts">
           <button type="button" className="btn sec" ref={first} onClick={() => setAsking('sell')}>Sell duplicates</button>
