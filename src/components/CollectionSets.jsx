@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { MILESTONES } from '../data/economy.js'
 import { useGame, claimReward } from '../state/game.js'
-import { ITEMS, setsOf, rewardText } from '../state/progress.js'
+import { ITEMS, reached, setsOf, rewardText } from '../state/progress.js'
 
 // A theme's binder rewards: milestone stickers (25 / 50 / 75 / 100 cards) and its category sets ("Farm 6/8").
 // Each reward is claimed once with a button.
@@ -9,7 +9,7 @@ export default function CollectionSets({ theme }) {
   const S = useGame()
   const [say, setSay] = useState('')
   const claim = (id, what) => { const r = claimReward(id); setSay(r.ok ? `Claimed ${rewardText(r.reward)} for ${what}.` : '') }
-  const state = (it) => (S.claimed[it.id] ? 'got' : it.met(S) ? 'ready' : 'locked')
+  const state = (it) => (S.claimed[it.id] ? 'got' : reached(S, it) ? 'ready' : 'locked')
   return (
     <div className="sticker csets paper" style={{ '--ta': theme.a, '--tb': theme.b }}>
       <div className="ht" aria-hidden="true" />

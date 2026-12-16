@@ -285,3 +285,26 @@ test('a reached achievement stays claimable, and noting achievements counts each
   assert.equal(P.claimItem(S, 'ach:sell50' + 'x').why, 'none')
   assert.equal(P.claimItem(S, 'ach:shred50').why, 'unmet')
 })
+
+test('the clock moving back pays no login reward and keeps claimed missions; moving forward is normal again', () => {
+  const S = fresh()
+  const first = P.claimStreak(S, day(1)) // the player claims "tomorrow"
+  assert.ok(first.ok)
+  P.syncMissions(S, day(1))
+  P.track(S, 'packOpened', 99)
+  const i = S.missions.d.list.findIndex((m) => P.missionList(S, 'd')[S.missions.d.list.indexOf(m)].done)
+  assert.ok(P.claimMission(S, 'd', i).ok)
+  const coins = S.coins, miss = JSON.stringify(S.missions)
+  // back a day: nothing to claim, nothing redrawn
+  assert.equal(P.streakInfo(S, day(0)).next, null)
+  assert.equal(P.claimStreak(S, day(0)).ok, false)
+  assert.equal(P.syncMissions(S, day(0)), false)
+  assert.equal(JSON.stringify(S.missions), miss)
+  assert.equal(S.coins, coins)
+  assert.equal(S.missions.d.list[i].c, true)
+  // forward again: the next day pays Day 2, and fresh missions are drawn
+  const next = P.claimStreak(S, day(2))
+  assert.ok(next.ok); assert.equal(next.day, 2)
+  assert.equal(P.syncMissions(S, day(2)), true)
+  assert.equal(S.missions.d.key, P.dayKey(day(2)))
+})

@@ -175,3 +175,12 @@ test('pity and the free Triple get defaults on old saves, and damaged values are
   const gap = load(mem({ 'ctripz-v3': JSON.stringify({ v: 3, coins: 10, owned: {}, free: { n: 0, last: t0 } }) }), t0 + 13 * 3600 * 1000)
   assert.equal(gap.free.n, 2)
 })
+
+test('fill drops stashed packs of unknown tiers and ignores a non-number battleDue', async () => {
+  const { fill } = await import('../src/state/save.js')
+  const a = fill({ coins: 5, owned: {}, freePacks: [{ tier: 'mega', from: 'level' }, { tier: 'nope' }, { tier: 'single' }], battleDue: '500' }, NOW)
+  assert.deepEqual(a.freePacks.map((p) => p.tier), ['mega', 'single'])
+  assert.equal(a.battleDue, 0)
+  assert.equal(fill({ coins: 5, owned: {}, battleDue: 40.7 }, NOW).battleDue, 40)
+  assert.equal(fill({ coins: 5, owned: {}, battleDue: -3 }, NOW).battleDue, 0)
+})

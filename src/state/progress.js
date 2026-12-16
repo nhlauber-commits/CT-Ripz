@@ -108,7 +108,8 @@ export function syncMissions(S, date = new Date()) {
   let changed = false
   for (const scope of ['d', 'w']) {
     const key = scope === 'd' ? dayKey(date) : weekKey(date)
-    if (S.missions[scope].key === key) continue
+    const have = S.missions[scope].key
+    if (have === key || have > key) continue // same period, or the clock moved back: keep what was drawn and claimed
     S.missions[scope] = { key, list: drawMissions(scope, key, levelFor(S.xp) >= UNLOCK.arcade) }
     changed = true
   }
@@ -152,7 +153,8 @@ export function claimMission(S, scope, i) {
 // ---- login streak ----
 /** The calendar: { today (already claimed), alive, n (days lit), next (the day a claim would be, or null), run }. */
 export function streakInfo(S, date = new Date()) {
-  const st = S.streak, today = st.day === dayKey(date), alive = today || st.day === prevDay(date)
+  // A claim dated today or later (the clock moved back) counts as today's: nothing more can be claimed.
+  const st = S.streak, today = st.day >= dayKey(date), alive = today || st.day === prevDay(date)
   const n = alive ? st.n : 0
   return { today, alive, n, next: today ? null : n >= STREAK.length ? 1 : n + 1, run: alive ? st.run : 0 }
 }
@@ -235,9 +237,9 @@ R.forEach((r, ri) => {
 })
 ACHIEVEMENTS.forEach((a) => ITEMS.set('ach:' + a.id, { id: 'ach:' + a.id, kind: 'ach', reward: a.reward, met: (S) => statValue(S, a.stat) >= a.n, prog: (S) => [Math.min(a.n, statValue(S, a.stat)), a.n] }))
 
-/** Claims a collection reward once. Selling a card and pulling it again never earns it a second time. */
 /** Whether a reward can be claimed: its condition holds now, or it is an achievement that was reached once (it stays reached). */
-const reached = (S, it) => (it.kind === 'ach' && !!S.achievements[it.id.slice(4)]) || it.met(S)
+export const reached = (S, it) => (it.kind === 'ach' && !!S.achievements[it.id.slice(4)]) || it.met(S)
+/** Claims a collection reward once. Selling a card and pulling it again never earns it a second time. */
 export function claimItem(S, id) {
   const it = ITEMS.get(id)
   if (!it) return refuse('none')

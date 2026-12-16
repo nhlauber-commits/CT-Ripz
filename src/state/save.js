@@ -1,7 +1,7 @@
 // Pure load and migrate logic for the CT Ripz 2 save (spec 5.1). No React and no global
 // localStorage: callers pass a storage object (localStorage in the app, a fake in tests).
 // Only src/state/game.js writes the save.
-import { START, FREE, PITY } from '../data/economy.js'
+import { START, FREE, PITY, TIERS } from '../data/economy.js'
 import { loadStats, freshStats } from './stats.js'
 import { accrue, accrueFree, freshPity } from './economy.js'
 import { freshLeague, loadLeague, syncLeague } from './social.js'
@@ -55,7 +55,8 @@ export function fill(s, now = Date.now()) {
   S.pity = { epic: cnt(s.pity?.epic, PITY.epic), leg: cnt(s.pity?.leg, PITY.leg) }
   const f = s.free && typeof s.free == 'object' ? s.free : {}
   S.free = { n: typeof f.n == 'number' && f.n >= 0 ? Math.min(FREE.max, Math.floor(f.n)) : 0, last: typeof f.last == 'number' && isFinite(f.last) ? f.last : now }
-  S.freePacks = Array.isArray(s.freePacks) ? s.freePacks.filter((p) => p && typeof p == 'object' && typeof p.tier == 'string') : []
+  S.freePacks = Array.isArray(s.freePacks) ? s.freePacks.filter((p) => p && typeof p == 'object' && TIERS.some((t) => t.id === p.tier)) : []
+  S.battleDue = typeof s.battleDue == 'number' && isFinite(s.battleDue) && s.battleDue > 0 ? Math.floor(s.battleDue) : 0
   const set = Object.assign(freshSettings(), obj(s.settings) ? clean(s.settings) : null)
   for (const k of ['sound', 'haptics', 'reel']) set[k] = typeof set[k] == 'boolean' ? set[k] : freshSettings()[k]
   if (set.speed !== 'fast') set.speed = 'normal'

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { R } from '../data/game.js'
 import { ACHIEVEMENTS } from '../data/economy.js'
 import { useGame, claimReward } from '../state/game.js'
-import { ITEMS, rewardText } from '../state/progress.js'
+import { ITEMS, reached, rewardText } from '../state/progress.js'
 
 const fmt = (n) => n.toLocaleString('en-US')
 
@@ -11,7 +11,7 @@ export default function Achievements() {
   const S = useGame()
   const [say, setSay] = useState('')
   const claim = (id, what) => { const r = claimReward(id); setSay(r.ok ? `Claimed ${rewardText(r.reward)} for ${what}.` : '') }
-  const state = (it) => (S.claimed[it.id] ? 'got' : it.met(S) ? 'ready' : 'locked')
+  const state = (it) => (S.claimed[it.id] ? 'got' : reached(S, it) ? 'ready' : 'locked')
   const got = ACHIEVEMENTS.filter((a) => S.claimed['ach:' + a.id]).length
   return (
     <div className="sticker st-ach">
