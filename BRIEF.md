@@ -118,7 +118,7 @@ sit on the page (binder slots, display-case shelves, shadows that suit the surfa
   old saves must still load.
 - The art code (`art()`, `motif()`, `monster()`, `car()`, `sport()`, `M`, `PROP`), the `ART` and
   `IMG` lists, and the image files in `public/art/`.
-- `IMG` override: the Honda Prelude card shows `public/art/prelude.jpg` as its whole face.
+- `IMG` override: a card listed there shows a supplied image as its whole face (empty since the Honda Prelude got a real photo, Dec 2026).
 - Monsters theme: original creatures only. No Pokémon names, characters or likenesses.
 - Islam theme: no depictions of people; places, objects, geometric and calligraphic art only.
 
