@@ -974,7 +974,7 @@ button.slot.empty:hover .num{transform:rotate(-4deg)}
 .welcome h2{font:400 clamp(30px,5vw,52px)/1 var(--mark);text-transform:uppercase;color:var(--cream);--mis:var(--violet)}
 .welcome p{flex:1 1 260px;font-weight:700}
 
-.streak{display:grid;gap:18px;overflow:hidden;padding:clamp(20px,3vw,34px);background:repeating-conic-gradient(from 0deg at 100% 0,var(--violet) 0 7deg,var(--home-b,#240a58) 7deg 14deg);--sh:var(--yellow);transform:rotate(-.4deg)}
+.streak{display:grid;gap:18px;overflow:hidden;padding:clamp(20px,3vw,34px);background:repeating-conic-gradient(from 0deg at 100% 0,var(--violet) 0 7deg,var(--color-home-b) 7deg 14deg);--sh:var(--yellow);transform:rotate(-.4deg)}
 .streak>*{position:relative}
 .streak .ht{position:absolute}
 .streak-sun{position:absolute!important;right:-60px;top:-60px;width:220px;pointer-events:none;opacity:.9}

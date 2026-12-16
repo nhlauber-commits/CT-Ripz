@@ -171,6 +171,7 @@ export const WONDER = { every: 3 * 60 * 60 * 1000, max: 2, start: 1, tier: 2, ms
 export const UPGRADER = { edge: 0.85, cap: 0.75, ms: { spin: 3600 } }
 // Rip Battle: a win pays this fraction of the rival's total sell value (by tier id). Tuned so every tier's
 // return (cards plus bonus, over the pack price) stays between 75% and 97% (tests/arcade.test.mjs, spec 5.5).
-// ms.card: delay between each card pair being revealed (Fast halves it).
+// ms.card: delay between each card pair being revealed; ms.start: wait before the first pair (Fast halves both);
+// ms.startReduced: the same wait with reduced motion.
 export const BATTLE_BONUS = { single: 1.0, triple: 1.0, mega: 0.6, hyper: 0.25 }
-export const BATTLE = { ms: { card: 650 } }
+export const BATTLE = { ms: { card: 650, start: 600, startReduced: 250 } }

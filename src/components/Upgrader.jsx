@@ -77,7 +77,7 @@ export default function Upgrader() {
       <div className="g-bg" aria-hidden="true" />
       <header className="g-head">
         <h3 id="gu-h" className="misreg">Upgrader</h3>
-        <p>Stake a spare copy. Pick a rarer card in the same theme. The dial shows your real chance: 0.85 × stake value ÷ target value, never above 75%.</p>
+        <p>Stake a spare copy. Pick a rarer card in the same theme. The dial shows your real chance: {UPGRADER.edge} × stake value ÷ target value, never above {Math.round(UPGRADER.cap * 100)}%.</p>
       </header>
 
       {step === 'pick' && (

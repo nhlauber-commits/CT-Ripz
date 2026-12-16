@@ -48,7 +48,7 @@ export default function RipBattle() {
     run.current++
     const id = run.current
     setB({ ...bb, theme }); setK(0); setPaid(0)
-    later(() => step(id, bb, 1), reduced ? 250 : 600 * speed)
+    later(() => step(id, bb, 1), reduced ? BATTLE.ms.startReduced : BATTLE.ms.start * speed)
   }
   const skip = () => { if (b && k < n) { run.current++; setK(n); finish(b) } }
   const again = () => { run.current++; setB(null); setK(0); setPaid(0) }
