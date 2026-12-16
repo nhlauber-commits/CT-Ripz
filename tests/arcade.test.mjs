@@ -211,3 +211,103 @@ test('arcade stats are optional and count wonders, upgrades and battles', () => 
   assert.equal(st.firstLegendary.k, 'k')
   assert.deepEqual(loadStats({ stats: JSON.parse(JSON.stringify(st)) }).arcade, st.arcade)
 })
+
+// ---- the appliers game.js calls (src/state/arcadeApply.js): no path makes coins or cards for free ----
+import { wonderSession, battleRun, battleSettle, upgradeRun, arcadeOpen } from '../src/state/arcadeApply.js'
+import { xpAt } from '../src/state/progress.js'
+
+const open = (o = {}) => { const S = freshSave(); S.xp = xpAt(5); S.coins = 10_000; return Object.assign(S, o) }
+const countCards = (S) => Object.values(S.owned).reduce((a, b) => a + b, 0)
+
+test('the Arcade is locked below its level for every applier', () => {
+  const S = freshSave()
+  assert.equal(arcadeOpen(S), false)
+  assert.equal(wonderSession().start(S, seeded(1)), null)
+  assert.equal(S.wonder.n, WONDER.start)
+  assert.equal(battleRun(S, T0, 0, seeded(1)), null)
+  assert.equal(S.coins, freshSave().coins)
+  const stake = card(T0, 1), target = card(T0, 2)
+  S.owned[stake.key] = 3
+  assert.equal(upgradeRun(S, stake.key, target.key, () => 0).ok, false)
+})
+
+test('Wonder Pick: a second start while a deal is open is refused and spends nothing; a second take adds nothing', () => {
+  const S = open({ wonder: { n: 2, last: Date.now() } })
+  const w = wonderSession()
+  assert.equal(w.take(S, 0, seeded(1)), null) // nothing dealt yet
+  const p = w.start(S, seeded(2))
+  assert.ok(p && p.cards.length === 5)
+  assert.equal(S.wonder.n, 1)
+  assert.equal(w.start(S, seeded(3)), null)
+  assert.equal(S.wonder.n, 1)
+  const before = countCards(S), xp = S.xp
+  const r = w.take(S, 2, seeded(4))
+  assert.ok(r && r.c)
+  assert.equal(countCards(S), before + 1)
+  assert.equal(S.owned[r.c.key] >= 1, true)
+  assert.ok(S.xp > xp)
+  assert.equal(S.counts.wonderPicked, 1)
+  assert.equal(w.take(S, 2, seeded(5)), null)
+  assert.equal(countCards(S), before + 1)
+  assert.equal(w.start(S, seeded(6)) !== null, true) // a new deal needs another charge
+  assert.equal(S.wonder.n, 0)
+  assert.equal(w.take(S, 0, seeded(7)) !== null, true)
+  assert.equal(w.start(S, seeded(8)), null) // none left
+})
+
+test('Rip Battle: the price is charged once, pity is untouched, cards are kept, the bonus is paid once', () => {
+  const S = open()
+  S.pity = { epic: 12, leg: 40 }
+  const tier = TIERS[2], coins = S.coins, cards = countCards(S)
+  // find a seed that wins
+  let r, seed = 0
+  do { const T1 = structuredClone(S); r = battleRun(T1, T0, 2, seeded(++seed)); if (r.outcome === 'win') { Object.assign(S, T1); break } } while (seed < 500)
+  assert.equal(r.outcome, 'win')
+  assert.equal(S.coins, coins - tier.cost)
+  assert.equal(countCards(S), cards + tier.n)
+  assert.deepEqual(S.pity, { epic: 12, leg: 40 })
+  assert.equal(S.battleDue, r.bonus)
+  assert.ok(r.bonus > 0)
+  assert.equal(battleSettle(S), r.bonus)
+  assert.equal(S.coins, coins - tier.cost + r.bonus)
+  assert.equal(battleSettle(S), 0)
+  assert.equal(S.coins, coins - tier.cost + r.bonus)
+  assert.equal(S.battleDue, 0)
+})
+
+test('Rip Battle: a bonus still owed is paid, not overwritten, when the next battle starts; refusals change nothing', () => {
+  const S = open({ battleDue: 777 })
+  const coins = S.coins, tier = TIERS[0]
+  const r = battleRun(S, T0, 0, seeded(3))
+  assert.equal(r.settled, 777)
+  assert.equal(S.coins, coins + 777 - tier.cost)
+  assert.equal(S.battleDue, r.outcome === 'win' ? r.bonus : 0)
+  const poor = open({ coins: tier.cost - 1, battleDue: 50 })
+  assert.equal(battleRun(poor, T0, 0, seeded(3)), null)
+  assert.equal(poor.coins, tier.cost - 1)
+  assert.equal(poor.battleDue, 50) // a refusal settles nothing
+  assert.equal(battleRun(open({ xp: xpAt(3) }), T0, 3, seeded(1)), null) // Hyper is locked until level 5
+})
+
+test('Upgrader: staking the last copy is refused with coins and cards unchanged; a win moves one stake out and one target in', () => {
+  const S = open()
+  const stake = card(T0, 1), target = card(T0, 2)
+  S.owned[stake.key] = 1
+  const snap = JSON.stringify(S)
+  const refused = upgradeRun(S, stake.key, target.key, () => 0)
+  assert.equal(refused.ok, false)
+  assert.equal(JSON.stringify(S), snap)
+  assert.equal(JSON.stringify(refused.S), snap)
+  S.owned[stake.key] = 3
+  const win = upgradeRun(S, stake.key, target.key, () => 0)
+  assert.equal(win.ok && win.win, true)
+  assert.equal(win.S.owned[stake.key], 2)
+  assert.equal(win.S.owned[target.key], 1)
+  assert.equal(countCards(win.S), countCards(S))
+  assert.equal(win.S.coins, S.coins)
+  assert.equal(win.S.stats.arcade.upgradeWins, 1)
+  const loss = upgradeRun(S, stake.key, target.key, () => 0.9999)
+  assert.equal(countCards(loss.S), countCards(S) - 1)
+  assert.equal(loss.S.coins, S.coins)
+  assert.equal(S.owned[stake.key], 3) // the original save is never touched
+})

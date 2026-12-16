@@ -40,6 +40,7 @@ export default function Upgrader() {
   const ready = stakeOk && target ? upgradeCheck(S, stakeKey, targetKey) : null
 
   useEffect(() => { if (step === 'confirm') confirmRef.current?.focus() }, [step])
+  useEffect(() => { if (step === 'confirm' && !ready?.ok) setStep('pick') }, [step, ready?.ok]) // the picks stopped being allowed
   useEffect(() => { if (step === 'done') doneRef.current?.focus() }, [step])
 
   const pickStake = (c) => { setStakeKey(c.key); setTargetRi(null); setTargetKey(null); setNote('') }
