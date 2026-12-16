@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { T } from './data/game.js'
 import { FREE } from './data/economy.js'
-import { openPack, openFree, useGame } from './state/game.js'
+import { openPack, openFree, openTen, useGame } from './state/game.js'
 import { play, setSound } from './audio/sound.js'
 import Defs from './components/Defs.jsx'
 import Scene from './components/Scene.jsx'
@@ -56,6 +56,11 @@ export default function App() {
     const res = openPack(t, ti)
     if (res) setStage({ kind: 'pull', id: Date.now(), theme: t, ti, ...res })
   }
+  const buyTen = (t, ti) => {
+    const res = openTen(t, ti)
+    if (res) setStage({ kind: 'ten', id: Date.now(), theme: t, ti, ...res })
+  }
+  const again = () => (stage.kind === 'ten' ? buyTen : buy)(stage.theme, stage.ti)
   const claim = (t) => {
     const res = openFree(t)
     if (res) setStage({ kind: 'pull', id: Date.now(), theme: t, ti: FREE.tier, free: true, ...res })
@@ -74,13 +79,13 @@ export default function App() {
         <TopBar tab={tab} setTab={setTab} />
         <main>
           <Home active={tab === 'home'} go={go} showCard={showCard} theme={theme} setTheme={setTheme} onClaim={() => claim(theme)} />
-          <Store active={tab === 'store'} theme={theme} setTheme={setTheme} onBuy={(ti) => buy(theme, ti)} onClaim={() => claim(theme)} />
+          <Store active={tab === 'store'} theme={theme} setTheme={setTheme} onBuy={(ti) => buy(theme, ti)} onTen={(ti) => buyTen(theme, ti)} onClaim={() => claim(theme)} />
           <Inventory active={tab === 'inventory'} theme={theme} setTheme={setTheme} showCard={showCard} onForged={forged} />
           <Arcade active={tab === 'arcade'} go={go} />
           <Stats active={tab === 'stats'} go={go} showCard={showCard} />
         </main>
       </div>
-      <OpeningOverlay stage={stage} onAgain={() => buy(stage.theme, stage.ti)} onClose={() => setStage(null)} />
+      <OpeningOverlay stage={stage} onAgain={again} onClose={() => setStage(null)} />
     </>
   )
 }
