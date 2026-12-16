@@ -1,6 +1,5 @@
-// Copied unchanged from pack-rip.html ("data"). Do not edit names, odds, prices or tiers here.
-import { hash, rng } from '../art/helpers.js'
-
+// Game data, copied unchanged from the data section of pack-rip.html.
+// npm test fails if this file and pack-rip.html disagree.
 const R=[
   {id:'common',name:'Common',w:55,sell:10},
   {id:'uncommon',name:'Uncommon',w:25,sell:30},
@@ -16,13 +15,13 @@ const TIERS=[
 const START=1000,PAY=1000,WAIT=60000,CAP=5000; // free coins every minute, only while the balance is under CAP
 // Each theme: d = one string per rarity (40 / 28 / 18 / 10 / 4 cards), written as "artKey:Name,Name;artKey:Name"
 const T=[
-{id:'monsters',name:'Monsters',a:'#e2452f',b:'#f2a922',h:[15,200,130,275,45],em:'Solardrake',
- g:{fire:'Fire',water:'Water',leaf:'Grass',bug:'Bug',bolt:'Electric',ice:'Ice',rock:'Rock',ghost:'Ghost',wind:'Wind',dragon:'Dragon',star:'Cosmic'},d:[
- "rock:Pebblit,Gravlet,Dustmite,Cobblepup,Mudlump,Clodder;leaf:Leaflet,Sproutle,Mossback,Twiglet,Budkin,Fernip;bug:Fizzbug,Nibblet,Skitterling,Silkit,Buzzlet,Grubble;water:Puddlet,Driplet,Tadpip,Minnowisp,Bubblub;fire:Sparklet,Cinderkit,Smoldit,Ashpup;wind:Breezlet,Fluffin,Chirplet,Gustling;bolt:Zaplet,Statick,Zipzap;ice:Chillip,Snowmote,Frostnip;ghost:Wisplet,Boolet,Shadekin",
- "fire:Emberpup,Flarefox,Scorchling,Kindlecat;water:Tidefin,Coralisk,Splashotter,Brinecrab;leaf:Thornling,Bloomeer,Vinecoil,Shroomkin;bolt:Voltail,Sparkhare,Ampfin;ice:Glacipup,Sleetwing,Icicub;rock:Boulderon,Quartzle,Ironshell;ghost:Glowghast,Duskmoth,Spookit;wind:Gustwing,Cloudram,Zephyrat;bug:Stingfly",
- "fire:Blazehound,Pyrolisk;water:Torrentoad,Reefwyrm;leaf:Thornback,Floradon;bolt:Thunderam,Stormlynx;ice:Frostlynx,Glaciark;rock:Cragmaul,Obsidiant;ghost:Phantomane,Dreadwisp;wind:Tempestork,Cyclowl;bug:Bladewing,Beetlord",
- "fire:Magmaw,Infernox;water:Abyssquid,Leviatide;leaf:Eldergrove;bolt:Voltitan;ice:Cryoclasm;rock:Titanolith;ghost:Nightshroud;dragon:Wyvernox",
- "dragon:Solardrake,Voidwyrm;star:Lunaveil,Prismare"]},
+{id:'animals',name:'Animals',a:'#2f8f4e',b:'#d9a441',h:[130,40,200,25,95],em:'Bengal Tiger',
+ g:{farm:'Farm',pet:'Pet',bird:'Bird',bug:'Bug',wild:'Wild',sea:'Sea Life',reptile:'Reptile',safari:'Safari',jungle:'Jungle',polar:'Polar'},d:[
+ "farm:Chicken,Cow,Pig,Sheep,Goat,Duck,Donkey,Turkey;pet:House Cat,Dog,Goldfish,Hamster,Rabbit,Guinea Pig,Budgie,Mouse;bird:Pigeon,Sparrow,Crow,Seagull,Robin,Mallard,Starling;bug:Ant,Housefly,Honeybee,Ladybug,Cricket,Earthworm,Garden Snail;wild:Squirrel,Frog,Raccoon,Deer,Hedgehog,Chipmunk;sea:Sardine,Crab,Mussel,Minnow",
+ "wild:Red Fox,Badger,Beaver,Otter,Skunk,Wild Boar;bird:Barn Owl,Woodpecker,Swan,Heron,Kingfisher,Hummingbird;sea:Salmon,Lobster,Starfish,Jellyfish,Seahorse;reptile:Gecko,Iguana,Garter Snake,Box Turtle,Chameleon;bug:Monarch Butterfly,Dragonfly,Praying Mantis;farm:Horse,Llama,Alpaca",
+ "safari:Zebra,Giraffe,Hippo,Warthog,Meerkat;jungle:Toucan,Sloth,Capybara,Macaw;sea:Dolphin,Octopus,Sea Turtle;wild:Gray Wolf,Moose,Lynx;polar:Penguin,Arctic Fox,Walrus",
+ "safari:Lion,African Elephant,Cheetah;jungle:Gorilla,Jaguar,Orangutan;polar:Polar Bear;sea:Great White Shark,Orca;reptile:Komodo Dragon",
+ "jungle:Bengal Tiger;wild:Giant Panda,Snow Leopard;sea:Blue Whale"]},
 {id:'drugs',name:'Drugs',a:'#7b2fd0',b:'#19b88a',h:[280,160,320,200],em:'Penicillin',
  g:{cup:'Caffeine',pill:'Pharmacy',bottle:'Bottle',cig:'Nicotine',leaf:'Cannabis',herb:'Botanical',flask:'Lab',mush:'Psychedelic',crystal:'Crystal',syringe:'Injectable',blotter:'Psychedelic'},d:[
  "cup:Coffee,Green Tea,Energy Drink,Espresso,Cola,Yerba Mate,Black Tea;pill:Aspirin,Ibuprofen,Paracetamol,Antacid,Vitamin C,Melatonin,Antihistamine,Cough Drop,Caffeine Pill,Multivitamin,Zinc Lozenge,Naproxen;bottle:Cough Syrup,Lager,Cider,House Wine,Hard Seltzer,Light Beer,Saline Spray,Eye Drops;cig:Cigarette,Nicotine Gum,Nicotine Patch,Chewing Tobacco,Cigarillo,Snus;leaf:Shake,Hemp;herb:Catnip,Chamomile,Peppermint,Kava,Valerian Root",
@@ -51,7 +50,7 @@ const T=[
  "coin:Solana,BNB,Tether,Blue-Chip NFT;chart:S&P 500,Nasdaq 100,Dow Jones,Blue-Chip Stock,IPO Day,Stock Split;vault:Mining Rig,Validator Node,Staking Rewards,Yield Farm;bull:Bull Run,Whale,Short Squeeze,To the Moon",
  "coin:Ethereum,Bitcoin Halving;chart:Trillion-Dollar Company,Ten-Bagger,All-Time High,Bitcoin ETF;vault:Hedge Fund,Gold Reserve;bull:Wall Street Bull,Unicorn Startup",
  "coin:Bitcoin,Genesis Block;vault:Satoshi’s Wallet;chart:Berkshire Class A"]},
-{id:'cars',name:'Nice Cars',a:'#b3122a',b:'#3a3f4a',h:[355,215,30,260,5],em:'Bugatti Chiron',
+{id:'cars',name:'Whips',a:'#b3122a',b:'#3a3f4a',h:[355,215,30,260,5],em:'Bugatti Chiron',
  g:{hatch:'Hot Hatch',sedan:'Sedan',coupe:'Sports Car',suv:'Off-Road',classic:'Classic',super:'Supercar',hyper:'Hypercar'},d:[
  "hatch:VW Golf GTI,Honda Civic Si,Mini Cooper S,Ford Fiesta ST,Hyundai Veloster N,Mazda3 Turbo,Fiat 500 Abarth,Ford Focus ST,Renault Clio RS,Peugeot 208 GTi,Suzuki Swift Sport;sedan:Honda Accord Sport,Toyota Camry TRD,Mazda6,Kia Stinger,VW Jetta GLI,Subaru Legacy GT,Acura TLX,Nissan Maxima,Lexus IS 350,Volvo S60,Genesis G70,Infiniti Q50;coupe:Mazda MX-5 Miata,Toyota GR86,Subaru BRZ,Honda Prelude,Nissan 350Z,VW Scirocco,Toyota Celica,Mitsubishi Eclipse,Audi TT;suv:Jeep Wrangler,Ford Bronco,Toyota 4Runner,Land Rover Defender,Toyota Tacoma,Ford F-150,Suzuki Jimny,Subaru Outback",
  "coupe:Ford Mustang GT,Chevy Camaro SS,Dodge Challenger,Nissan 370Z,Toyota GR Supra,BMW M2,Audi TT RS,Porsche Cayman,Lotus Elise,Alfa Romeo 4C;sedan:BMW M3,Subaru WRX STI,Mitsubishi Lancer Evo,Audi RS3,Mercedes C63 AMG,Dodge Charger Hellcat,Cadillac CT5-V,Tesla Model S Plaid,Alfa Romeo Giulia QV;hatch:Honda Civic Type R,Toyota GR Yaris,VW Golf R,Ford Focus RS,Mercedes A45 AMG;suv:Ford F-150 Raptor,Mercedes G-Wagon,Range Rover Sport,Porsche Cayenne Turbo",
@@ -74,12 +73,4 @@ const T=[
  "kaaba:The Kaaba,Hajj;mosque:Masjid an-Nabawi;crescent:Laylat al-Qadr"]}
 ];
 
-const PWR=[[8,39],[30,58],[50,74],[70,89],[90,99]];
-T.forEach((t,ti)=>{
-  t.i=ti;t.cards=[];
-  t.d.forEach((s,ri)=>s.split(';').forEach(g=>{const[k,ns]=g.split(':');ns.split(',').forEach(n=>t.cards.push({n,k,ri,t}))}));
-  t.cards.forEach((c,i)=>{c.i=i;c.key=t.id+':'+i;const p=PWR[c.ri];c.pw=p[0]+Math.floor(rng(hash(c.n)+7)()*(p[1]-p[0]+1))});
-});
-const TOTAL=T.reduce((n,t)=>n+t.cards.length,0);
-
-export { R, TIERS, START, PAY, WAIT, CAP, T, TOTAL }
+export { R, TIERS, START, PAY, WAIT, CAP, T }

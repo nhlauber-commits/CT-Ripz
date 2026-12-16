@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { R, TOTAL } from '../data/game.js'
+import { R } from '../data/game.js'
+import { TOTAL } from '../art/helpers.js'
 import { useGame, BY, own, totalFound, dupeValue, reset } from '../state/game.js'
 import Card from './Card.jsx'
 import Burst from './Burst.jsx'

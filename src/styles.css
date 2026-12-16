@@ -501,3 +501,12 @@ button.flip:hover,.flip[aria-pressed=true]{transform:rotate(0) translateY(-6px)}
   .card:hover .sheen{opacity:0}
   button.slot:hover .card,.case .row>*:hover{transform:none}
 }
+
+/* Stats: link to the Creative Commons photo credits */
+.st-credits { grid-column: 1 / -1; margin: 0; font-weight: 700; color: var(--color-cream); }
+.st-credits a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .9rem; margin-right: .4rem;
+  background: var(--color-yellow); color: var(--color-ink); border: 3px solid var(--color-ink);
+  box-shadow: 4px 4px 0 var(--color-ink); font-family: var(--display); text-transform: uppercase;
+  letter-spacing: .04em; text-decoration: none; }
+.st-credits a:hover { background: var(--color-pink); }
+.st-credits a:focus-visible { outline: 3px solid var(--color-cyan); outline-offset: 3px; }

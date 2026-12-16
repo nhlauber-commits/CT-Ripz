@@ -1,6 +1,6 @@
 import { TIERS } from '../data/game.js'
 import { art } from '../art/art.js'
-import { ART } from '../state/art-list.js'
+import { ART } from '../state/artFiles.js'
 import Burst from './Burst.jsx'
 
 // Which legendary each pack size shows: Mega gets the theme's flagship, Single and Triple the next two.

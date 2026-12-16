@@ -103,10 +103,10 @@ flagship (`em`), Single and Triple show two of the others.
 - Saved state in localStorage under the same key (`packrip-v2`) and shape. New fields optional;
   old saves must still load. Player history lives in one optional `stats` object
   (`src/state/stats.js`); `best` holds at most 10 entries and `log` at most 50.
-- The art code (`art()`, `motif()`, `monster()`, `car()`, `sport()`, `M`, `PROP`), the `ART` and
+- The art code (`art()`, `motif()`, `car()`, `sport()`, `M`, `PROP`), the `ART` and
   `IMG` lists, and the image files in `public/art/`.
-- `IMG` override: the Honda Prelude card shows `public/art/prelude.jpg` as its whole face.
-- Monsters theme: original creatures only. No Pokémon names, characters or likenesses.
+- `IMG` override: a card listed there shows a supplied image as its whole face (empty now).
+- Animals theme: real animals, real photos. Card art is moving to real photos theme by theme.
 - Islam theme: no depictions of people; places, objects, geometric and calligraphic art only.
 
 ## Image paths

@@ -26,3 +26,16 @@ and commits. The React app uses a code-made fallback until each file exists, so 
 ## Notes
 - If a result has visible seams or a coloured cast, regenerate rather than fixing it in code.
 - When a file is added, also tick it here in the same commit.
+
+## Free photo textures in use (CC0, from ambientCG)
+Added 2026-12-15. Each is the colour map of an ambientCG 1K set, scaled to a 512px seamless tile.
+Cloth, paper and leather are saved in greyscale and tinted navy in CSS; the gold ones keep their colour.
+CC0 needs no credit; this list is so anyone can trace or replace a file.
+
+| File | Source | Used for |
+|---|---|---|
+| `linen.jpg` | ambientCG Fabric036 (ambientcg.com/a/Fabric036) | Page and panel cloth, instead of `linen-navy.jpg` above |
+| `paper.jpg` | ambientCG Paper001 | Certificate plates, Stats ledger |
+| `leather.jpg` | ambientCG Leather034C | Inventory binder cover |
+| `foil-gold.jpg` | ambientCG Foil002 | Pack wrappers |
+| `brushed-gold.jpg` | ambientCG Metal042A | Gold buttons, shelf edge, instead of `foil-gold.jpg` above |

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { R } from '../data/game.js'
 import { art } from '../art/art.js'
-import { IMG, ART } from '../state/art-list.js'
+import { IMG, ART } from '../state/artFiles.js'
 import { num } from '../state/game.js'
 
 // One card: metal frame tinted by rarity, full-bleed art, name top-left, rarity tab top-right.

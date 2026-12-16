@@ -21,6 +21,7 @@
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .96 0 0 0 0 .94 0 0 0 0 .89 0 0 0 .032 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important} /* the hidden attribute must win over display rules such as .stage{display:grid} */
 body{
   margin:0;
   background-color:var(--navy);
@@ -75,21 +76,67 @@ header{
   border-bottom-color:var(--gold);
 }
 .wallet{
-  margin-left:auto;display:flex;align-items:center;gap:10px;
+  margin-left:auto;display:flex;align-items:center;gap:10px;min-width:0;
   background-color:var(--navy);
   background-image:var(--grain);
   border:1px solid color-mix(in srgb,var(--gold) 35%,var(--edge));
   border-radius:3px;padding:5px 10px;font-variant-numeric:tabular-nums;
 }
+.wallet.paused{
+  border-color:color-mix(in srgb,var(--gold) 65%,var(--edge));
+  background-color:var(--navy-hi);
+}
 .wallet .bal{
   font-family:var(--display);font-weight:700;font-size:16px;line-height:1;color:var(--gold-hi);white-space:nowrap;
-  padding-right:10px;border-right:1px solid var(--edge);
+  padding-right:10px;border-right:1px solid var(--edge);flex-shrink:0;
 }
-.wallet .next{display:flex;flex-direction:column;gap:3px;color:var(--dim);font-size:11px;line-height:1.1;white-space:nowrap}
+.wallet .next{display:flex;flex-direction:column;gap:2px;color:var(--dim);font-size:11px;line-height:1.15;min-width:0}
 .wallet .next b{color:var(--ink);font-weight:600}
+.wallet.paused .next b{color:var(--gold-hi)}
+.wallet .rule{font-size:10px;color:var(--muted);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wallet.paused .rule{color:var(--dim)}
 .meter{height:3px;border-radius:1px;background:var(--navy-deep);overflow:hidden}
 .meter i{display:block;height:100%;background:var(--gold)}
+.wallet.paused .meter{display:none}
 .view{display:flex;flex-direction:column;gap:32px}
+.home-cta{
+  background-color:var(--navy-hi);
+  background-image:var(--grain);
+  border:1px solid color-mix(in srgb,var(--gold) 45%,var(--edge));
+  border-left:3px solid var(--gold);
+  border-radius:4px;padding:16px 20px;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;
+}
+.home-cta-text{display:flex;flex-direction:column;gap:2px}
+.home-cta-text b{font-family:var(--display);font-size:18px;font-weight:700;color:var(--ink)}
+.home-cta-text span{color:var(--dim);font-size:13.5px}
+.guide{
+  background-color:var(--navy-deep);
+  background-image:var(--grain);
+  border:1px solid color-mix(in srgb,var(--gold) 45%,var(--edge));
+  border-top:2px solid var(--gold);
+  border-radius:4px;padding:18px 20px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.guide-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.guide-head b{font-family:var(--display);font-size:17px;color:var(--gold-hi)}
+.guide-steps{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;
+  margin:0;padding:0;list-style:none;
+}
+.guide-steps li{
+  background-color:var(--navy-hi);
+  background-image:var(--grain);
+  border:1px solid var(--edge);border-radius:4px;padding:12px 14px;
+  display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--dim);
+}
+.guide-steps li b{font-family:var(--display);font-size:14.5px;color:var(--ink);display:flex;align-items:center;gap:7px}
+.guide-steps li i{
+  font-style:normal;font-family:var(--body);font-size:11px;font-weight:700;
+  width:20px;height:20px;border-radius:50%;
+  background:var(--gold);color:var(--gold-ink);
+  display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .stats div{
   position:relative;overflow:hidden;
@@ -99,6 +146,18 @@ header{
   border-radius:4px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;font-variant-numeric:tabular-nums;
 }
 .stats b{font-family:var(--display);font-weight:700;font-size:clamp(20px,4.5vw,28px);line-height:1.1;color:var(--ink)}
+.stat-stack{display:grid;gap:12px}
+.srows{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-variant-numeric:tabular-nums}
+.srows li{
+  display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,2fr);align-items:center;gap:6px 14px;
+  padding:10px 14px;background-color:var(--navy-hi);background-image:var(--grain);
+  border:1px solid var(--edge);border-radius:4px;
+}
+.srows b{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:600;font-size:15px;color:var(--ink);min-width:0}
+.srows b>i{width:7px;height:7px;border-radius:50%;background:var(--rc);flex-shrink:0}
+.srows li>span{color:var(--dim);font-size:13px;text-align:right}
+.srows .bar{height:6px;border-radius:1px;background:var(--navy-deep);overflow:hidden}
+.srows .bar i{display:block;height:100%;background:var(--rc,var(--gold))}
 .recent{
   display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:14px;
   padding:16px;border-radius:4px;
@@ -141,6 +200,10 @@ header{
 }
 
 /* pack offers */
+.shelf-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;padding-bottom:8px;border-bottom:1px solid color-mix(in srgb,var(--gold) 35%,var(--edge))}
+.shelf-head h2{border-bottom:0;padding-bottom:0}
+.shelf-sub{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+.shelf-sub b{color:var(--gold-hi);font-weight:700}
 .offers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:760px}
 .offer{
   position:relative;overflow:hidden;
@@ -148,7 +211,8 @@ header{
   background-image:var(--grain);
   border:1px solid var(--edge);border-top:2px solid var(--edge-hi);
   border-radius:4px;padding:16px 12px 12px;
-  display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;text-align:center;
+  transition:border-color .15s,background-color .15s,opacity .15s;
 }
 .offer:nth-child(2){
   border-color:color-mix(in srgb,var(--gold) 40%,var(--edge));
@@ -159,19 +223,43 @@ header{
   border-color:var(--gold);
   border-top:2px solid var(--gold-hi);
 }
+.offer.short{
+  background-color:var(--navy-deep);
+  border-color:var(--edge);
+  border-top-color:var(--edge-hi);
+}
 .offer .info{display:flex;flex-direction:column;gap:3px;flex:1}
 .offer .info b{font-family:var(--display);font-weight:700;font-size:clamp(14px,3.6vw,17px);color:var(--ink)}
-.offer:nth-child(3) .info b{color:var(--gold-hi)}
+.offer:nth-child(3):not(.short) .info b{color:var(--gold-hi)}
+.offer.short .info b{color:var(--dim)}
 .offer .info span{color:var(--dim);font-size:clamp(11px,2.8vw,12.5px);line-height:1.35}
+.offer .price{
+  font-family:var(--display);font-weight:700;font-size:clamp(14px,3.5vw,16px);
+  color:var(--gold-hi);font-variant-numeric:tabular-nums;line-height:1.1;margin-top:2px;
+}
+.offer.short .price{color:var(--muted)}
+.offer .status{
+  font-size:11.5px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums;
+  padding:3px 8px;border-radius:3px;
+  color:var(--gold-hi);background:color-mix(in srgb,var(--gold) 12%,var(--navy-deep));
+  border:1px solid color-mix(in srgb,var(--gold) 35%,var(--edge));
+}
+.offer.short .status{
+  color:var(--dim);background:var(--navy-hi);border-color:var(--edge);
+}
 .buy{
-  width:100%;
+  width:100%;min-height:40px;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
   background:var(--gold);
-  color:var(--gold-ink);border:1px solid var(--gold);border-radius:4px;padding:9px 6px;
+  color:var(--gold-ink);border:1px solid var(--gold);border-radius:4px;padding:9px 8px;
   font-family:var(--body);font-weight:700;font-size:clamp(12px,3.2vw,14px);font-variant-numeric:tabular-nums;
   transition:background-color .15s,border-color .15s;
 }
 .buy:not(:disabled):hover{background:var(--gold-hi);border-color:var(--gold-hi)}
-.buy:disabled{background:var(--navy-deep);color:var(--muted);border-color:var(--edge);font-size:11px;font-weight:500}
+.buy:disabled{background:var(--navy-hi);color:var(--dim);border-color:var(--edge);font-size:clamp(11px,2.8vw,12.5px);font-weight:600}
+.store-odds{display:flex;flex-direction:column;gap:8px;max-width:760px;padding-top:4px}
+.store-odds-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+.store-odds-note{color:var(--dim);font-size:12px}
 .pack{
   position:relative;aspect-ratio:5/7;width:100%;max-width:154px;border:0;padding:0;border-radius:4px;overflow:hidden;
   background:linear-gradient(160deg,var(--a) 0%,color-mix(in srgb,var(--a) 45%,var(--b)) 55%,var(--b) 100%);
@@ -296,8 +384,42 @@ button.pack:disabled{opacity:.72;filter:grayscale(.3)}
 .tilt .foil::before{animation:none!important}
 
 /* binder */
-.tabs{display:flex;flex-wrap:wrap;gap:6px}
-.tabs button{
+.inv-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.search-wrap{position:relative;flex:1 1 220px;display:flex;align-items:center}
+.search{
+  width:100%;min-height:40px;
+  background-color:var(--navy-hi);
+  background-image:var(--grain);
+  color:var(--ink);font:inherit;font-size:14px;
+  border:1px solid color-mix(in srgb,var(--gold) 35%,var(--edge));border-radius:4px;
+  padding:8px 34px 8px 12px;
+  transition:border-color .15s,background-color .15s;
+}
+.search::placeholder{color:var(--muted)}
+.search:hover{border-color:color-mix(in srgb,var(--gold) 55%,var(--edge))}
+.search:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px;border-color:var(--gold);background-color:var(--navy-raise)}
+.search-clear{
+  position:absolute;right:0;min-width:40px;min-height:40px;
+  background:none;border:0;border-radius:3px;color:var(--dim);font-size:16px;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.search-clear:hover{color:var(--ink);background:var(--navy-deep)}
+.sort-wrap{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.sort{
+  min-height:40px;
+  background-color:var(--navy-hi);
+  background-image:var(--grain);
+  color:var(--ink);font:inherit;font-size:13px;font-weight:600;
+  border:1px solid color-mix(in srgb,var(--gold) 35%,var(--edge));border-radius:4px;
+  padding:8px 12px;cursor:pointer;
+  transition:border-color .15s,background-color .15s;
+}
+.sort:hover{border-color:color-mix(in srgb,var(--gold) 55%,var(--edge));background-color:var(--navy-raise)}
+.sort:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px;border-color:var(--gold)}
+.inv-filters{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
+.tabs,.toggles{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button,.toggles button{
+  min-height:40px;
   background-color:var(--navy-hi);
   background-image:var(--grain);
   border:1px solid var(--edge);
@@ -306,13 +428,24 @@ button.pack:disabled{opacity:.72;filter:grayscale(.3)}
   display:flex;align-items:center;gap:7px;
   transition:color .15s,border-color .15s,background-color .15s;
 }
-.tabs button:hover{color:var(--ink);border-color:color-mix(in srgb,var(--gold) 55%,var(--edge));background-color:var(--navy-raise)}
+.toggles button{border-color:color-mix(in srgb,var(--gold) 35%,var(--edge));color:var(--ink)}
+.tabs button:hover,.toggles button:hover{color:var(--ink);border-color:color-mix(in srgb,var(--gold) 55%,var(--edge));background-color:var(--navy-raise)}
 .tabs button i{width:7px;height:7px;border-radius:50%;background:var(--rc)}
-.tabs button[aria-pressed=true]{
+.tabs button[aria-pressed=true],.toggles button[aria-pressed=true]{
   background-color:var(--gold);
   color:var(--gold-ink);border-color:var(--gold-hi);font-weight:700;
 }
 .tabs button[aria-pressed=true] i{box-shadow:0 0 0 1.5px var(--gold-ink)}
+.binder-empty{
+  grid-column:1/-1;
+  background-color:var(--navy-hi);
+  background-image:var(--grain);
+  border:1px solid color-mix(in srgb,var(--gold) 35%,var(--edge));
+  border-radius:4px;padding:24px 20px;color:var(--dim);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;
+}
+.binder-empty b{display:block;font-family:var(--display);font-size:17px;color:var(--ink);margin-bottom:4px}
+.binder-empty-actions{display:flex;flex-wrap:wrap;gap:8px}
 .binder{
   display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:14px;
   padding:18px;border-radius:4px;
@@ -350,6 +483,7 @@ button.pack:disabled{opacity:.72;filter:grayscale(.3)}
   padding:1px 6px;border-radius:2px;background:color-mix(in srgb,var(--rc) 10%,var(--navy-deep));
 }
 .ghost{
+  min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
   background:transparent;border:1px solid color-mix(in srgb,var(--gold) 55%,var(--edge));border-radius:4px;
   padding:8px 14px;color:var(--gold-hi);font-family:var(--body);font-weight:600;font-size:13px;
   transition:color .15s,border-color .15s,background-color .15s;
@@ -357,6 +491,7 @@ button.pack:disabled{opacity:.72;filter:grayscale(.3)}
 .ghost:not(:disabled):hover{color:var(--ink);border-color:var(--gold);background:var(--navy-hi)}
 .ghost:disabled{border-color:var(--edge);color:var(--muted)}
 .sell{
+  min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:4px;
   background-color:var(--navy-hi);
   background-image:var(--grain);
   border:1px solid var(--gold);border-radius:4px;padding:8px 14px;
@@ -384,7 +519,7 @@ button.pack:disabled{opacity:.72;filter:grayscale(.3)}
 .flip{position:relative;aspect-ratio:5/7;width:min(260px,72vw);transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
 .slot.n3 .flip{width:min(220px,28vw)}
 .slot.n5 .flip{width:min(172px,28vw)}
-.flip.down{transform:rotateY(180deg)}
+.flip.down{transform:rotateY(180deg);cursor:pointer}
 .flip.up{transition-duration:.12s}
 .flip>.card,.flip>.back{position:absolute;inset:0;width:auto;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .flip>.card{box-shadow:0 12px 28px color-mix(in srgb,var(--shadow) 80%,transparent)}
@@ -405,17 +540,23 @@ button.pack:disabled{opacity:.72;filter:grayscale(.3)}
   font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.04em;
   color:var(--gold-hi);
 }
-.new{
+.new,.dupe-badge{
   position:absolute;top:-9px;left:50%;z-index:3;transform:translateX(-50%) translateZ(1px);
+  font-family:var(--body);font-size:10px;font-weight:700;letter-spacing:.08em;white-space:nowrap;
+  border-radius:2px;padding:2px 8px;
+  opacity:0;transition:opacity .2s .1s;
+}
+.new{
   background:var(--gold);
   color:var(--gold-ink);border:1px solid var(--gold-hi);
-  font-family:var(--body);font-size:10px;font-weight:700;letter-spacing:.1em;
-  border-radius:2px;padding:2px 8px;
-  opacity:0;transition:opacity .2s .5s;
 }
-.flip.up .new{opacity:1}
+.dupe-badge{
+  background:var(--navy-hi);
+  color:var(--gold-hi);border:1px solid color-mix(in srgb,var(--gold) 55%,var(--edge));
+}
+.flip.up .new,.flip.up .dupe-badge{opacity:1}
 .result{
-  min-height:3.6em;margin:0;padding:12px 20px;border-radius:4px;
+  min-height:3.6em;margin:0;padding:12px 20px;border-radius:4px;max-width:680px;width:100%;
   background-color:var(--navy-hi);
   background-image:var(--grain);
   border:1px solid color-mix(in srgb,var(--gold) 38%,var(--edge));
@@ -425,10 +566,20 @@ button.pack:disabled{opacity:.72;filter:grayscale(.3)}
 .result:empty{opacity:0;border-color:transparent;background:none}
 .result b{
   display:block;font-family:var(--display);font-weight:700;font-size:clamp(19px,4.8vw,24px);
-  color:var(--ink);margin-bottom:2px;
+  color:var(--ink);margin-bottom:4px;
 }
+.result-pills{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px;font-size:12px;
+}
+.result-pills span{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:2px 8px;border-radius:3px;
+  background:var(--navy-deep);border:1px solid var(--edge);color:var(--ink);
+}
+.result-pills span i{width:6px;height:6px;border-radius:50%;background:var(--rc)}
 .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .primary{
+  min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:4px;
   background:var(--gold);
   color:var(--gold-ink);border:1px solid var(--gold);border-radius:4px;padding:10px 18px;
   font-family:var(--body);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;
@@ -436,16 +587,34 @@ button.pack:disabled{opacity:.72;filter:grayscale(.3)}
 }
 .primary:not(:disabled):hover{background:var(--gold-hi);border-color:var(--gold-hi)}
 .primary:disabled{background:var(--navy-raise);color:var(--muted);border-color:var(--edge)}
-.actions .ghost{padding:11px 18px;font-size:14px}
+.actions .ghost,.actions .sell{padding:10px 18px;font-size:14px}
+.toast{
+  position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+  z-index:30;pointer-events:none;
+  max-width:calc(100vw - 32px);
+  background-color:var(--navy-deep);
+  background-image:var(--grain);
+  color:var(--ink);
+  border:1px solid var(--gold);border-left:3px solid var(--gold-hi);
+  border-radius:4px;padding:10px 16px;
+  box-shadow:0 8px 20px color-mix(in srgb,var(--shadow) 80%,transparent);
+  font-family:var(--body);font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;
+  text-align:center;
+}
 @media (max-width:600px){
-  header{gap:6px 10px;padding:8px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
-  .wallet{padding:4px 8px;gap:8px}
-  .wallet .bal{font-size:15px;padding-right:8px}
-  .wallet .next{font-size:10.5px}
-  .nav{order:3;width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--edge)}
-  .nav button{padding:8px 6px;font-size:13.5px}
+  header{gap:6px 8px;padding:6px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+  .wallet{padding:4px 7px;gap:6px;max-width:calc(100% - 112px)}
+  .wallet .bal{font-size:14px;padding-right:6px}
+  .wallet .next{font-size:10px}
+  .wallet .rule{font-size:9.5px}
+  .nav{order:3;width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--edge)}
+  .nav button{min-height:40px;padding:8px 6px;font-size:13.5px}
+  .home-cta{padding:14px 16px}
+  .home-cta .primary{width:100%}
   .stats{gap:8px}
   .stats div{padding:10px}
+  .srows li{grid-template-columns:minmax(0,1fr) auto;padding:10px 12px}
+  .srows .bar{grid-column:1/-1}
   .rack{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
   .offers{gap:8px}
   .offer{padding:10px 6px 8px;gap:8px}
@@ -487,16 +656,39 @@ button.pack:disabled{opacity:.72;filter:grayscale(.3)}
     <button type="button" data-v="home">Home</button>
     <button type="button" data-v="store">Store</button>
     <button type="button" data-v="inv">Inventory</button>
+    <button type="button" data-v="stats">Stats</button>
   </nav>
-  <div class="wallet">
+  <div class="wallet" id="wallet">
     <div class="bal"><i class="coin"></i><span id="nCoins">0</span></div>
-    <div class="next"><span>+<b id="nPay"></b> coins in <b id="nNext">0:30</b></span><span class="meter"><i id="meter"></i></span></div>
+    <div class="next">
+      <span id="walletStatus">+<b id="nPay"></b>/min · <b id="nNext">1:00</b></span>
+      <span class="rule" id="walletRule">Free up to 5,000 cap</span>
+      <span class="meter"><i id="meter"></i></span>
+    </div>
   </div>
 </header>
 
 <div class="wrap">
 
   <div class="view" id="v-home">
+    <div class="home-cta">
+      <div class="home-cta-text">
+        <b id="homeCtaTitle">Ready to rip a pack?</b>
+        <span id="homeCtaSub">Pick from 8 collector themes and build your 800-card binder.</span>
+      </div>
+      <button class="primary" id="homeStoreBtn" type="button">Go to Store →</button>
+    </div>
+    <div class="guide" id="homeGuide" hidden>
+      <div class="guide-head">
+        <b>How CT Ripz works</b>
+        <button class="ghost" id="dismissGuide" type="button">Got it, dismiss</button>
+      </div>
+      <ol class="guide-steps">
+        <li><b><i>1</i>Earn coins</b><span>Start with 1,000 coins and earn +1,000 free every minute while your balance is under 5,000.</span></li>
+        <li><b><i>2</i>Open packs</b><span>Visit the Store to rip Single (100), Triple (270), or Mega (425, guaranteed Rare+) packs across 8 themes.</span></li>
+        <li><b><i>3</i>Sell duplicates</b><span>Every extra copy sells for coins (10 to 1,500 by rarity) to fund more packs and finish your binders.</span></li>
+      </ol>
+    </div>
     <div class="stats">
       <div><b id="nOpened">0</b><span class="label">Packs ripped</span></div>
       <div><b id="nFound">0</b><span class="label">Cards found</span></div>
@@ -523,8 +715,18 @@ button.pack:disabled{opacity:.72;filter:grayscale(.3)}
       <div class="rack" id="rackS"></div>
     </section>
     <section>
-      <h2 id="shelfTitle">Packs</h2>
+      <div class="shelf-head">
+        <h2 id="shelfTitle">Packs</h2>
+        <span class="shelf-sub" id="shelfSub"></span>
+      </div>
       <div class="offers" id="offers"></div>
+      <div class="store-odds">
+        <div class="store-odds-head">
+          <span class="label">Pull odds &amp; duplicate sell prices</span>
+          <span class="store-odds-note">Mega pack guarantees at least 1 Rare or better</span>
+        </div>
+        <ul class="odds" id="storeOdds"></ul>
+      </div>
     </section>
   </div>
 
@@ -538,8 +740,53 @@ button.pack:disabled{opacity:.72;filter:grayscale(.3)}
         <h2 id="binderTitle">Binder</h2>
         <button class="sell" id="sellAll" type="button">Sell all duplicates</button>
       </div>
-      <div class="tabs" id="tabs"></div>
+      <div class="inv-tools">
+        <div class="search-wrap">
+          <input class="search" id="invSearch" type="search" placeholder="Search cards in this binder by name…" aria-label="Search cards by name" autocomplete="off">
+          <button class="search-clear" id="invClear" type="button" aria-label="Clear search" hidden>×</button>
+        </div>
+        <label class="sort-wrap" for="invSort">
+          <span class="label">Sort by</span>
+          <select class="sort" id="invSort">
+            <option value="num">Card number (#001–100)</option>
+            <option value="rarity">Rarity (high to low)</option>
+            <option value="copies">Most copies</option>
+          </select>
+        </label>
+      </div>
+      <div class="inv-filters">
+        <div class="tabs" id="tabs" role="group" aria-label="Filter by rarity"></div>
+        <div class="toggles" role="group" aria-label="Filter by ownership">
+          <button type="button" id="togOwned" aria-pressed="false">Owned only</button>
+          <button type="button" id="togDupes" aria-pressed="false">Duplicates only</button>
+        </div>
+      </div>
       <div class="binder" id="binder"></div>
+    </section>
+  </div>
+  <div class="view" id="v-stats" hidden>
+    <section>
+      <h2>Your numbers</h2>
+      <div class="stat-stack">
+        <div class="stats">
+          <div><b id="stOpened">0</b><span class="label">Packs ripped</span></div>
+          <div><b id="stFound">0</b><span class="label">Cards found</span></div>
+          <div><b id="stPct">0%</b><span class="label">Collection complete</span></div>
+        </div>
+        <div class="stats">
+          <div><b id="stHeld">0</b><span class="label">Cards held</span></div>
+          <div><b id="stDupes">0</b><span class="label">Duplicates</span></div>
+          <div><b id="stWorth">0</b><span class="label">Collection worth</span></div>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h2>Found by rarity</h2>
+      <ul class="srows" id="stRarity"></ul>
+    </section>
+    <section>
+      <h2>Found by theme</h2>
+      <ul class="srows" id="stTheme"></ul>
     </section>
   </div>
 </div>
@@ -551,6 +798,8 @@ button.pack:disabled{opacity:.72;filter:grayscale(.3)}
     <div class="actions" id="actions" hidden></div>
   </div>
 </div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
 
 <script>
 /* ================= data ================= */
@@ -569,13 +818,13 @@ const TIERS=[
 const START=1000,PAY=1000,WAIT=60000,CAP=5000; // free coins every minute, only while the balance is under CAP
 // Each theme: d = one string per rarity (40 / 28 / 18 / 10 / 4 cards), written as "artKey:Name,Name;artKey:Name"
 const T=[
-{id:'monsters',name:'Monsters',a:'#e2452f',b:'#f2a922',h:[15,200,130,275,45],em:'Solardrake',
- g:{fire:'Fire',water:'Water',leaf:'Grass',bug:'Bug',bolt:'Electric',ice:'Ice',rock:'Rock',ghost:'Ghost',wind:'Wind',dragon:'Dragon',star:'Cosmic'},d:[
- "rock:Pebblit,Gravlet,Dustmite,Cobblepup,Mudlump,Clodder;leaf:Leaflet,Sproutle,Mossback,Twiglet,Budkin,Fernip;bug:Fizzbug,Nibblet,Skitterling,Silkit,Buzzlet,Grubble;water:Puddlet,Driplet,Tadpip,Minnowisp,Bubblub;fire:Sparklet,Cinderkit,Smoldit,Ashpup;wind:Breezlet,Fluffin,Chirplet,Gustling;bolt:Zaplet,Statick,Zipzap;ice:Chillip,Snowmote,Frostnip;ghost:Wisplet,Boolet,Shadekin",
- "fire:Emberpup,Flarefox,Scorchling,Kindlecat;water:Tidefin,Coralisk,Splashotter,Brinecrab;leaf:Thornling,Bloomeer,Vinecoil,Shroomkin;bolt:Voltail,Sparkhare,Ampfin;ice:Glacipup,Sleetwing,Icicub;rock:Boulderon,Quartzle,Ironshell;ghost:Glowghast,Duskmoth,Spookit;wind:Gustwing,Cloudram,Zephyrat;bug:Stingfly",
- "fire:Blazehound,Pyrolisk;water:Torrentoad,Reefwyrm;leaf:Thornback,Floradon;bolt:Thunderam,Stormlynx;ice:Frostlynx,Glaciark;rock:Cragmaul,Obsidiant;ghost:Phantomane,Dreadwisp;wind:Tempestork,Cyclowl;bug:Bladewing,Beetlord",
- "fire:Magmaw,Infernox;water:Abyssquid,Leviatide;leaf:Eldergrove;bolt:Voltitan;ice:Cryoclasm;rock:Titanolith;ghost:Nightshroud;dragon:Wyvernox",
- "dragon:Solardrake,Voidwyrm;star:Lunaveil,Prismare"]},
+{id:'animals',name:'Animals',a:'#2f8f4e',b:'#d9a441',h:[130,40,200,25,95],em:'Bengal Tiger',
+ g:{farm:'Farm',pet:'Pet',bird:'Bird',bug:'Bug',wild:'Wild',sea:'Sea Life',reptile:'Reptile',safari:'Safari',jungle:'Jungle',polar:'Polar'},d:[
+ "farm:Chicken,Cow,Pig,Sheep,Goat,Duck,Donkey,Turkey;pet:House Cat,Dog,Goldfish,Hamster,Rabbit,Guinea Pig,Budgie,Mouse;bird:Pigeon,Sparrow,Crow,Seagull,Robin,Mallard,Starling;bug:Ant,Housefly,Honeybee,Ladybug,Cricket,Earthworm,Garden Snail;wild:Squirrel,Frog,Raccoon,Deer,Hedgehog,Chipmunk;sea:Sardine,Crab,Mussel,Minnow",
+ "wild:Red Fox,Badger,Beaver,Otter,Skunk,Wild Boar;bird:Barn Owl,Woodpecker,Swan,Heron,Kingfisher,Hummingbird;sea:Salmon,Lobster,Starfish,Jellyfish,Seahorse;reptile:Gecko,Iguana,Garter Snake,Box Turtle,Chameleon;bug:Monarch Butterfly,Dragonfly,Praying Mantis;farm:Horse,Llama,Alpaca",
+ "safari:Zebra,Giraffe,Hippo,Warthog,Meerkat;jungle:Toucan,Sloth,Capybara,Macaw;sea:Dolphin,Octopus,Sea Turtle;wild:Gray Wolf,Moose,Lynx;polar:Penguin,Arctic Fox,Walrus",
+ "safari:Lion,African Elephant,Cheetah;jungle:Gorilla,Jaguar,Orangutan;polar:Polar Bear;sea:Great White Shark,Orca;reptile:Komodo Dragon",
+ "jungle:Bengal Tiger;wild:Giant Panda,Snow Leopard;sea:Blue Whale"]},
 {id:'drugs',name:'Drugs',a:'#7b2fd0',b:'#19b88a',h:[280,160,320,200],em:'Penicillin',
  g:{cup:'Caffeine',pill:'Pharmacy',bottle:'Bottle',cig:'Nicotine',leaf:'Cannabis',herb:'Botanical',flask:'Lab',mush:'Psychedelic',crystal:'Crystal',syringe:'Injectable',blotter:'Psychedelic'},d:[
  "cup:Coffee,Green Tea,Energy Drink,Espresso,Cola,Yerba Mate,Black Tea;pill:Aspirin,Ibuprofen,Paracetamol,Antacid,Vitamin C,Melatonin,Antihistamine,Cough Drop,Caffeine Pill,Multivitamin,Zinc Lozenge,Naproxen;bottle:Cough Syrup,Lager,Cider,House Wine,Hard Seltzer,Light Beer,Saline Spray,Eye Drops;cig:Cigarette,Nicotine Gum,Nicotine Patch,Chewing Tobacco,Cigarillo,Snus;leaf:Shake,Hemp;herb:Catnip,Chamomile,Peppermint,Kava,Valerian Root",
@@ -604,7 +853,7 @@ const T=[
  "coin:Solana,BNB,Tether,Blue-Chip NFT;chart:S&P 500,Nasdaq 100,Dow Jones,Blue-Chip Stock,IPO Day,Stock Split;vault:Mining Rig,Validator Node,Staking Rewards,Yield Farm;bull:Bull Run,Whale,Short Squeeze,To the Moon",
  "coin:Ethereum,Bitcoin Halving;chart:Trillion-Dollar Company,Ten-Bagger,All-Time High,Bitcoin ETF;vault:Hedge Fund,Gold Reserve;bull:Wall Street Bull,Unicorn Startup",
  "coin:Bitcoin,Genesis Block;vault:Satoshi’s Wallet;chart:Berkshire Class A"]},
-{id:'cars',name:'Nice Cars',a:'#b3122a',b:'#3a3f4a',h:[355,215,30,260,5],em:'Bugatti Chiron',
+{id:'cars',name:'Whips',a:'#b3122a',b:'#3a3f4a',h:[355,215,30,260,5],em:'Bugatti Chiron',
  g:{hatch:'Hot Hatch',sedan:'Sedan',coupe:'Sports Car',suv:'Off-Road',classic:'Classic',super:'Supercar',hyper:'Hypercar'},d:[
  "hatch:VW Golf GTI,Honda Civic Si,Mini Cooper S,Ford Fiesta ST,Hyundai Veloster N,Mazda3 Turbo,Fiat 500 Abarth,Ford Focus ST,Renault Clio RS,Peugeot 208 GTi,Suzuki Swift Sport;sedan:Honda Accord Sport,Toyota Camry TRD,Mazda6,Kia Stinger,VW Jetta GLI,Subaru Legacy GT,Acura TLX,Nissan Maxima,Lexus IS 350,Volvo S60,Genesis G70,Infiniti Q50;coupe:Mazda MX-5 Miata,Toyota GR86,Subaru BRZ,Honda Prelude,Nissan 350Z,VW Scirocco,Toyota Celica,Mitsubishi Eclipse,Audi TT;suv:Jeep Wrangler,Ford Bronco,Toyota 4Runner,Land Rover Defender,Toyota Tacoma,Ford F-150,Suzuki Jimny,Subaru Outback",
  "coupe:Ford Mustang GT,Chevy Camaro SS,Dodge Challenger,Nissan 370Z,Toyota GR Supra,BMW M2,Audi TT RS,Porsche Cayman,Lotus Elise,Alfa Romeo 4C;sedan:BMW M3,Subaru WRX STI,Mitsubishi Lancer Evo,Audi RS3,Mercedes C63 AMG,Dodge Charger Hellcat,Cadillac CT5-V,Tesla Model S Plaid,Alfa Romeo Giulia QV;hatch:Honda Civic Type R,Toyota GR Yaris,VW Golf R,Ford Focus RS,Mercedes A45 AMG;suv:Ford F-150 Raptor,Mercedes G-Wagon,Range Rover Sport,Porsche Cayenne Turbo",
@@ -657,6 +906,8 @@ const sk=(x,y,s,f,o='')=>P(`M${x},${fx(y-s)}Q${x},${y} ${fx(x+s)},${y}Q${x},${y}
 const GLASS='rgba(255,255,255,.26)';
 
 const M={
+/* animals: one paw print for every card, a filler until the painted art arrives */
+paw:x=>E(100,100,27,22,x.c)+E(64,74,10,14,x.c)+E(87,55,10.5,15,x.c)+E(113,55,10.5,15,x.c)+E(136,74,10,14,x.c)+E(92,92,9,6,x.l,op(.45)),
 /* drugs */
 cup:x=>L('M124,74q20,0 20,15t-20,15',x.c,7)+B(70,62,54,54,9,x.c)+E(97,65,24,5,x.d)+B(76,82,6,24,3,x.l,op(.6))+L('M84,52q-7,-9 0,-18M98,52q-7,-9 0,-18M112,52q-7,-9 0,-18',W,3,op(.7)),
 pill:x=>x.r()<.55?G('rotate(-35 100 80)',B(56,62,88,36,18,x.c)+P('M100,62h26a18,18 0 0 1 0,36h-26z',PAPER)+B(64,67,30,6,3,W,op(.5))+L('M100,62v36',K,1.5,op(.35))):C(100,82,37,x.d)+C(100,80,36,PAPER)+C(100,80,36,'none',st(x.c,6))+L('M76,80h48',x.d,3)+E(88,63,12,5,W,op(.9)),
@@ -714,6 +965,7 @@ astro:x=>C(100,25,6,'none',st(GOLD,3))+C(100,82,45,GOLD)+C(100,82,39,'#23303b')+
 kaaba:x=>E(100,128,52,6,'#000',op(.3))+P('M62,58l32,-12l46,10l-32,12z','#2c333a')+P('M62,58l46,10v56l-46,-12z','#14181d')+P('M108,68l32,-12v54l-32,14z','#1f252b')+P('M62,72l46,10v9l-46,-10z',GOLD)+P('M108,82l32,-12v9l-32,12z',GD)+P('M78,116v-22l12,2.6v22.4z',GOLD)
 };
 M.pillar=M.star;
+'farm pet bird bug wild sea reptile safari jungle polar'.split(' ').forEach(k=>M[k]=M.paw);
 const ball=(x,cx,cy,sc)=>G(`translate(${cx} ${cy}) scale(${sc}) translate(-100 -80)`,M[x.k](x));
 const bat=B(95,20,10,86,5,'#c9975b')+B(96,104,8,22,3,'#8a5a2b')+B(94,124,12,5,2,'#8a5a2b');
 const PROP={
@@ -732,39 +984,6 @@ const sport=x=>{
 };
 const UPRIGHT=new Set('mosque arch kaaba screen vault chart palm astro star pillar coin beads'.split(' '));
 const STRETCH=new Set('bottle juice cup flask mush crystal battery dispo pod tank mod lantern arch mosque phone screen cable herb leaf'.split(' '));
-
-function monster(x){
-  const r=x.r,el=x.k,ri=x.ri,p={fire:[14,88,56],water:[208,78,56],leaf:[128,55,46],bug:[78,62,46],bolt:[48,95,56],ice:[192,70,74],rock:[28,22,52],ghost:[266,48,62],wind:[172,42,70],dragon:[348,70,50],star:[285,70,62]}[el];
-  const h=p[0]+r()*26-13,c=hsl(h,p[1],p[2]),d=hsl(h,p[1],p[2]-20),l=hsl(h,p[1]-10,Math.min(p[2]+22,92));
-  const w=fx(30+r()*10+ri*2.5),hh=fx(28+r()*10+ri*2.5),cx=100,cy=92-ri,top=fx(cy-hh),bot=fx(cy+hh);
-  let b='',s='';
-  if(el=='wind'||el=='dragon'||el=='star'||(el=='bug'&&r()<.6)){const ws=fx(w*.5+22+ri*2);b+=mir(P(`M${fx(cx-w+8)},${cy-4}q${fx(-ws*.5)},${fx(-hh)} ${-ws},${fx(-hh*.7)}q${fx(ws*.1)},${fx(hh*.5)} ${fx(ws*.25)},${fx(hh*.55)}q${fx(-ws*.05)},${fx(hh*.3)} ${fx(ws*.3)},${fx(hh*.45)}z`,d))}
-  if(el!='ghost'){const tx=fx(cx+w+18),ty=fx(cy+hh*.5-16);b+=L(`M${fx(cx+w-8)},${fx(cy+hh*.5)}q22,6 26,-16`,d,7);b+=el=='fire'?C(tx,ty-4,8,'#ff9a2e')+C(tx,ty-3,4,'#ffe24a'):el=='bolt'?P(`M${tx},${ty-14}l-8,11h6l-3,10l10,-13h-6z`,'#ffe24a'):C(tx,ty,5,l);b+=E(fx(cx-w*.45),bot-1,9,5,d)+E(fx(cx+w*.45),bot-1,9,5,d)}
-  const e=el=='dragon'?2:el=='bug'?3:(el=='rock'||el=='ghost'||el=='ice')?4:Math.floor(r()*4);
-  if(e==0)b+=mir(P(`M${fx(cx-w*.8)},${fx(cy-hh*.5)}l-5,-24l22,10z`,c)+P(`M${fx(cx-w*.8+2)},${fx(cy-hh*.5-4)}l-3,-13l12,6z`,l));
-  if(e==1)b+=mir(C(fx(cx-w*.7),top+8,10,c)+C(fx(cx-w*.7),top+8,5,l));
-  if(e==2)s+=mir(P(`M${fx(cx-w*.5)},${top+9}q-11,-14 -2,-27q2,14 13,20z`,'#f4ead2'));
-  if(e==3)b+=mir(L(`M${cx-9},${top+4}q-10,-16 -20,-18`,d,3)+C(cx-30,top-14,4,l));
-  s=(el=='ghost'?P(`M${fx(cx-w)},${cy}a${w},${hh} 0 0 1 ${fx(2*w)},0v${fx(hh*.85)}q${fx(-w/3)},-12 ${fx(-w*2/3)},0t${fx(-w*2/3)},0t${fx(-w*2/3)},0z`,c):el=='rock'?(()=>{let q='';for(let i=0;i<9;i++){const a=i*40*Math.PI/180,k=.86+r()*.2;q+=fx(cx+w*k*Math.cos(a))+','+fx(cy+hh*k*Math.sin(a))+' '}return`<polygon points="${q}" fill="${c}" stroke="${c}" stroke-width="7" stroke-linejoin="round"/>`})():E(cx,cy,w,hh,c))+s;
-  s+=E(cx,fx(cy+hh*.38),fx(w*.6),fx(hh*.48),l,op(.75));
-  if(r()<.5)s+=C(fx(cx-w*.55),fx(cy-hh*.5),4,d,op(.5))+C(fx(cx+w*.6),fx(cy-hh*.35),3,d,op(.5))+C(fx(cx+w*.4),fx(cy-hh*.62),2.5,d,op(.5));
-  if(el=='fire')s+=P(`M${cx},${top-22}q15,14 7,27q-7,7 -14,0q-9,-11 7,-27z`,'#ff9a2e')+P(`M${cx},${top-10}q7,7 3,13q-3,3 -6,0q-4,-5 3,-13z`,'#ffe24a');
-  if(el=='leaf')s+=L(`M${cx},${top+4}v-12`,'#2e7d3a',3)+P(`M${cx},${top-8}q-16,-14 -22,0q10,8 22,0z`,'#49b85a')+P(`M${cx},${top-8}q16,-14 22,0q-10,8 -22,0z`,'#6fd07c');
-  if(el=='water')s+=P(`M${cx-10},${top+6}q10,-26 22,-22q-6,10 -2,22z`,d)+C(cx+26,top-6,3,l)+C(cx+33,top+6,2,l);
-  if(el=='ice')s+=P(`M${cx-18},${top+10}l6,-22l7,19z`,'#e8fbff')+P(`M${cx-5},${top+5}l5,-28l6,27z`,W)+P(`M${cx+8},${top+8}l7,-20l5,22z`,'#e8fbff');
-  if(el=='bolt')s+=P(`M${cx+4},${top-24}l-12,16h8l-4,14l14,-18h-8z`,'#ffe24a');
-  if(el=='rock')s+=C(cx-12,top+5,8,d)+C(cx+9,top+2,10,d)+C(cx+6,top-1,4,l,op(.5));
-  if(el=='ghost')s+=C(cx+w+8,cy-hh*.6,4,l,op(.7))+C(cx+w+16,fx(cy-hh*.9),2.5,l,op(.5));
-  if(el=='wind')s+=L(`M${cx-12},${top-4}q12,-14 22,-4t-8,8`,W,3,op(.8));
-  if(el=='dragon')s+=P(`M${cx-12},${top+6}l5,-14l5,12l5,-16l5,16l5,-12l4,14z`,d);
-  if(el=='star')s+=E(cx,top-8,24,6,'none',st(GOLD,3))+sk(cx-w-8,top+6,5,W)+sk(cx+w+10,top+18,4,W);
-  const ey=fx(cy-hh*.18),ex=fx(w*.4),er=fx(5.5+r()*3);
-  if(r()<.1)s+=C(cx,ey,er+4,W)+C(cx,ey+1,er*.6+2,K)+C(cx-2,ey-2,2,W);
-  else{s+=mir(C(fx(cx-ex),ey,er,W)+C(fx(cx-ex+1),fx(ey+1),fx(er*.58),K)+C(fx(cx-ex-1),fx(ey-1.5),fx(er*.22),W));if(ri>=2)s+=mir(L(`M${fx(cx-ex-er)},${fx(ey-er-4)}l${fx(er*1.9)},5`,K,2.6));else s+=mir(E(fx(cx-ex-er),fx(ey+er+4),4,2.5,'#ff8fa3',op(.6)))}
-  const my=fx(cy+hh*.3);
-  s+=ri>=3?P(`M${cx-11},${my-2}q11,15 22,0z`,'#3a0d14')+mir(P(`M${cx-8},${my-1}l3,7l3,-6z`,W)):L(`M${cx-7},${my}q7,7 14,0`,K,2.5)+(ri==2?mir(P(`M${cx-6},${my+2}l2.5,6l2.5,-5z`,W)):'');
-  return b+s;
-}
 
 function car(x){
   const r=x.r,S={hatch:[42,158,110,93,75,46,60,104,128,3,10.5],sedan:[28,172,110,94,77,54,76,110,132,3,10.5],coupe:[28,172,110,95,80,40,84,108,132,3,11],suv:[34,166,107,86,63,38,48,108,128,2,13],classic:[26,174,110,95,80,50,72,96,112,2,11],super:[24,176,111,97,84,38,82,100,134,5,12],hyper:[22,178,111,98,86,34,80,100,138,4,12]}[x.k];
@@ -793,7 +1012,6 @@ function motif(c){
   const t=c.t,r=rng(hash(c.n)+1),H=t.h[hash(c.n)%t.h.length]+170+r()*60;
   const x={r,k:c.k,ri:c.ri,n:c.n,id:'a'+t.i+'_'+c.i,c:hsl(H,78,60),d:hsl(H,70,40),l:hsl(H,90,80)};
   if(c.ri==4){x.c=GOLD;x.d=GD;x.l='#fff3b0'}
-  if(t.id=='monsters')return c.m=monster(x);
   if(t.id=='cars')return c.m=car(x);
   if(t.id=='sports')return c.m=sport(x);
   // same base drawing per category, so vary size, proportions and lean per card
@@ -819,7 +1037,7 @@ function art(c){
   for(let i=0;i<50;i++)s+=C(rn(0,200),rn(0,280),rn(.3,1.5),pick(INK),op(rn(.4,1)));
   s+=E(100,198,74,7,'#000',op(.55));
   if(ri==4)s+=C(100,140,86,'none',st(GOLD,1.6)+' stroke-dasharray="2 6" '+op(.9));
-  s+=`<g filter="url(#lit)" transform="translate(100 142) scale(${t.id=='monsters'?1.12:1.22}) translate(-100 -82)">${motif(c)}</g>`;
+  s+=`<g filter="url(#lit)" transform="translate(100 142) scale(1.22) translate(-100 -82)">${motif(c)}</g>`;
   for(let i=[0,2,4,7,10][ri];i>0;i--){const a=r()*6.283,q=rn(70,110);s+=sk(fx(100+q*.9*Math.cos(a)),fx(140+q*Math.sin(a)),rn(3,8),ri==4?'#fff3b0':W,op(.95))}
   return c.svg=`<svg viewBox="0 0 200 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${d}</defs><rect width="200" height="280" fill="url(#${id}g)"/>${s}</svg>`;
 }
@@ -828,9 +1046,9 @@ const emblem=t=>`<svg viewBox="10 0 180 160" aria-hidden="true"><g filter="url(#
 /* ================= state ================= */
 const KEY='packrip-v2';
 // Finished artwork supplied for a card replaces the generated face. Key: "themeId:Card Name".
-const IMG={'cars:Honda Prelude':'public/art/prelude.jpg'};
-// Painted artwork generated with Gemini Argon and Higgsfield, published beside the page as public/art/<theme>_<index>.jpg. Cards not listed keep the drawn art.
-const ART=new Set(["cars:0","cars:1","cars:10","cars:11","cars:12","cars:13","cars:14","cars:15","cars:16","cars:17","cars:2","cars:23","cars:3","cars:4","cars:5","cars:6","cars:68","cars:7","cars:8","cars:9","cars:96","cars:97","cars:98","cars:99","crypto:1","crypto:86","crypto:97","drugs:0","drugs:1","drugs:2","drugs:20","drugs:3","drugs:4","drugs:5","drugs:6","drugs:7","drugs:8","drugs:82","islam:0","islam:1","islam:10","islam:11","islam:12","islam:13","islam:14","islam:15","islam:16","islam:17","islam:2","islam:3","islam:32","islam:4","islam:5","islam:6","islam:68","islam:7","islam:8","islam:9","monsters:0","monsters:1","monsters:10","monsters:11","monsters:12","monsters:13","monsters:14","monsters:15","monsters:16","monsters:17","monsters:2","monsters:3","monsters:4","monsters:5","monsters:6","monsters:7","monsters:8","monsters:86","monsters:9","monsters:96","monsters:97","monsters:99","sports:0","sports:1","sports:10","sports:11","sports:12","sports:13","sports:14","sports:15","sports:16","sports:17","sports:2","sports:20","sports:3","sports:4","sports:5","sports:6","sports:62","sports:7","sports:8","sports:9","sports:96","sports:97","sports:98","sports:99","tech:0","tech:1","tech:10","tech:2","tech:3","tech:4","tech:5","tech:6","tech:7","tech:8","tech:86","vapes:0","vapes:1","vapes:14","vapes:2","vapes:3","vapes:4","vapes:5","vapes:6","vapes:68","vapes:7","vapes:8"]);
+const IMG={};
+// Card art (Wikimedia Commons photos and Higgsfield paintings), published beside the page as public/art/<theme>_<index>.jpg. Cards not listed keep the drawn art.
+const ART=new Set(["animals:0","animals:1","animals:10","animals:11","animals:12","animals:13","animals:14","animals:15","animals:16","animals:17","animals:18","animals:19","animals:2","animals:20","animals:21","animals:22","animals:23","animals:24","animals:25","animals:26","animals:27","animals:28","animals:29","animals:3","animals:30","animals:31","animals:32","animals:33","animals:34","animals:35","animals:36","animals:37","animals:38","animals:39","animals:4","animals:40","animals:41","animals:42","animals:43","animals:44","animals:45","animals:46","animals:47","animals:48","animals:49","animals:5","animals:50","animals:51","animals:52","animals:53","animals:54","animals:55","animals:56","animals:57","animals:58","animals:59","animals:6","animals:60","animals:61","animals:62","animals:63","animals:64","animals:65","animals:66","animals:67","animals:68","animals:69","animals:7","animals:70","animals:71","animals:72","animals:73","animals:74","animals:75","animals:76","animals:77","animals:78","animals:79","animals:8","animals:80","animals:81","animals:82","animals:83","animals:84","animals:85","animals:86","animals:87","animals:88","animals:89","animals:9","animals:90","animals:91","animals:92","animals:93","animals:94","animals:95","animals:96","animals:97","animals:98","animals:99","cars:0","cars:1","cars:10","cars:11","cars:12","cars:13","cars:14","cars:15","cars:16","cars:17","cars:18","cars:19","cars:2","cars:20","cars:21","cars:22","cars:23","cars:24","cars:25","cars:26","cars:27","cars:28","cars:29","cars:3","cars:30","cars:31","cars:32","cars:33","cars:34","cars:35","cars:36","cars:37","cars:38","cars:39","cars:4","cars:40","cars:41","cars:42","cars:43","cars:44","cars:45","cars:46","cars:47","cars:48","cars:49","cars:5","cars:50","cars:51","cars:52","cars:53","cars:54","cars:55","cars:56","cars:57","cars:58","cars:59","cars:6","cars:60","cars:61","cars:62","cars:63","cars:64","cars:65","cars:66","cars:67","cars:68","cars:69","cars:7","cars:70","cars:71","cars:72","cars:73","cars:74","cars:75","cars:76","cars:77","cars:78","cars:79","cars:8","cars:80","cars:81","cars:82","cars:83","cars:84","cars:85","cars:86","cars:87","cars:88","cars:89","cars:9","cars:90","cars:91","cars:92","cars:93","cars:94","cars:95","cars:96","cars:97","cars:98","cars:99","crypto:1","crypto:86","crypto:97","drugs:0","drugs:1","drugs:2","drugs:20","drugs:3","drugs:4","drugs:5","drugs:6","drugs:7","drugs:8","drugs:82","islam:0","islam:1","islam:10","islam:11","islam:12","islam:13","islam:14","islam:15","islam:16","islam:17","islam:18","islam:19","islam:2","islam:20","islam:21","islam:22","islam:23","islam:24","islam:25","islam:26","islam:3","islam:32","islam:4","islam:5","islam:6","islam:68","islam:7","islam:8","islam:9","sports:0","sports:1","sports:10","sports:11","sports:12","sports:13","sports:14","sports:15","sports:16","sports:17","sports:18","sports:19","sports:2","sports:20","sports:21","sports:22","sports:23","sports:24","sports:25","sports:26","sports:27","sports:3","sports:4","sports:5","sports:6","sports:62","sports:7","sports:8","sports:9","sports:96","sports:97","sports:98","sports:99","tech:0","tech:1","tech:10","tech:11","tech:12","tech:13","tech:14","tech:15","tech:16","tech:17","tech:18","tech:2","tech:3","tech:4","tech:5","tech:6","tech:7","tech:8","tech:86","tech:9","vapes:0","vapes:1","vapes:14","vapes:2","vapes:3","vapes:4","vapes:5","vapes:6","vapes:68","vapes:7","vapes:8"]);
 let S={coins:START,opened:0,owned:{},last:Date.now(),recent:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.owned&&typeof s.coins=='number')S=Object.assign(S,s)}catch(e){}
 if(!Array.isArray(S.recent))S.recent=[];
@@ -838,7 +1056,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const BY={};T.forEach(t=>t.cards.forEach(c=>BY[c.key]=c));
-let cur=T[0],filter=-1,busy=false,view='home';
+let cur=T.find(t=>t.id===S.theme)||T[0],filter=-1,searchQuery='',ownedOnly=false,dupesOnly=false,sortBy='num',cardNavList=[],activeCard=null,busy=false,view=['home','store','inv','stats'].includes(S.view)?S.view:'home';
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 const own=c=>S.owned[c.key]||0;
 const found=t=>t.cards.filter(own).length;
@@ -846,6 +1064,18 @@ const num=c=>'#'+String(c.i+1).padStart(3,'0');
 const coins=n=>`<i class="coin"></i>${n.toLocaleString('en-US')}`;
 function roll(min=0){const pool=R.slice(min);let x=Math.random()*pool.reduce((n,r)=>n+r.w,0);for(let i=0;i<pool.length;i++){if(x<pool[i].w)return i+min;x-=pool[i].w}return min}
 function dupeValue(){let v=0;T.forEach(t=>t.cards.forEach(c=>{if(own(c)>1)v+=(own(c)-1)*R[c.ri].sell}));return v}
+function dupeCount(){let n=0;T.forEach(t=>t.cards.forEach(c=>{if(own(c)>1)n+=own(c)-1}));return n}
+let toastTimer=null;
+function toast(msg){
+  const t=$('toast');if(!t)return;
+  t.textContent=msg;t.hidden=false;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{t.hidden=true},3400);
+}
+function fillOdds(ul){
+  if(!ul)return;ul.innerHTML='';
+  R.forEach(r=>{const li=el('li');li.dataset.r=r.id;li.innerHTML=`<i></i><b>${r.name}</b> ${r.w}% · sells ${coins(r.sell)}`;ul.append(li)});
+}
 
 /* ================= rendering ================= */
 function cardEl(c){
@@ -860,10 +1090,10 @@ function cardEl(c){
   const pic=d.querySelector('.art img');if(pic)pic.onerror=()=>{ART.delete(c.key);d.replaceWith(cardEl(c))};
   return d;
 }
-function cellEl(c){
+function cellEl(c,navList){
   const n=own(c),b=el('button','cell');b.type='button';b.setAttribute('aria-label',`${c.n}, ${R[c.ri].name}, you own ${n}`);
   b.append(cardEl(c));if(n>1)b.append(el('span','cnt','×'+n));
-  b.onclick=()=>showCard(c);return b;
+  b.onclick=()=>showCard(c,navList);return b;
 }
 function packEl(t,ti,tag){
   const p=el(tag||'div','pack t'+(ti+1));
@@ -874,8 +1104,10 @@ function packEl(t,ti,tag){
 function renderWallet(){
   const capped=S.coins>=CAP,left=capped?WAIT:Math.max(0,WAIT-(Date.now()-S.last)),sec=Math.ceil(left/1000);
   $('nCoins').textContent=S.coins.toLocaleString('en-US');
-  const line=document.querySelector('.wallet .next span');
-  if(line)line.innerHTML=capped?`Free coins paused at <b>${CAP.toLocaleString('en-US')}</b>`:`+<b>${PAY.toLocaleString('en-US')}</b> coins in <b>${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}</b>`;
+  const w=$('wallet'),st=$('walletStatus'),rl=$('walletRule');
+  if(w)w.classList.toggle('paused',capped);
+  if(st)st.innerHTML=capped?`<b>Paused at ${CAP.toLocaleString('en-US')}</b>`:`+<b>${PAY.toLocaleString('en-US')}</b>/min in <b>${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}</b>`;
+  if(rl)rl.textContent=capped?`Spend <${CAP.toLocaleString('en-US')} for +${PAY.toLocaleString('en-US')}/min`:`Free every min, pauses at ${CAP.toLocaleString('en-US')}`;
   $('meter').style.width=(capped?0:100-left/WAIT*100)+'%';
 }
 function tick(){
@@ -890,34 +1122,91 @@ function renderRack(){
       const n=found(t),b=el('button');b.type='button';if(!home)b.setAttribute('aria-pressed',t===cur);
       b.style.setProperty('--a',t.a);b.style.setProperty('--b',t.b);
       b.innerHTML=`${emblem(t)}<b>${esc(t.name)}</b><small>${n}/${t.cards.length}</small><span class="bar"><i style="width:${n/t.cards.length*100}%"></i></span>`;
-      b.onclick=()=>{cur=t;filter=-1;if(home)view='inv';refresh()};k.append(b);
+      b.onclick=()=>{clearBinderFilters();cur=t;if(home)view='inv';refresh()};k.append(b);
     });
   });
 }
 function renderHome(){
+  const totFound=T.reduce((n,t)=>n+found(t),0);
   $('nOpened').textContent=S.opened;
-  $('nFound').textContent=T.reduce((n,t)=>n+found(t),0)+'/'+TOTAL;
+  $('nFound').textContent=totFound+'/'+TOTAL;
   $('nDupes').innerHTML=coins(dupeValue());
+  const ct=$('homeCtaTitle'),cs=$('homeCtaSub'),cb=$('homeStoreBtn');
+  if(ct)ct.textContent=totFound?`Keep building your ${cur.name} binder`:'Ready to rip your first pack?';
+  if(cs)cs.textContent=S.coins>=TIERS[0].cost?`You have ${S.coins.toLocaleString('en-US')} coins ready to spend in the Store.`:`You have ${S.coins.toLocaleString('en-US')} coins — free +1,000 coins arrive every minute.`;
+  if(cb)cb.textContent=totFound?`Open ${cur.name} packs in Store →`:'Go to the Store →';
+  const gd=$('homeGuide');
+  if(gd)gd.hidden=!!(totFound>0||S.guideDismissed);
   const rc=$('recent'),list=S.recent.map(k=>BY[k]).filter(c=>c&&own(c));rc.innerHTML='';
-  if(list.length){rc.className='recent';list.forEach(c=>rc.append(cellEl(c)))}
-  else{rc.className='empty';rc.append(el('span','','No cards yet. Your newest pulls will show up here.'));const b=el('button','primary','Go to the store');b.type='button';b.onclick=()=>{view='store';refresh()};rc.append(b)}
-  const od=$('odds');od.innerHTML='';
-  R.forEach(r=>{const li=el('li');li.dataset.r=r.id;li.innerHTML=`<i></i><b>${r.name}</b> ${r.w}% · sells ${coins(r.sell)}`;od.append(li)});
+  if(list.length){rc.className='recent';list.forEach(c=>rc.append(cellEl(c,list)))}
+  else{rc.className='empty';rc.append(el('span','','No cards yet. Open a pack in the Store and your newest pulls will show up here.'))}
+  fillOdds($('odds'));
 }
 function renderOffers(){
   $('shelfTitle').textContent=cur.name+' packs';
+  const affordable=TIERS.filter(t=>S.coins>=t.cost).length;
+  const sub=$('shelfSub');
+  if(sub){
+    sub.innerHTML=affordable===TIERS.length
+      ?`You have <b>${coins(S.coins)}</b> · All 3 pack tiers available`
+      :affordable>0
+      ?`You have <b>${coins(S.coins)}</b> · ${affordable} of ${TIERS.length} tiers affordable`
+      :`You have <b>${coins(S.coins)}</b> · Short ${coins(TIERS[0].cost-S.coins)} for a Single pack`;
+  }
   const o=$('offers');o.innerHTML='';
   TIERS.forEach((tier,ti)=>{
-    const can=S.coins>=tier.cost,d=el('div','offer'),p=packEl(cur,ti,'button');
-    p.type='button';p.disabled=!can;p.setAttribute('aria-label',`Open a ${cur.name} ${tier.name} pack for ${tier.cost} coins`);p.onclick=()=>openPack(ti);
-    const info=el('div','info');info.append(el('b','',tier.name+' pack'),el('span','',tier.note));
-    const b=el('button','buy');b.type='button';b.disabled=!can;b.innerHTML=can?coins(tier.cost):`Need ${coins(tier.cost-S.coins)} more`;b.onclick=()=>openPack(ti);
+    const can=S.coins>=tier.cost,short=tier.cost-S.coins,d=el('div',can?'offer':'offer short'),p=packEl(cur,ti,'button');
+    p.type='button';p.disabled=!can;
+    p.setAttribute('aria-label',can?`Open a ${cur.name} ${tier.name} pack for ${tier.cost} coins`:`${cur.name} ${tier.name} pack costs ${tier.cost} coins, short ${short} coins`);
+    p.onclick=()=>openPack(ti);
+    const info=el('div','info'),price=el('div','price');price.innerHTML=coins(tier.cost);
+    const status=el('span','status');
+    status.innerHTML=can?`Can afford (${Math.floor(S.coins/tier.cost)}×)`:`Short ${coins(short)}`;
+    info.append(el('b','',tier.name+' pack'),el('span','',tier.note),price,status);
+    const b=el('button','buy');b.type='button';b.disabled=!can;
+    b.innerHTML=can?`Buy · ${coins(tier.cost)}`:`Need ${coins(short)} more`;
+    b.onclick=()=>openPack(ti);
     d.append(p,info,b);o.append(d);
   });
+  fillOdds($('storeOdds'));
 }
+function getFilteredBinder(){
+  const q=searchQuery.trim().toLowerCase();
+  const list=cur.cards.filter(c=>{
+    if(filter>=0&&c.ri!==filter)return false;
+    if(ownedOnly&&!own(c))return false;
+    if(dupesOnly&&own(c)<2)return false;
+    if(q&&!c.n.toLowerCase().includes(q))return false;
+    return true;
+  });
+  return list.slice().sort((a,b)=>{
+    if(sortBy==='rarity')return b.ri-a.ri||own(b)-own(a)||a.i-b.i;
+    if(sortBy==='copies')return own(b)-own(a)||b.ri-a.ri||a.i-b.i;
+    return a.i-b.i;
+  });
+}
+// Search, rarity and ownership filters go back to showing everything. The sort order is kept.
+function clearBinderFilters(){
+  filter=-1;searchQuery='';ownedOnly=false;dupesOnly=false;
+  const inp=$('invSearch');if(inp)inp.value='';
+}
+function resetBinderFilters(){clearBinderFilters();renderBinder()}
 function renderBinder(){
   $('binderTitle').textContent=`${cur.name} binder · ${found(cur)}/${cur.cards.length}`;
-  const dv=dupeValue(),sb=$('sellAll');sb.disabled=!dv;sb.innerHTML=dv?`Sell all duplicates · +${coins(dv)}`:'No duplicates to sell';
+  const dv=dupeValue(),sb=$('sellAll');if(!dv&&sellArmed){clearTimeout(sellArmed);sellArmed=null}
+  sb.disabled=!dv;sb.innerHTML=!dv?'No duplicates to sell':sellArmed?`Tap again to sell ${dupeCount()} from all themes · +${coins(dv)}`:`Sell all duplicates · +${coins(dv)}`;
+  const clr=$('invClear');if(clr)clr.hidden=!searchQuery.length;
+  const srt=$('invSort');if(srt&&srt.value!==sortBy)srt.value=sortBy;
+  const baseRarity=filter<0?cur.cards:cur.cards.filter(c=>c.ri===filter);
+  const tOwn=$('togOwned'),tDup=$('togDupes');
+  if(tOwn){
+    tOwn.setAttribute('aria-pressed',ownedOnly);
+    tOwn.textContent=`Owned only (${baseRarity.filter(own).length})`;
+  }
+  if(tDup){
+    tDup.setAttribute('aria-pressed',dupesOnly);
+    tDup.textContent=`Duplicates only (${baseRarity.filter(c=>own(c)>1).length})`;
+  }
   const tabs=$('tabs');tabs.innerHTML='';
   [-1,0,1,2,3,4].forEach(ri=>{
     const list=ri<0?cur.cards:cur.cards.filter(c=>c.ri===ri),b=el('button');b.type='button';
@@ -925,62 +1214,191 @@ function renderBinder(){
     b.append((ri<0?'All':R[ri].name)+' '+list.filter(own).length+'/'+list.length);
     b.setAttribute('aria-pressed',filter===ri);b.onclick=()=>{filter=ri;renderBinder()};tabs.append(b);
   });
+  const filtered=getFilteredBinder(),ownedInView=filtered.filter(own);
   const g=$('binder');g.innerHTML='';
-  cur.cards.forEach(c=>{
-    if(filter>=0&&c.ri!==filter)return;
+  if(!filtered.length){
+    const emp=el('div','binder-empty'),txt=el('div'),acts=el('div','binder-empty-actions');
+    const parts=[];
+    if(searchQuery.trim())parts.push(`matching “${searchQuery.trim()}”`);
+    if(filter>=0)parts.push(`in ${R[filter].name}`);
+    if(dupesOnly)parts.push('with duplicates');
+    else if(ownedOnly)parts.push('that you own');
+    txt.innerHTML=`<b>No cards match your filters</b><span>Found 0 cards in ${esc(cur.name)} ${esc(parts.join(' '))}.</span>`;
+    const rb=el('button','ghost','Reset filters');rb.type='button';rb.onclick=resetBinderFilters;acts.append(rb);
+    if((ownedOnly&&!found(cur))||(dupesOnly&&!cur.cards.some(c=>own(c)>1))){
+      const sb2=el('button','primary',`Open ${cur.name} packs`);sb2.type='button';sb2.onclick=()=>{view='store';refresh()};acts.append(sb2);
+    }
+    emp.append(txt,acts);g.append(emp);
+    return;
+  }
+  filtered.forEach(c=>{
     if(!own(c)){const s=el('div','slotc');s.dataset.r=R[c.ri].id;s.append(el('b','','?'),el('span','',num(c)),el('i','',R[c.ri].name));g.append(s);return}
-    g.append(cellEl(c));
+    g.append(cellEl(c,ownedInView));
   });
 }
+// Stats tab: everything here is worked out from the saved collection, nothing extra is stored.
+function statRow(ul,name,n,total,rid){
+  const li=el('li');if(rid)li.dataset.r=rid;
+  li.innerHTML=`<b>${rid?'<i></i>':''}${esc(name)}</b><span>${n}/${total}</span><span class="bar"><i style="width:${n/total*100}%"></i></span>`;
+  ul.append(li);
+}
+function renderStats(){
+  const all=T.flatMap(t=>t.cards),totFound=all.filter(own).length;
+  $('stOpened').textContent=S.opened.toLocaleString('en-US');
+  $('stFound').textContent=totFound+'/'+TOTAL;
+  $('stPct').textContent=Math.floor(totFound/TOTAL*100)+'%';
+  $('stHeld').textContent=all.reduce((n,c)=>n+own(c),0).toLocaleString('en-US');
+  $('stDupes').textContent=dupeCount().toLocaleString('en-US');
+  $('stWorth').innerHTML=coins(all.reduce((v,c)=>v+own(c)*R[c.ri].sell,0));
+  const sr=$('stRarity');sr.innerHTML='';
+  R.forEach((r,ri)=>{const cs=all.filter(c=>c.ri===ri);statRow(sr,r.name,cs.filter(own).length,cs.length,r.id)});
+  const stt=$('stTheme');stt.innerHTML='';
+  T.forEach(t=>statRow(stt,t.name,found(t),t.cards.length));
+}
 function refresh(){
+  S.view=view;S.theme=cur.id;save();
   renderWallet();
   document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.v==view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  ['home','store','inv'].forEach(v=>$('v-'+v).hidden=v!=view);
+  ['home','store','inv','stats'].forEach(v=>$('v-'+v).hidden=v!=view);
   renderRack();
   if(view=='home')renderHome();
   if(view=='store')renderOffers();
   if(view=='inv')renderBinder();
+  if(view=='stats')renderStats();
 }
 
 /* ================= opening packs ================= */
-function setActions(list){const a=$('actions');a.innerHTML='';list.forEach(b=>{const e=el('button',b.cls);e.type='button';e.innerHTML=b.html;e.disabled=!!b.off;e.onclick=b.fn;a.append(e)});a.hidden=false;const f=a.querySelector('button:not(:disabled)');if(f)f.focus()}
+let ripTimers=[],finishReveal=null;
+function clearRipTimers(){ripTimers.forEach(clearTimeout);ripTimers=[]}
+function later(fn,ms){const id=setTimeout(fn,ms);ripTimers.push(id);return id}
+function setActions(list,fi){const a=$('actions');a.innerHTML='';list.forEach(b=>{const e=el('button',b.cls);e.type='button';e.innerHTML=b.html;e.disabled=!!b.off;if(b.fn)e.onclick=b.fn;a.append(e)});a.hidden=false;const bs=a.querySelectorAll('button'),f=fi!=null&&bs[fi]&&!bs[fi].disabled?bs[fi]:a.querySelector('button:not(:disabled)');if(f)f.focus()} // fi: the button that keeps the keyboard focus, when it can still be pressed
 function openPack(ti){
   const tier=TIERS[ti],t=cur;
-  if(busy||S.coins<tier.cost)return;busy=true;
+  if(busy||S.coins<tier.cost)return;busy=true;activeCard=null;
+  clearRipTimers();
   S.coins-=tier.cost;S.opened++;
   const rs=[];for(let i=0;i<tier.n;i++)rs.push(roll());
   if(tier.min&&Math.max(...rs)<tier.min)rs[tier.n-1]=roll(tier.min);
-  const pulls=rs.map(ri=>{const pool=t.cards.filter(c=>c.ri===ri),c=pool[Math.floor(Math.random()*pool.length)],isNew=!own(c);S.owned[c.key]=own(c)+1;return{c,isNew}});
+  const pulls=rs.map(ri=>{const pool=t.cards.filter(c=>c.ri===ri),c=pool[Math.floor(Math.random()*pool.length)],isNew=!own(c);S.owned[c.key]=own(c)+1;return{c,isNew,sold:false}});
   S.recent=pulls.map(p=>p.c.key).concat(S.recent.filter(k=>!pulls.some(p=>p.c.key==k))).slice(0,7);
   save();refresh();
   const slot=$('slot'),res=$('result');
-  $('stage').hidden=false;$('actions').hidden=true;res.innerHTML='';res.removeAttribute('data-r');
+  $('stage').hidden=false;
   slot.className='slot n'+tier.n;slot.innerHTML='';slot.append(packEl(t,ti));
-  setTimeout(()=>{
+  const best=Math.max(...rs),nw=pulls.filter(p=>p.isNew).length;
+  let flips=null,soldCount=0,soldCoins=0;
+  function buildFlips(upNow){
     slot.innerHTML='';
-    const flips=pulls.map(p=>{const f=el('div','flip down');f.append(cardEl(p.c),Object.assign(el('div','back'),{innerHTML:'<span>CT</span>'}));if(p.isNew)f.append(el('span','new','NEW'));slot.append(f);return f});
-    flips.forEach((f,i)=>setTimeout(()=>{f.classList.remove('down');setTimeout(()=>f.classList.add('up'),calm?0:700)},calm?0:120+i*480));
-    setTimeout(()=>{
-      const best=Math.max(...rs),nw=pulls.filter(p=>p.isNew).length,du=tier.n-nw;
-      res.dataset.r=R[best].id;
-      res.innerHTML=`<b>${tier.n==1?R[best].name+'!':'Best pull: '+R[best].name}</b>`+(tier.n==1?esc(pulls[0].c.n)+(nw?' is new to your binder.':` — you now have ${own(pulls[0].c)}.`):`${nw} new, ${du} duplicate${du==1?'':'s'}.`);
-      const can=S.coins>=tier.cost;
-      setActions([{cls:'primary',html:can?`Open another ${tier.name} · ${coins(tier.cost)}`:'Not enough coins for another',off:!can,fn:()=>openPack(ti)},{cls:'ghost',html:'Done',fn:closeStage}]);
-      busy=false;
-    },calm?0:120+tier.n*480+500);
-  },calm?0:900);
+    flips=pulls.map(p=>{
+      const f=el('div',upNow?'flip up':'flip down');
+      f.append(cardEl(p.c),Object.assign(el('div','back'),{innerHTML:'<span>CT</span>'}));
+      if(p.isNew)f.append(el('span','new','NEW'));
+      else{const bd=el('span','dupe-badge');bd.innerHTML=`DUPLICATE · +${R[p.c.ri].sell}`;p.badge=bd;f.append(bd)}
+      slot.append(f);return f;
+    });
+  }
+  function renderPackSummary(){
+    const unsold=pulls.filter(p=>!p.isNew&&!p.sold&&own(p.c)>1);
+    const dupeVal=unsold.reduce((sum,p)=>sum+R[p.c.ri].sell,0);
+    pulls.forEach(p=>{if(p.badge)p.badge.textContent=p.sold?'SOLD':`DUPLICATE · +${R[p.c.ri].sell}`});
+    res.dataset.r=R[best].id;
+    const bestCard=pulls.find(p=>p.c.ri===best).c;
+    const head=tier.n==1?`${R[best].name} — ${esc(pulls[0].c.n)}`:`Best pull: ${R[best].name} (${esc(bestCard.n)})`;
+    const sub=unsold.length
+      ?`${nw} new · ${unsold.length} duplicate${unsold.length==1?'':'s'} worth ${coins(dupeVal)}`
+      :soldCount
+      ?`${nw} new · Sold ${soldCount} duplicate${soldCount==1?'':'s'} for ${coins(soldCoins)}`
+      :tier.n==1?'New to your binder!':`All ${nw} cards are new to your binder!`;
+    const pills=pulls.map(p=>`<span data-r="${R[p.c.ri].id}"><i></i>${esc(p.c.n)} (${p.isNew?'New':p.sold?'Sold':'×'+own(p.c)})</span>`).join('');
+    res.innerHTML=`<b>${head}</b><span>${sub}</span><div class="result-pills">${pills}</div>`;
+    const can=S.coins>=tier.cost,short=tier.cost-S.coins;
+    const sellLabel=unsold.length
+      ?`Sell duplicates from this pack (${unsold.length}) · +${coins(dupeVal)}`
+      :soldCount
+      ?`Sold duplicates from this pack · +${coins(soldCoins)}`
+      :'No duplicates in this pack';
+    setActions([
+      {cls:'primary',html:can?`Open another ${tier.name} · ${coins(tier.cost)}`:`Need ${coins(short)} more for ${tier.name}`,off:!can,fn:()=>openPack(ti)},
+      {cls:'sell',html:sellLabel,off:!unsold.length,fn:()=>{
+        let nSold=0,gained=0;
+        pulls.forEach(p=>{
+          if(!p.isNew&&!p.sold&&own(p.c)>1){
+            S.owned[p.c.key]=own(p.c)-1;
+            const v=R[p.c.ri].sell;
+            S.coins+=v;p.sold=true;nSold++;gained+=v;
+          }
+        });
+        if(!nSold)return;
+        soldCount+=nSold;soldCoins+=gained;
+        save();refresh();renderPackSummary();
+        toast(`Sold ${nSold} duplicate${nSold==1?'':'s'} for ${gained.toLocaleString('en-US')} coins`);
+      }},
+      {cls:'ghost',html:'Done',fn:closeStage}
+    ]);
+  }
+  finishReveal=()=>{
+    if(!finishReveal)return;
+    finishReveal=null;clearRipTimers();
+    if(!flips)buildFlips(true);
+    else flips.forEach(f=>{f.classList.remove('down');f.classList.add('up')});
+    busy=false;
+    renderPackSummary();
+  };
+  res.removeAttribute('data-r');
+  res.innerHTML=`<b>Opening ${esc(t.name)} ${tier.name} pack…</b><span>Tap anywhere or press Space to reveal all at once</span>`;
+  setActions([{cls:'ghost',html:'Reveal all now (Space)',fn:()=>{if(finishReveal)finishReveal()}}]);
+  if(calm){finishReveal();return}
+  later(()=>{
+    buildFlips(false);
+    flips.forEach((f,i)=>later(()=>{f.classList.remove('down');later(()=>f.classList.add('up'),700)},120+i*480));
+    later(()=>{if(finishReveal)finishReveal()},120+tier.n*480+500);
+  },900);
 }
-function showCard(c){
+// In the binder, Previous / Next keep the order the list had when it was opened, minus cards that
+// no longer match the filters. The card on show stays even if a sale means it no longer matches;
+// it drops out once the player steps away.
+function syncNav(c){
+  const keep=new Set(getFilteredBinder().filter(own));
+  cardNavList=cardNavList.includes(c)?cardNavList.filter(x=>x===c||keep.has(x)):[...keep];
+}
+function showCard(c,navList,fi){
   if(busy)return;
+  activeCard=c;
+  if(Array.isArray(navList))cardNavList=navList.filter(own);
+  else if(view==='inv')syncNav(c);
+  else if(!cardNavList.length||!cardNavList.includes(c))cardNavList=cur.cards.filter(own);
+  const idx=cardNavList.indexOf(c),tot=cardNavList.length;
   const slot=$('slot'),res=$('result'),n=own(c),r=R[c.ri];
   $('stage').hidden=false;slot.className='slot n1';slot.innerHTML='';
-  const f=el('div','flip up');f.append(cardEl(c));slot.append(f);
-  res.dataset.r=r.id;res.innerHTML=`<b>${r.name}</b>You own ${n}. Each copy sells for ${coins(r.sell)}`;
-  setActions([{cls:'primary',html:n>1?`Sell one duplicate · +${coins(r.sell)}`:'Only copy, nothing to sell',off:n<2,fn:()=>{S.owned[c.key]=n-1;S.coins+=r.sell;save();refresh();showCard(c)}},{cls:'ghost',html:'Close',fn:closeStage}]);
+  const f=el('div','flip up');f.append(cardEl(c));
+  const bd=el('span',n>1?'new':'dupe-badge',`OWNED ×${n}`);f.append(bd);
+  slot.append(f);
+  const pos=idx>=0&&tot>0?` · Card ${idx+1} of ${tot}`:'';
+  res.dataset.r=r.id;
+  res.innerHTML=`<b>${esc(c.n)} · ${r.name}</b><span>${esc(c.t.g[c.k])} · ${num(c)} · You own ${n} ${n==1?'copy':'copies'} · Duplicate sells for ${coins(r.sell)}${pos}</span>`;
+  setActions([
+    {cls:'ghost',html:'← Previous',off:idx<=0,fn:()=>{if(idx>0)showCard(cardNavList[idx-1],null,0)}},
+    {cls:'primary',html:n>1?`Sell one duplicate · +${coins(r.sell)}`:'Only copy, nothing to sell',off:n<2,fn:()=>{S.owned[c.key]=n-1;S.coins+=r.sell;save();refresh();showCard(c,null,1);toast(`Sold 1 duplicate of ${c.n} for ${r.sell.toLocaleString('en-US')} coins`)}},
+    {cls:'ghost',html:'Next →',off:idx<0||idx>=tot-1,fn:()=>{if(idx>=0&&idx<tot-1)showCard(cardNavList[idx+1],null,2)}},
+    {cls:'ghost',html:'Close',fn:closeStage}
+  ],fi);
 }
-function closeStage(){if(busy)return;$('stage').hidden=true;$('slot').innerHTML=''}
-$('stage').addEventListener('click',e=>{if(e.target===$('stage'))closeStage()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeStage()});
+function closeStage(){if(busy){if(finishReveal)finishReveal();return}activeCard=null;$('stage').hidden=true;$('slot').innerHTML=''}
+$('stage').addEventListener('click',e=>{
+  if(finishReveal){if(!e.target.closest||!e.target.closest('#actions button'))finishReveal();return}
+  if(e.target===$('stage'))closeStage();
+});
+document.addEventListener('keydown',e=>{
+  if($('stage').hidden)return;
+  if(finishReveal&&(e.key===' '||e.key==='Enter'||e.key==='Escape')){e.preventDefault();finishReveal();return}
+  if(!busy&&activeCard&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
+    const idx=cardNavList.indexOf(activeCard);
+    if(e.key==='ArrowLeft'&&idx>0){e.preventDefault();showCard(cardNavList[idx-1],null,0)}
+    else if(e.key==='ArrowRight'&&idx>=0&&idx<cardNavList.length-1){e.preventDefault();showCard(cardNavList[idx+1],null,2)}
+    return;
+  }
+  if(e.key==='Escape')closeStage();
+});
 $('stage').addEventListener('pointermove',e=>{
   const f=e.target.closest&&e.target.closest('.flip.up');if(!f||calm)return;
   const b=f.getBoundingClientRect(),px=(e.clientX-b.left)/b.width,py=(e.clientY-b.top)/b.height;
@@ -992,11 +1410,28 @@ $('stage').addEventListener('pointerout',e=>{const f=e.target.closest&&e.target.
 /* ================= wallet + tabs ================= */
 setInterval(tick,1000);
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;refresh()});
-$('sellAll').onclick=()=>{const v=dupeValue();if(!v)return;Object.keys(S.owned).forEach(k=>{if(S.owned[k]>1)S.owned[k]=1});S.coins+=v;save();refresh()};
+$('homeStoreBtn').onclick=()=>{view='store';refresh()};
+$('dismissGuide').onclick=()=>{S.guideDismissed=true;save();renderHome()};
+$('invSearch').oninput=function(){searchQuery=this.value;renderBinder()};
+$('invClear').onclick=()=>{searchQuery='';$('invSearch').value='';renderBinder();$('invSearch').focus()};
+$('invSort').onchange=function(){sortBy=this.value;renderBinder()};
+$('togOwned').onclick=()=>{ownedOnly=!ownedOnly;renderBinder()};
+$('togDupes').onclick=()=>{dupesOnly=!dupesOnly;renderBinder()};
+// Sells duplicates in all eight themes, so it asks for a second tap within three seconds.
+let sellArmed=null;
+$('sellAll').onclick=()=>{
+  const v=dupeValue(),n=dupeCount();if(!v)return;
+  if(!sellArmed){sellArmed=setTimeout(()=>{sellArmed=null;if(view=='inv')renderBinder()},3000);renderBinder();return}
+  clearTimeout(sellArmed);sellArmed=null;
+  Object.keys(S.owned).forEach(k=>{if(S.owned[k]>1)S.owned[k]=1});
+  S.coins+=v;save();refresh();
+  toast(`Sold ${n} duplicate${n==1?'':'s'} for ${v.toLocaleString('en-US')} coins`);
+};
 let armed=null;
 $('reset').onclick=function(){
   if(!armed){this.textContent='Tap again to wipe coins and cards';armed=setTimeout(()=>{armed=null;this.textContent='Start over'},3000);return}
-  clearTimeout(armed);armed=null;this.textContent='Start over';S={coins:START,opened:0,owned:{},last:Date.now(),recent:[]};save();refresh();
+  clearTimeout(armed);armed=null;this.textContent='Start over';S={coins:START,opened:0,owned:{},last:Date.now(),recent:[]};clearBinderFilters();save();refresh();
+  toast('Collection reset — started fresh with 1,000 coins');
 };
 refresh();
 </script>

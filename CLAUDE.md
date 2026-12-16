@@ -33,7 +33,7 @@ and where the Hyperprint design lives).
 - Coins: start 1000, +1000 every 60 seconds only while under 5000 (`START`, `PAY`, `WAIT`, `CAP`).
 - Save stays in localStorage under `packrip-v2`, same shape. New fields optional; old saves load.
   Player history is one optional `stats` object (`src/state/stats.js`).
-- Monsters theme: original creatures only, no Pokémon names or likenesses.
+- Animals theme: real animals, each card a real photo (`M.paw` is only the fallback if an image fails).
   Islam theme: no depictions of people.
 - Look (React app): ink and cream with hot pink, cyan, yellow, orange, lime and violet; halftone,
   sunburst rays, stripes and grain; sticker panels with thick outlines and hard offset shadows.
@@ -44,6 +44,8 @@ and where the Hyperprint design lives).
   horizontal scroll. Respect `prefers-reduced-motion`.
 
 ## Images
+Card art is moving to real, freely licensed Wikimedia Commons photos, one theme at a time
+(Animals and Whips are done); licences, crops and credits are in `docs/images.md`.
 Higgsfield (image generation) runs on Nick's computer only. Everyone else writes requests
 (see `docs/images.md`) and uses a code-made fallback until the file arrives. Never block on images.
 

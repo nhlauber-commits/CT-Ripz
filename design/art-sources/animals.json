@@ -1,0 +1,902 @@
+[
+ {
+  "key": "animals:0",
+  "card": "Chicken",
+  "file": "Male_and_female_chicken_sitting_together.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Male_and_female_chicken_sitting_together.jpg",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "author": "Andrei Niemimäki from Turku, Finland"
+ },
+ {
+  "key": "animals:1",
+  "card": "Cow",
+  "file": "Cow_(Fleckvieh_breed)_Oeschinensee_Slaunger_2009-07-07.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Cow_(Fleckvieh_breed)_Oeschinensee_Slaunger_2009-07-07.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "Kim Hansen"
+ },
+ {
+  "key": "animals:2",
+  "card": "Pig",
+  "file": "Pig_farm_Vampula_1.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Pig_farm_Vampula_1.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "kallerna"
+ },
+ {
+  "key": "animals:3",
+  "card": "Sheep",
+  "file": "Flock_of_sheep.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flock_of_sheep.jpg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "author": "Keith Weller"
+ },
+ {
+  "key": "animals:4",
+  "card": "Goat",
+  "file": "Hausziege_04.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Hausziege_04.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "Kuebi = Armin Kübelbeck"
+ },
+ {
+  "key": "animals:5",
+  "card": "Duck",
+  "file": "Taiwanese_duck_farm.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Taiwanese_duck_farm.jpg",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "author": "MiNe (sfmine79) from Taipei, Taiwan"
+ },
+ {
+  "key": "animals:6",
+  "card": "Donkey",
+  "file": "Donkey_in_Clovelly,_North_Devon,_England.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Donkey_in_Clovelly,_North_Devon,_England.jpg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "author": "Adrian Pingstone"
+ },
+ {
+  "key": "animals:7",
+  "card": "Turkey",
+  "file": "Male_north_american_turkey_supersaturated.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Male_north_american_turkey_supersaturated.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "author": "photo taken by Lupin on en:Wikipedia"
+ },
+ {
+  "key": "animals:8",
+  "card": "House Cat",
+  "file": "Siam_lilacpoint.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Siam_lilacpoint.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "author": "Karin Langner-Bahmann, uploaded by Martin Bahmann"
+ },
+ {
+  "key": "animals:9",
+  "card": "Dog",
+  "file": "Labrador Retriever - Yellow.JPG",
+  "source": "https://commons.wikimedia.org/wiki/File:Labrador_Retriever_-_Yellow.JPG",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "author": "Skansken"
+ },
+ {
+  "key": "animals:10",
+  "card": "Goldfish",
+  "file": "Gold_fish1.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Gold_fish1.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "לינה אבוגוש"
+ },
+ {
+  "key": "animals:11",
+  "card": "Hamster",
+  "file": "Golden_hamster_front_1.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Golden_hamster_front_1.jpg",
+  "license": "CC BY 2.5",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+  "author": "Adamjennison111 at English Wikipedia"
+ },
+ {
+  "key": "animals:12",
+  "card": "Rabbit",
+  "file": "Heimtier_004_2023_08_26.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Heimtier_004_2023_08_26.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Friedrich Haag"
+ },
+ {
+  "key": "animals:13",
+  "card": "Guinea Pig",
+  "file": "George_the_amazing_guinea_pig.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:George_the_amazing_guinea_pig.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "author": "Plath81"
+ },
+ {
+  "key": "animals:14",
+  "card": "Budgie",
+  "file": "Melopsittacus undulatus - Vogelpark Steinen 01.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Melopsittacus_undulatus_-_Vogelpark_Steinen_01.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "H. Zell"
+ },
+ {
+  "key": "animals:15",
+  "card": "Mouse",
+  "file": "Mouse_white_background.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mouse_white_background.jpg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "author": "Unknown author; edited by Ilmari Karonen"
+ },
+ {
+  "key": "animals:16",
+  "card": "Pigeon",
+  "file": "Columba_livia_(Rock_Dove,_wild),_Duncansby_Head,_Caithness,_Scotland_1.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Columba_livia_(Rock_Dove,_wild),_Duncansby_Head,_Caithness,_Scotland_1.jpg",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "author": "william_stephens"
+ },
+ {
+  "key": "animals:17",
+  "card": "Sparrow",
+  "file": "House_sparrow_male_in_Prospect_Park_(53532).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:House_sparrow_male_in_Prospect_Park_(53532).jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Rhododendrites"
+ },
+ {
+  "key": "animals:18",
+  "card": "Crow",
+  "file": "Carrion_crow_2022_04_05_05_02.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Carrion_crow_2022_04_05_05_02.jpg",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "author": "Alexis Lours"
+ },
+ {
+  "key": "animals:19",
+  "card": "Seagull",
+  "file": "European_herring_gull_vocalizing_(00170).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:European_herring_gull_vocalizing_(00170).jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Rhododendrites"
+ },
+ {
+  "key": "animals:20",
+  "card": "Robin",
+  "file": "Erithacus_rubecula_with_cocked_head.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Erithacus_rubecula_with_cocked_head.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "Francis C. Franklin"
+ },
+ {
+  "key": "animals:21",
+  "card": "Mallard",
+  "file": "Anas_platyrhynchos_male_female_quadrat.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Anas_platyrhynchos_male_female_quadrat.jpg",
+  "license": "CC BY-SA 2.5",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+  "author": "Richard Bartz"
+ },
+ {
+  "key": "animals:22",
+  "card": "Starling",
+  "file": "Common_starling_(Sturnus_vulgaris)_breeding_male_Marken.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Common_starling_(Sturnus_vulgaris)_breeding_male_Marken.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Charles J. Sharp"
+ },
+ {
+  "key": "animals:23",
+  "card": "Ant",
+  "file": "A_Formica_rufa_sideview.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:A_Formica_rufa_sideview.jpg",
+  "license": "CC BY-SA 2.5",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+  "author": "Richard Bartz, Munich Makro Freak"
+ },
+ {
+  "key": "animals:24",
+  "card": "Housefly",
+  "file": "Common_house_fly,_Musca_domestica.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Common_house_fly,_Musca_domestica.jpg",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "author": "USDAgov"
+ },
+ {
+  "key": "animals:25",
+  "card": "Honeybee",
+  "file": "Apis_mellifera_Western_honey_bee.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Apis_mellifera_Western_honey_bee.jpg",
+  "license": "CC BY-SA 2.5",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+  "author": "Andreas Trepte"
+ },
+ {
+  "key": "animals:26",
+  "card": "Ladybug",
+  "file": "7-Spotted-Ladybug-Coccinella-septempunctata-sq1.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:7-Spotted-Ladybug-Coccinella-septempunctata-sq1.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "Dominik Stodulski; processing by MathKnight"
+ },
+ {
+  "key": "animals:27",
+  "card": "Cricket",
+  "file": "Gryllus_campestris_3.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Gryllus_campestris_3.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "author": "Roberto Zanon"
+ },
+ {
+  "key": "animals:28",
+  "card": "Earthworm",
+  "file": "Regenwurm1.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Regenwurm1.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "author": "Michael Linnenbach"
+ },
+ {
+  "key": "animals:29",
+  "card": "Garden Snail",
+  "file": "Snail1web.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Snail1web.jpg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "author": "Unknown author"
+ },
+ {
+  "key": "animals:30",
+  "card": "Squirrel",
+  "file": "EasternGraySquirrel_GAm.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:EasternGraySquirrel_GAm.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "JeffreyGammon"
+ },
+ {
+  "key": "animals:31",
+  "card": "Frog",
+  "file": "European_Common_Frog_Rana_temporaria.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:European_Common_Frog_Rana_temporaria.jpg",
+  "license": "CC BY-SA 2.5",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+  "author": "Richard Bartz"
+ },
+ {
+  "key": "animals:32",
+  "card": "Raccoon",
+  "file": "Raccoon_in_Central_Park_(35264).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Raccoon_in_Central_Park_(35264).jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Rhododendrites"
+ },
+ {
+  "key": "animals:33",
+  "card": "Deer",
+  "file": "White-tailed_deer.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:White-tailed_deer.jpg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "author": "USDA photo by Scott Bauer"
+ },
+ {
+  "key": "animals:34",
+  "card": "Hedgehog",
+  "file": "Erinaceus_europaeus_LC0119.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Erinaceus_europaeus_LC0119.jpg",
+  "license": "CC BY-SA 2.0 de",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/de/deed.en",
+  "author": "Jörg Hempel"
+ },
+ {
+  "key": "animals:35",
+  "card": "Chipmunk",
+  "file": "Chipmunk_with_stuffed_cheeks_in_Prospect_Park_(05980).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Chipmunk_with_stuffed_cheeks_in_Prospect_Park_(05980).jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Rhododendrites"
+ },
+ {
+  "key": "animals:36",
+  "card": "Sardine",
+  "file": "Sardina pilchardus 2011.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Sardina_pilchardus_2011.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "Citron"
+ },
+ {
+  "key": "animals:37",
+  "card": "Crab",
+  "file": "Carcinus_maenas.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Carcinus_maenas.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Hans Hillewaert"
+ },
+ {
+  "key": "animals:38",
+  "card": "Mussel",
+  "file": "Miesmuscheln-2.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Miesmuscheln-2.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "author": "Rainer Zenz"
+ },
+ {
+  "key": "animals:39",
+  "card": "Minnow",
+  "file": "Phoxinus_phoxinus_664929835.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Phoxinus_phoxinus_664929835.jpg",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "author": "Nicola Crockford"
+ },
+ {
+  "key": "animals:40",
+  "card": "Red Fox",
+  "file": "Portrait_of_a_red_fox_in_Rautas_fjällurskog_(4×3).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Portrait_of_a_red_fox_in_Rautas_fj%C3%A4llurskog_(4%C3%973).jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "ClaudiaTen"
+ },
+ {
+  "key": "animals:41",
+  "card": "Badger",
+  "file": "European_badger_(Meles_meles_taxus)_Drenthe.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:European_badger_(Meles_meles_taxus)_Drenthe.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Charles J. Sharp"
+ },
+ {
+  "key": "animals:42",
+  "card": "Beaver",
+  "file": "American_Beaver.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:American_Beaver.jpg",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "author": "Steve from Washington, DC, USA"
+ },
+ {
+  "key": "animals:43",
+  "card": "Otter",
+  "file": "Fischotter,_Lutra_Lutra.JPG",
+  "source": "https://commons.wikimedia.org/wiki/File:Fischotter,_Lutra_Lutra.JPG",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "author": "Bernard Landgraf"
+ },
+ {
+  "key": "animals:44",
+  "card": "Skunk",
+  "file": "Skunk_about_to_spray.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Skunk_about_to_spray.jpg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "author": "Wallace Keck"
+ },
+ {
+  "key": "animals:45",
+  "card": "Wild Boar",
+  "file": "Wildschwein,_Nähe_Pulverstampftor_(cropped).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Wildschwein,_N%C3%A4he_Pulverstampftor_(cropped).jpg",
+  "license": "CC BY-SA 3.0 at",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/at/deed.en",
+  "author": "Valentin Panzirsch"
+ },
+ {
+  "key": "animals:46",
+  "card": "Barn Owl",
+  "file": "Barn_Owl,_Lancashire.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Barn_Owl,_Lancashire.jpg",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "author": "Steven Ward"
+ },
+ {
+  "key": "animals:47",
+  "card": "Woodpecker",
+  "file": "Great_spotted_woodpecker_(Dendrocopos_major)_male_Drenthe.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Great_spotted_woodpecker_(Dendrocopos_major)_male_Drenthe.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Charles J. Sharp"
+ },
+ {
+  "key": "animals:48",
+  "card": "Swan",
+  "file": "CygneVaires.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:CygneVaires.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "Sanchezn"
+ },
+ {
+  "key": "animals:49",
+  "card": "Heron",
+  "file": "Il_pescatore_solitario.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Il_pescatore_solitario.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Giacomo Cimino"
+ },
+ {
+  "key": "animals:50",
+  "card": "Kingfisher",
+  "file": "Alcedo_atthis_-England-8_(cropped).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Alcedo_atthis_-England-8_(cropped).jpg",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "author": "Tony Wood"
+ },
+ {
+  "key": "animals:51",
+  "card": "Hummingbird",
+  "file": "Archilochus_colubris_-flying_-male-8.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Archilochus_colubris_-flying_-male-8.jpg",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "author": "jeffreyw"
+ },
+ {
+  "key": "animals:52",
+  "card": "Salmon",
+  "file": "Oak Orchard Salmon Jumping Waterfall - panoramio (9).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Oak_Orchard_Salmon_Jumping_Waterfall_-_panoramio_(9).jpg",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "author": "Ron Shawley"
+ },
+ {
+  "key": "animals:53",
+  "card": "Lobster",
+  "file": "Nur01521_-_Flickr_-_NOAA_Photo_Library.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Nur01521_-_Flickr_-_NOAA_Photo_Library.jpg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "author": "OAR/National Undersea Research Program (NURP)"
+ },
+ {
+  "key": "animals:54",
+  "card": "Starfish",
+  "file": "Asterias_rubens.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Asterias_rubens.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Hans Hillewaert"
+ },
+ {
+  "key": "animals:55",
+  "card": "Jellyfish",
+  "file": "Aurelia_aurita_(Cnidaria)_Luc_Viatour.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Aurelia_aurita_(Cnidaria)_Luc_Viatour.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "Luc Viatour"
+ },
+ {
+  "key": "animals:56",
+  "card": "Seahorse",
+  "file": "Hal_-_Hippocampus_kuda_-_4.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Hal_-_Hippocampus_kuda_-_4.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Emőke Dénes"
+ },
+ {
+  "key": "animals:57",
+  "card": "Gecko",
+  "file": "Eublepharis_macularius_2009_G6.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Eublepharis_macularius_2009_G6.jpg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "author": "George Chernilevsky"
+ },
+ {
+  "key": "animals:58",
+  "card": "Iguana",
+  "file": "Iguana_iguana_(male_resting).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Iguana_iguana_(male_resting).jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Hans Hillewaert"
+ },
+ {
+  "key": "animals:59",
+  "card": "Garter Snake",
+  "file": "Thamnophis_sirtalis_sirtalis_Wooster.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Thamnophis_sirtalis_sirtalis_Wooster.jpg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "author": "Wilson44691"
+ },
+ {
+  "key": "animals:60",
+  "card": "Box Turtle",
+  "file": "Florida_Box_Turtle_Digon3.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Florida_Box_Turtle_Digon3.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "author": "“Jonathan Zander (Digon3)\""
+ },
+ {
+  "key": "animals:61",
+  "card": "Chameleon",
+  "file": "Panther_chameleon_(Furcifer_pardalis)_male_Nosy_Be.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Panther_chameleon_(Furcifer_pardalis)_male_Nosy_Be.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Charles J. Sharp"
+ },
+ {
+  "key": "animals:62",
+  "card": "Monarch Butterfly",
+  "file": "Monarch butterfly (70387).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Monarch_butterfly_(70387).jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Rhododendrites"
+ },
+ {
+  "key": "animals:63",
+  "card": "Dragonfly",
+  "file": "Anax_imperator_qtl2.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Anax_imperator_qtl2.jpg",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "author": "Quartl"
+ },
+ {
+  "key": "animals:64",
+  "card": "Praying Mantis",
+  "file": "European_praying_mantis_(Mantis_religiosa)_green_female_Dobruja.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:European_praying_mantis_(Mantis_religiosa)_green_female_Dobruja.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Charles J. Sharp"
+ },
+ {
+  "key": "animals:65",
+  "card": "Horse",
+  "file": "Nokota_Horses_cropped.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Nokota_Horses_cropped.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "author": "François Marchal; derivative work by Dana boomer"
+ },
+ {
+  "key": "animals:66",
+  "card": "Llama",
+  "file": "Llamas,_Vernagt-Stausee,_Italy.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Llamas,_Vernagt-Stausee,_Italy.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Andrija12345678"
+ },
+ {
+  "key": "animals:67",
+  "card": "Alpaca",
+  "file": "Alpaca_in_Higashiyama_Zoo_-_1.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Alpaca_in_Higashiyama_Zoo_-_1.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "KKPCW"
+ },
+ {
+  "key": "animals:68",
+  "card": "Zebra",
+  "file": "Equus_quagga_burchellii_-_Etosha,_2014.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Equus_quagga_burchellii_-_Etosha,_2014.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "Yathin S Krishnappa"
+ },
+ {
+  "key": "animals:69",
+  "card": "Giraffe",
+  "file": "Giraffa camelopardalis angolensis.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Giraffa_camelopardalis_angolensis.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Hans Hillewaert"
+ },
+ {
+  "key": "animals:70",
+  "card": "Hippo",
+  "file": "Portrait_Hippopotamus_in_the_water.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Portrait_Hippopotamus_in_the_water.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Muhammad Mahdi Karim"
+ },
+ {
+  "key": "animals:71",
+  "card": "Warthog",
+  "file": "Southern_warthog_(Phacochoerus_africanus_sundevallii)_male.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Southern_warthog_(Phacochoerus_africanus_sundevallii)_male.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Charles J. Sharp"
+ },
+ {
+  "key": "animals:72",
+  "card": "Meerkat",
+  "file": "Meerkat_(Suricata_suricatta)_Tswalu.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Meerkat_(Suricata_suricatta)_Tswalu.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Charles J. Sharp"
+ },
+ {
+  "key": "animals:73",
+  "card": "Toucan",
+  "file": "006_Toco_toucan_in_Encontro_das_Águas_State_Park_Photo_by_Giles_Laurent_(cropped).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:006_Toco_toucan_in_Encontro_das_%C3%81guas_State_Park_Photo_by_Giles_Laurent_(cropped).jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Giles Laurent"
+ },
+ {
+  "key": "animals:74",
+  "card": "Sloth",
+  "file": "Bicho-preguiça_3.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Bicho-pregui%C3%A7a_3.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Daniella Maraschiello"
+ },
+ {
+  "key": "animals:75",
+  "card": "Capybara",
+  "file": "Capybaracropped.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Capybaracropped.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Giles Laurent"
+ },
+ {
+  "key": "animals:76",
+  "card": "Macaw",
+  "file": "Scarlet_macaw_(Ara_macao_cyanopterus)_Copan.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Scarlet_macaw_(Ara_macao_cyanopterus)_Copan.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Charles J. Sharp"
+ },
+ {
+  "key": "animals:77",
+  "card": "Dolphin",
+  "file": "Tursiops_truncatus_01-cropped.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Tursiops_truncatus_01-cropped.jpg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "author": "NASA"
+ },
+ {
+  "key": "animals:78",
+  "card": "Octopus",
+  "file": "Octopus2.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Octopus2.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "albert kok"
+ },
+ {
+  "key": "animals:79",
+  "card": "Sea Turtle",
+  "file": "Green_sea_turtle_(Chelonia_mydas)_Moorea.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Green_sea_turtle_(Chelonia_mydas)_Moorea.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Charles J. Sharp"
+ },
+ {
+  "key": "animals:80",
+  "card": "Gray Wolf",
+  "file": "Eurasian_wolf_2.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Eurasian_wolf_2.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "User:Mas3cf"
+ },
+ {
+  "key": "animals:81",
+  "card": "Moose",
+  "file": "Alaska_moose.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Alaska_moose.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Paxson Woelber"
+ },
+ {
+  "key": "animals:82",
+  "card": "Lynx",
+  "file": "Lynx_Nationalpark_Bayerischer_Wald_01.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Lynx_Nationalpark_Bayerischer_Wald_01.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "Aconcagua"
+ },
+ {
+  "key": "animals:83",
+  "card": "Penguin",
+  "file": "Aptenodytes_forsteri_-Snow_Hill_Island,_Antarctica_-adults_and_juvenile-8.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Aptenodytes_forsteri_-Snow_Hill_Island,_Antarctica_-adults_and_juvenile-8.jpg",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "author": "Ian Duffy from UK"
+ },
+ {
+  "key": "animals:84",
+  "card": "Arctic Fox",
+  "file": "Vulpes_lagopus_in_Iceland_(cropped_3).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Vulpes_lagopus_in_Iceland_(cropped_3).jpg",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "author": "Jonatan Pie (unsplash.com/@r3dmax)"
+ },
+ {
+  "key": "animals:85",
+  "card": "Walrus",
+  "file": "Walrus_in_the_Russian_Arctic_National_Park,_Novaya_Zemlya_2015-2.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Walrus_in_the_Russian_Arctic_National_Park,_Novaya_Zemlya_2015-2.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Nixette"
+ },
+ {
+  "key": "animals:86",
+  "card": "Lion",
+  "file": "020_The_lion_king_Snyggve_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:020_The_lion_king_Snyggve_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Giles Laurent"
+ },
+ {
+  "key": "animals:87",
+  "card": "African Elephant",
+  "file": "178_Male_African_bush_elephant_in_Etosha_National_Park_Photo_by_Giles_Laurent.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:178_Male_African_bush_elephant_in_Etosha_National_Park_Photo_by_Giles_Laurent.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Giles Laurent"
+ },
+ {
+  "key": "animals:88",
+  "card": "Cheetah",
+  "file": "Male_cheetah_facing_left_in_South_Africa.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Male_cheetah_facing_left_in_South_Africa.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "AfricanConservation"
+ },
+ {
+  "key": "animals:89",
+  "card": "Gorilla",
+  "file": "Male_gorilla_in_SF_zoo.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Male_gorilla_in_SF_zoo.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "Brocken Inaglory"
+ },
+ {
+  "key": "animals:90",
+  "card": "Jaguar",
+  "file": "Standing_jaguar.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Standing_jaguar.jpg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "author": "USFWS"
+ },
+ {
+  "key": "animals:91",
+  "card": "Orangutan",
+  "file": "Tanjung_Puting30477.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Tanjung_Puting30477.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Nanosanchez"
+ },
+ {
+  "key": "animals:92",
+  "card": "Polar Bear",
+  "file": "Polar_Bear_-_Alaska_(cropped).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Polar_Bear_-_Alaska_(cropped).jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "Alan Wilson"
+ },
+ {
+  "key": "animals:93",
+  "card": "Great White Shark",
+  "file": "White_shark.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:White_shark.jpg",
+  "license": "CC BY 2.5",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+  "author": "Pterantula (Terry Goss) at en.wikipedia"
+ },
+ {
+  "key": "animals:94",
+  "card": "Orca",
+  "file": "Killerwhales_jumping.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Killerwhales_jumping.jpg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "author": "Robert Pittman"
+ },
+ {
+  "key": "animals:95",
+  "card": "Komodo Dragon",
+  "file": "202306_Varanus_komodoensis.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:202306_Varanus_komodoensis.jpg",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "author": "James Jolokia (james1203)"
+ },
+ {
+  "key": "animals:96",
+  "card": "Bengal Tiger",
+  "file": "Bengal_tiger_in_Sanjay_Dubri_Tiger_Reserve_December_2024_by_Tisha_Mukherjee_11.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Bengal_tiger_in_Sanjay_Dubri_Tiger_Reserve_December_2024_by_Tisha_Mukherjee_11.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Tisha Mukherjee"
+ },
+ {
+  "key": "animals:97",
+  "card": "Giant Panda",
+  "file": "Grosser_Panda.JPG",
+  "source": "https://commons.wikimedia.org/wiki/File:Grosser_Panda.JPG",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "author": "J. Patrick Fischer"
+ },
+ {
+  "key": "animals:98",
+  "card": "Snow Leopard",
+  "file": "Irbis4.JPG",
+  "source": "https://commons.wikimedia.org/wiki/File:Irbis4.JPG",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "author": "Irbis1983"
+ },
+ {
+  "key": "animals:99",
+  "card": "Blue Whale",
+  "file": "Blow of a blue whale in the Arctic sea.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Blow_of_a_blue_whale_in_the_Arctic_sea.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "AWeith"
+ }
+]

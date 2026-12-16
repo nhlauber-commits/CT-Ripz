@@ -30,7 +30,7 @@ test('every image file is listed in ART or IMG', () => {
 
 test('IMG override files exist', () => {
   const paths = [...imgList[1].matchAll(/'(public\/art\/[^']+)'/g)].map((m) => m[1])
-  assert.ok(paths.length > 0)
+  // the list may be empty (the Honda Prelude moved to a photo in Dec 2026)
   for (const p of paths) assert.ok(existsSync(p), `${p} is missing`)
 })
 

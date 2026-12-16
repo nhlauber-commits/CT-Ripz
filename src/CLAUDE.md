@@ -18,7 +18,7 @@ here; read [`docs/brief.md`](../docs/brief.md) before any visual work.
 | From `pack-rip.html` | To | How |
 |---|---|---|
 | `T`, `R`, `TIERS`, `START`/`PAY`/`WAIT`/`CAP` | `src/data/` | copied unchanged |
-| `hash`, `rng`, `M`, `PROP`, `sport`, `monster`, `car`, `motif`, `art`, `emblem` | `src/art/` | copied unchanged, pure functions; render `art(card)` with `dangerouslySetInnerHTML` |
+| `hash`, `rng`, `M`, `PROP`, `sport`, `car`, `motif`, `art`, `emblem` | `src/art/` | copied unchanged, pure functions; render `art(card)` with `dangerouslySetInnerHTML` |
 | `KEY`, `IMG`, `ART`, `S`, `save`, `roll`, `dupeValue`, coin timer | `src/state/` | one hook or context |
 | rendering, opening packs | `src/components/` | `TopBar`, `Wallet`, `Home`, `Store`, `PackOffer`, `Inventory`, `Binder`, `Stats`, `Card`, `OpeningOverlay` |
 

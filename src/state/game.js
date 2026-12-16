@@ -1,6 +1,7 @@
 // Game state. Same localStorage key and shape as pack-rip.html, so a save made there loads here.
 import { useSyncExternalStore } from 'react'
 import { R, TIERS, START, PAY, WAIT, CAP, T } from '../data/game.js'
+import '../art/helpers.js' // builds t.cards for every theme
 import { loadStats, freshStats, recordPack, recordSale } from './stats.js'
 
 export const KEY = 'packrip-v2'

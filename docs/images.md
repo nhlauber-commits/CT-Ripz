@@ -4,16 +4,26 @@ All images live in `public/`, which Vite serves at the site root. Two folders, o
 
 | Folder | Holds | `pack-rip.html` loads | React loads |
 |---|---|---|---|
-| `art/` | Card art (Higgsfield, by Nick) and `prelude.jpg` | `public/art/<file>` | `art/<file>` |
+| `art/` | Card art: Wikimedia Commons photos and Higgsfield paintings by Nick | `public/art/<file>` | `art/<file>` |
 | `textures/` | Background and surface textures (React only) | never (it makes textures in code) | `textures/<file>` |
 
 ## Card art (`art/`)
 - File name: `<themeId>_<cardIndex>.jpg`. It only shows once its `"<themeId>:<cardIndex>"` key
   is also in the `ART` list in `pack-rip.html`. `npm test` fails if the list and the folder disagree.
-- `prelude.jpg` is the Honda Prelude card's whole face (the `IMG` override), not just its art.
+- `IMG` (a supplied image as a card's whole face) is empty: the Honda Prelude now has a photo like the other Whips cards.
 - JPEG, about 50 KB each, 300 KB at most.
-- Monsters: original creatures only, no Pokémon names or likenesses. Islam: no people.
+- Islam: no people. Elsewhere, no brand logos or identifiable people as the subject.
 - Do not change existing card art.
+
+## Card photos (Wikimedia Commons, Dec 2026 direction)
+- Nick's direction: card art should look real, not illustrated or AI-made. Animals and Whips are done.
+- Only Commons files with a CC0, public-domain, CC BY or CC BY-SA licence. No GFDL-only or
+  non-free "fair use" files.
+- Every photo gets the same 5:7 crop on its subject at 360×504, JPEG about 50 KB
+  (per-card crops in `design/art-sources/<theme>-crops.txt`).
+- Record each photo in `design/art-sources/<theme>.json` and run `node tools/credits.mjs`, which
+  builds `public/credits.html`. CC BY and BY-SA require the credit.
+- Whips: one photo per model, the car itself as the subject; its own badges are fine.
 
 ## Textures (`textures/`)
 - JPEG or WebP (PNG only for transparency), tileable unless stated, about 150 KB each at most,

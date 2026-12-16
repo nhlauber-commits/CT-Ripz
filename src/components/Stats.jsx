@@ -1,4 +1,5 @@
-import { R, T, TIERS, TOTAL } from '../data/game.js'
+import { R, T, TIERS } from '../data/game.js'
+import { TOTAL } from '../art/helpers.js'
 import { useGame, BY, own, found, totalFound, dupeValue, dupeCount } from '../state/game.js'
 import { TIER_IDS } from '../state/stats.js'
 import Card from './Card.jsx'
@@ -120,6 +121,9 @@ export default function Stats({ active, go, showCard }) {
           </div>
         ))}
       </div>
+
+      {/* the card photos are Creative Commons: their authors and licences are listed here */}
+      <p className="st-credits"><a href="credits.html">Photo credits</a> for the Animals and Whips cards</p>
     </section>
   )
 }
