@@ -233,3 +233,13 @@ test('lifetime: deterministic, sorted, CPU totals rise, a new player is near the
   }
   assert.ok(SO.lifetime(t0 + 8 * wk, 2500).rank <= 8) // a dedicated collector climbs
 })
+
+test('loading sorts newest first before trimming: an out-of-order save keeps the newest claimed results', () => {
+  const week = (i) => `2025-${String(1 + (i % 12)).padStart(2, '0')}-${String(1 + Math.floor(i / 12)).padStart(2, '0')}`
+  const n = LEAGUE.keep + 6, results = []
+  for (let i = 0; i < n; i++) results.push({ week: week(i), rank: 2, gain: 1, claimed: true })
+  results.reverse() // oldest first
+  const L = SO.loadLeague({ week: '2026-12-14', start: 0, results })
+  const newest = results.map((r) => r.week).sort().reverse().slice(0, LEAGUE.keep)
+  assert.deepEqual(L.results.map((r) => r.week), newest)
+})

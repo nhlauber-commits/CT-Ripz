@@ -119,6 +119,7 @@ export function lifetime(now = Date.now(), playerScore = 0) {
 export const freshLeague = () => ({ week: '', start: 0, results: [] })
 const num = (v) => (typeof v == 'number' && isFinite(v) && v >= 0 ? Math.floor(v) : 0)
 /** Repairs S.league from a loaded save. */
+const newest = (a, b) => (a.week < b.week ? 1 : a.week > b.week ? -1 : 0)
 export function loadLeague(s) {
   const l = s && typeof s == 'object' ? s : {}
   const results = (Array.isArray(l.results) ? l.results : [])
@@ -128,7 +129,7 @@ export function loadLeague(s) {
   for (const r of results) if (!byWeek.has(r.week) || (r.claimed && !byWeek.get(r.week).claimed)) byWeek.set(r.week, r)
   const one = results.filter((r) => byWeek.get(r.week) === r)
   // every unclaimed result is kept (it still owes a prize); claimed ones are trimmed to LEAGUE.keep
-  const kept = one.filter((r) => !r.claimed).concat(one.filter((r) => r.claimed).slice(0, LEAGUE.keep))
+  const kept = one.filter((r) => !r.claimed).concat(one.filter((r) => r.claimed).sort(newest).slice(0, LEAGUE.keep))
   return { week: typeof l.week == 'string' ? l.week : '', start: num(l.start), results: kept.sort((a, b) => (a.week < b.week ? 1 : -1)) }
 }
 

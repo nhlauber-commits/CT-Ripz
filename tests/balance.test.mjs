@@ -5,7 +5,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { R, T } from '../src/data/game.js'
 import '../src/art/helpers.js'
-import { TIERS, OPEN, FREE, WONDER, LEVEL, STREAK } from '../src/data/economy.js'
+import { TIERS, OPEN, INK, FREE, WONDER, LEVEL, STREAK } from '../src/data/economy.js'
 import { freshSave } from '../src/state/save.js'
 import * as PK from '../src/state/packs.js'
 import * as P from '../src/state/progress.js'
@@ -54,10 +54,11 @@ test('Upgrader returns 85% of the stake on average for every pairing (exact by i
 test('buying: a pack charges its price once; Open x10 charges exactly 10 prices, or nothing at 10 x price - 1', () => {
   const t = T[2]
   for (const ti of [0, 1, 2]) {
-    const S = fresh(5000), rand = seeded(ti)
+    const S = fresh(5000), rand = seeded(ti), ink0 = S.ink
     const r = PK.buyPack(S, t, ti, rand, NOW)
     assert.equal(S.coins, 5000 - TIERS[ti].cost)
     assert.equal(r.pulls.length, TIERS[ti].n)
+    assert.equal(S.ink, ink0 + TIERS[ti].n * INK.perCard, '1 Ink per card opened')
     assert.equal(S.opened, 1)
     assert.ok(r.tell === null || r.tell === Math.max(...r.rs), 'the tell is the best rarity or neutral')
   }
@@ -67,11 +68,12 @@ test('buying: a pack charges its price once; Open x10 charges exactly 10 prices,
   assert.equal(PK.canBuy(short, 2, OPEN.ten), false)
   assert.equal(PK.buyTen(short, t, 2, seeded(1), NOW), null)
   assert.equal(JSON.stringify(short), before, 'a refused x10 changes nothing')
-  const S = fresh(cost)
+  const S = fresh(cost), ink10 = S.ink
   const ten = PK.buyTen(S, t, 2, seeded(2), NOW)
   assert.equal(ten.packs.length, OPEN.ten)
   assert.equal(S.coins - ten.xp.coins, 0, 'exactly 10 prices (plus any level coins it earned)')
   assert.equal(S.opened, OPEN.ten)
+  assert.equal(S.ink, ink10 + OPEN.ten * TIERS[2].n * INK.perCard, '1 Ink per card, ten packs')
   assert.equal(S.stats.packs.mega, OPEN.ten)
   assert.equal(S.stats.coinsSpent, cost)
   ten.packs.forEach((p) => assert.ok(p.tell === null || p.tell === Math.max(...p.rs)))
