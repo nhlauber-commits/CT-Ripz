@@ -1,29 +1,27 @@
-import { ui, setView } from '../state/game.js'
-import Wallet from './Wallet.jsx'
 import Logo from './Logo.jsx'
+import Wallet from './Wallet.jsx'
 
-const TABS = [
-  ['home', 'Home'],
-  ['store', 'Store'],
-  ['inv', 'Inventory'],
-  ['stats', 'Stats'],
-]
+export const TABS = [['home', 'Home'], ['store', 'Store'], ['inventory', 'Inventory'], ['stats', 'Stats']]
 
-// Sticky header: logo, the four tabs and the wallet.
-export default function TopBar() {
+export default function TopBar({ tab, setTab }) {
+  const onKey = (e, k) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
+    if (!step) return
+    e.preventDefault()
+    const next = TABS[(k + step + TABS.length) % TABS.length][0]
+    setTab(next)
+    document.getElementById('tab-' + next)?.focus()
+  }
   return (
-    <header>
+    <header className="bar">
       <div className="brand">
-        <Logo size={24} className="mark" />
-        <h1>
-          CT <span>Ripz</span>
-        </h1>
+        <span className="mark"><Logo /></span>
+        <h1 className="misreg">CT <span>Ripz</span></h1>
       </div>
-      <nav className="nav" id="nav" aria-label="Sections">
-        {TABS.map(([v, name]) => (
-          <button key={v} type="button" data-v={v} aria-current={ui.view == v ? 'page' : undefined} onClick={() => setView(v)}>
-            {name}
-          </button>
+      <nav className="tabs" role="tablist" aria-label="Sections">
+        {TABS.map(([id, name], k) => (
+          <button key={id} type="button" role="tab" id={'tab-' + id} aria-controls={id} aria-selected={tab === id}
+            tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)} onKeyDown={(e) => onKey(e, k)}>{name}</button>
         ))}
       </nav>
       <Wallet />

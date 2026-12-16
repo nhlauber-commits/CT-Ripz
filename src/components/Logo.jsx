@@ -1,50 +1,23 @@
-// The CT Ripz logo: a legendary card pulled from a pack, tilted, with a second card behind it.
-// Built from the same colour tokens as the real cards. detail adds the engraved lines for large
-// sizes (the Home hero); leave it off for small sizes (the top bar) so the icon stays clear.
-function star(cx, cy, n, R, r) {
-  let p = ''
-  for (let i = 0; i < n * 2; i++) {
-    const a = (i * Math.PI) / n - Math.PI / 2,
-      q = i % 2 ? r : R
-    p += (i ? 'L' : 'M') + (cx + q * Math.cos(a)).toFixed(1) + ' ' + (cy + q * Math.sin(a)).toFixed(1)
-  }
-  return p + 'Z'
-}
-let RAYS = ''
-for (let i = 0; i < 24; i++) {
-  const a = (i * Math.PI) / 12
-  RAYS += `M${(50 + 19 * Math.cos(a)).toFixed(1)} ${(60 + 19 * Math.sin(a)).toFixed(1)}L${(50 + 31 * Math.cos(a)).toFixed(1)} ${(60 + 31 * Math.sin(a)).toFixed(1)}`
-}
-const s = (name) => ({ stroke: `var(--${name})` })
-
-export default function Logo({ size = 24, detail = false, className = 'logo' }) {
+// The logo: a legendary card pulled from a pack. `detail` adds halftone and a burst for large sizes.
+export default function Logo({ detail = false }) {
+  const ink = { stroke: 'var(--ink)' }
   return (
-    <svg className={className} width={size} height={size * 1.2} viewBox="0 0 100 120" aria-hidden="true">
-      <g transform="rotate(4 50 60)">
-        <rect x="29" y="13" width="58" height="82" rx="5" style={{ fill: 'var(--navy-raise)', ...s('gold-lo') }} strokeWidth={detail ? 1.5 : 3} />
+    <svg viewBox="0 0 64 80" aria-hidden="true">
+      <g transform="rotate(9 32 44)">
+        <rect x="15" y="9" width="38" height="56" rx="4" strokeWidth="2.4" style={{ fill: 'var(--cyan)', ...ink }} />
       </g>
-      <g transform="rotate(-8 50 60)">
-        <rect x="18" y="17" width="60" height="86" rx="5.5" fill="url(#lg-frame)" style={s('gold-lo')} strokeWidth="1" />
-        {detail ? (
+      <g transform="rotate(-8 32 44)">
+        <rect x="10" y="10" width="42" height="60" rx="4.5" strokeWidth="2.4" style={{ fill: 'var(--yellow)', ...ink }} />
+        <rect x="15" y="15" width="32" height="50" rx="2.4" strokeWidth="1.6" style={{ fill: 'var(--pink)', ...ink }} />
+        {detail && (
           <>
-            <rect x="22.5" y="21.5" width="51" height="77" rx="3" style={{ fill: 'var(--navy-deep)' }} />
-            <rect x="25" y="24" width="46" height="72" rx="2" fill="none" style={s('gold-lo')} strokeWidth=".7" />
-            <path d={RAYS} fill="none" style={s('gold-lo')} strokeWidth=".7" />
-            <circle cx="50" cy="60" r="19" fill="none" style={s('gold')} strokeWidth=".8" />
-            <circle cx="50" cy="60" r="31" fill="none" style={s('gold-lo')} strokeWidth=".6" />
-            <path d="M28 88H68" style={s('gold-lo')} strokeWidth=".7" />
-            <text x="48" y="94.5" textAnchor="middle" style={{ fill: 'var(--gold)', font: '800 7px var(--display)', letterSpacing: '.12em' }}>
-              CT
-            </text>
-            <path d={star(50, 60, 5, 15, 6.2)} style={{ fill: 'var(--gold-hi)', ...s('gold-lo') }} strokeWidth=".8" />
-          </>
-        ) : (
-          <>
-            <rect x="24" y="23" width="48" height="74" rx="3" style={{ fill: 'var(--navy-deep)' }} />
-            <path d={star(50, 61, 5, 19, 8)} style={{ fill: 'var(--gold-hi)' }} />
+            <rect x="15" y="15" width="32" height="50" rx="2.4" fill="url(#pt-dots)" opacity=".45" />
+            <use href="#burst" x="13" y="22" width="36" height="36" style={{ color: 'var(--orange)' }} />
+            <text x="31" y="63" textAnchor="middle" style={{ font: '400 6.5px var(--display)', fill: 'var(--ink)', letterSpacing: '.8px' }}>CT</text>
           </>
         )}
-        <path d="M52 17H72.5A5.5 5.5 0 0 1 78 22.5V31H58A6 6 0 0 1 52 25Z" fill="url(#lg-tab)" style={s('gold-lo')} strokeWidth=".8" />
+        <path d="M37 10h10.5a4.5 4.5 0 0 1 4.5 4.5V22H42a5 5 0 0 1-5-5z" strokeWidth="1.8" style={{ fill: 'var(--cyan)', ...ink }} />
+        <path d="M31 26.5l3.2 8 8.6.5-6.7 5.4 2.2 8.3L31 44l-7.3 4.7 2.2-8.3-6.7-5.4 8.6-.5z" strokeWidth="1.8" strokeLinejoin="round" style={{ fill: 'var(--cream)', ...ink }} />
       </g>
     </svg>
   )

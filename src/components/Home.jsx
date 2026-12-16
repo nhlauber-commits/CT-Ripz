@@ -1,150 +1,90 @@
 import { useEffect, useRef, useState } from 'react'
-import { T, TIERS, R } from '../data/game.js'
+import { R } from '../data/game.js'
 import { TOTAL } from '../art/helpers.js'
-import { S, ui, BY, own, found, dupeValue, setView, dismissGuide, resetGame } from '../state/game.js'
-import Coins from './Coins.jsx'
-import Cell from './Cell.jsx'
-import Rack from './Rack.jsx'
-import Odds from './Odds.jsx'
+import { useGame, BY, own, totalFound, dupeValue, reset } from '../state/game.js'
+import Card from './Card.jsx'
+import Burst from './Burst.jsx'
 import Logo from './Logo.jsx'
-import Corners from './Corners.jsx'
+import Legendaries from './Legendaries.jsx'
 
-// "Start over" asks for a second tap within three seconds instead of a confirm dialog.
-function ResetButton() {
+const fmt = (n) => n.toLocaleString('en-US')
+
+export default function Home({ active, go, showCard }) {
+  const S = useGame()
   const [armed, setArmed] = useState(false)
   const timer = useRef(null)
   useEffect(() => () => clearTimeout(timer.current), [])
-  function click() {
-    if (!armed) {
-      setArmed(true)
-      timer.current = setTimeout(() => setArmed(false), 3000)
-      return
-    }
-    clearTimeout(timer.current)
-    setArmed(false)
-    resetGame()
-  }
-  return (
-    <button className="ghost" id="reset" type="button" onClick={click}>
-      {armed ? 'Tap again to wipe coins and cards' : 'Start over'}
-    </button>
-  )
-}
 
-export default function Home() {
-  const cur = ui.cur
-  const totFound = T.reduce((n, t) => n + found(t), 0)
-  const have = S.coins.toLocaleString('en-US')
-  const list = S.recent.map((k) => BY[k]).filter((c) => c && own(c))
-  // the rarest card owned, shown in the hero like a piece in a display case
-  const best = T.flatMap((t) => t.cards)
-    .filter((c) => own(c))
-    .reduce((b, c) => (!b || c.ri > b.ri ? c : b), null)
+  const got = totalFound()
+  const recent = S.recent.map((k) => BY[k]).filter((c) => c && own(c)).slice(0, 5)
+  const startOver = () => {
+    if (!armed) { setArmed(true); timer.current = setTimeout(() => setArmed(false), 3000); return }
+    clearTimeout(timer.current); setArmed(false); reset()
+  }
+
   return (
-    <>
-      <div className="home-cta">
-        <svg className="rosette guil" aria-hidden="true">
-          <use href="#rosette" />
-        </svg>
-        <Corners />
-        <Logo size={104} detail className="hero-logo" />
-        <div className="home-cta-text">
-          <b id="homeCtaTitle">{totFound ? `Keep building your ${cur.name} binder` : 'Ready to rip your first pack?'}</b>
-          <span id="homeCtaSub">
-            {S.coins >= TIERS[0].cost
-              ? `You have ${have} coins ready to spend in the Store.`
-              : `You have ${have} coins — free +1,000 coins arrive every minute.`}
-          </span>
+    <section className="view home" id="home" role="tabpanel" aria-labelledby="tab-home" hidden={!active}>
+      <div className="sticker hero paper">
+        <div className="ht" aria-hidden="true" />
+        <div>
+          <h2 className="misreg">Rip a <b className="misreg">pack</b></h2>
+          <p>Eight themes, 800 cards, three pack sizes. Every pull goes in your binder.</p>
+          <div className="acts">
+            <button type="button" className="btn" onClick={() => go('store')}>Open the store</button>
+            <button type="button" className="btn sec" onClick={() => go('inventory')}>View inventory</button>
+          </div>
         </div>
-        <button className="primary" id="homeStoreBtn" type="button" onClick={() => setView('store')}>
-          {totFound ? `Open ${cur.name} packs in Store →` : 'Go to the Store →'}
-        </button>
-        {best && (
-          <figure className="hero-best">
-            <Cell c={best} navList={[best]} />
-            <figcaption>
-              Best in collection <b>{R[best.ri].name}</b>
-            </figcaption>
-          </figure>
-        )}
-        {/* the running totals, engraved along the foot of the plate like a certificate's serial line */}
-        <dl className="serial">
-          <div>
-            <dt>Packs ripped</dt>
-            <dd id="nOpened">{S.opened}</dd>
-          </div>
-          <div>
-            <dt>Cards found</dt>
-            <dd id="nFound">
-              {totFound}
-              <small>/{TOTAL}</small>
-            </dd>
-          </div>
-          <div>
-            <dt>Duplicates worth</dt>
-            <dd id="nDupes">
-              <Coins n={dupeValue()} />
-            </dd>
-          </div>
-        </dl>
-      </div>
-      <div className="guide" id="homeGuide" hidden={!!(totFound > 0 || S.guideDismissed)}>
-        <div className="guide-head">
-          <b>How CT Ripz works</b>
-          <button className="ghost" id="dismissGuide" type="button" onClick={dismissGuide}>
-            Got it, dismiss
-          </button>
+        <div className="hero-art" aria-hidden="true">
+          <Burst />
+          <span className="mark"><Logo detail /></span>
+          <span className="badge">{TOTAL}<small>cards</small></span>
         </div>
-        <ol className="guide-steps">
-          <li>
-            <b>
-              <i>1</i>Earn coins
-            </b>
-            <span>Start with 1,000 coins and earn +1,000 free every minute while your balance is under 5,000.</span>
-          </li>
-          <li>
-            <b>
-              <i>2</i>Open packs
-            </b>
-            <span>
-              Visit the Store to rip Single (100), Triple (270), or Mega (425, guaranteed Rare+) packs across 8 themes.
-            </span>
-          </li>
-          <li>
-            <b>
-              <i>3</i>Sell duplicates
-            </b>
-            <span>
-              Every extra copy sells for coins (10 to 1,500 by rarity) to fund more packs and finish your binders.
-            </span>
-          </li>
-        </ol>
       </div>
-      <section>
-        <h2 className="sign">Latest pulls</h2>
-        {list.length ? (
-          <div id="recent" className="recent">
-            {list.map((c) => (
-              <Cell key={c.key} c={c} navList={list} />
+
+      <dl className="ledger paper">
+        <div className="tile">
+          <dt>Cards collected</dt>
+          <dd className="num">{got}<i>of {TOTAL}</i></dd>
+          <div className="meter" aria-hidden="true"><i style={{ width: (got / TOTAL) * 100 + '%' }} /></div>
+        </div>
+        <div className="tile"><dt>Packs ripped</dt><dd className="num">{fmt(S.opened)}</dd></div>
+        <div className="tile"><dt>Duplicates worth</dt><dd className="num">{fmt(dupeValue())}<i>coins</i></dd></div>
+      </dl>
+
+      <Legendaries active={active} />
+
+      <div className="sticker odds paper">
+        <div className="rule"><h3>Odds</h3></div>
+        <table>
+          <thead><tr><th scope="col">Rarity</th><th scope="col">Chance</th><th scope="col">Sells for</th></tr></thead>
+          <tbody>
+            {R.map((r) => (
+              <tr key={r.id} data-r={r.id} style={{ '--w': r.w + '%' }}><td>{r.name}</td><td className="num">{r.w}%</td><td className="num">{fmt(r.sell)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="sticker case">
+        <div className="rule"><h3>Last pulls</h3></div>
+        {recent.length ? (
+          <div className="row">
+            {recent.map((c) => (
+              <button key={c.key} type="button" className="slot" aria-label={`${c.n}, ${R[c.ri].name}, you own ${own(c)}`} onClick={() => showCard(c)}><Card c={c} /></button>
             ))}
           </div>
         ) : (
-          <div id="recent" className="empty">
-            <span>No cards yet. Open a pack in the Store and your newest pulls will show up here.</span>
+          <div className="empty">
+            <p>No cards yet. Your newest pulls will show up here.</p>
+            <button type="button" className="btn" onClick={() => go('store')}>Go to the store</button>
           </div>
         )}
-      </section>
-      <section>
-        <h2>Your collections</h2>
-        <Rack id="rackH" home />
-      </section>
-      <section>
-        <h2 className="caption">Odds and sell prices</h2>
-        <Odds id="odds" />
-        <div className="foot">
-          <ResetButton />
-        </div>
-      </section>
-    </>
+        <div className="lip" aria-hidden="true" />
+      </div>
+
+      <div className="foot">
+        <button type="button" className="reset" onClick={startOver}>{armed ? 'Press again to wipe coins and cards' : 'Start over'}</button>
+      </div>
+    </section>
   )
 }

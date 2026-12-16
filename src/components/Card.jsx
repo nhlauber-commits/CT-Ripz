@@ -1,42 +1,36 @@
-import { memo, useMemo } from 'react'
+import { useState } from 'react'
 import { R } from '../data/game.js'
 import { art } from '../art/art.js'
-import { IMG, ART, num, imageFailed, useGame } from '../state/game.js'
+import { IMG, ART } from '../state/artFiles.js'
+import { num } from '../state/game.js'
 
-// One card face: a full photo (IMG), painted art (ART) or the drawn SVG.
-function Card({ c }) {
-  useGame() // an image that fails to load switches every copy of the card to the drawn art
-  const r = R[c.ri],
-    ik = c.t.id + ':' + c.n
-  const painted = ART.has(c.key)
-  const svg = useMemo(() => (IMG[ik] || painted ? null : { __html: art(c) }), [c, ik, painted])
-  if (IMG[ik]) {
+// One card: metal frame tinted by rarity, full-bleed art, name top-left, rarity tab top-right.
+// Built from spans so it can sit inside a button.
+export default function Card({ c }) {
+  const [broken, setBroken] = useState(false)
+  const r = R[c.ri], photo = IMG[c.t.id + ':' + c.n]
+
+  if (photo && !broken) {
     return (
-      <div className="card photo" data-r={r.id}>
-        <img src={IMG[ik]} alt={`${c.n}, ${r.name}`} onError={() => imageFailed(c)} />
-        <div className="foil"></div>
-      </div>
+      <span className="card photo" data-r={r.id}>
+        <img src={photo} alt={c.n + ', ' + r.name} onError={() => setBroken(true)} />
+        <span className="sheen" />
+      </span>
     )
   }
+  const painted = ART.has(c.key) && !broken
   return (
-    <div className={painted ? 'card painted' : 'card'} data-r={r.id}>
-      <div className="in">
-        {painted ? (
-          <div className="art">
-            <img src={`art/${c.t.id}_${c.i}.jpg`} alt="" loading="lazy" onError={() => imageFailed(c)} />
-          </div>
-        ) : (
-          <div className="art" dangerouslySetInnerHTML={svg}></div>
-        )}
-        <div className="nm">{c.n}</div>
-        <div className="tab">{r.name}</div>
-        <div className="bl">{r.name}</div>
-        <div className="br">
-          {c.t.g[c.k]} · {num(c)}
-        </div>
-      </div>
-      <div className="foil"></div>
-    </div>
+    <span className="card" data-r={r.id}>
+      <span className="in">
+        {painted
+          ? <span className="art"><img src={`art/${c.t.id}_${c.i}.jpg`} alt="" loading="lazy" onError={() => setBroken(true)} /></span>
+          : <span className="art" dangerouslySetInnerHTML={{ __html: art(c) }} />}
+      </span>
+      <span className="nm">{c.n}</span>
+      <span className="tb">{r.name}</span>
+      <span className="bl">{r.name}</span>
+      <span className="br">{c.t.g[c.k]} · {num(c)}</span>
+      <span className="sheen" />
+    </span>
   )
 }
-export default memo(Card)

@@ -1,42 +1,26 @@
-import { PAY, WAIT, CAP } from '../data/game.js'
-import { S, useTick } from '../state/game.js'
+import { useEffect, useState } from 'react'
+import { PAY, CAP } from '../data/game.js'
+import { useGame, tick, untilPay } from '../state/game.js'
 
-// Coin balance and the countdown to the next free coins.
+const fmt = (n) => n.toLocaleString('en-US')
+
+// Coin balance and the free-coin countdown. Also drives the once-a-second game tick.
 export default function Wallet() {
-  useTick()
-  const capped = S.coins >= CAP,
-    left = capped ? WAIT : Math.max(0, WAIT - (Date.now() - S.last)),
-    sec = Math.ceil(left / 1000)
-  const cap = CAP.toLocaleString('en-US'),
-    pay = PAY.toLocaleString('en-US')
+  const S = useGame()
+  const [, beat] = useState(0)
+  useEffect(() => {
+    const id = setInterval(() => { tick(); beat((n) => n + 1) }, 1000)
+    return () => clearInterval(id)
+  }, [])
+
+  const left = untilPay(), sec = left == null ? 0 : Math.ceil(left / 1000)
+  const clock = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0')
   return (
-    <div className={capped ? 'wallet paused' : 'wallet'} id="wallet">
-      <div className="bal">
-        <i className="coin"></i>
-        <span id="nCoins">{S.coins.toLocaleString('en-US')}</span>
-      </div>
-      <div className="next">
-        <span id="walletStatus">
-          {capped ? (
-            <b>Paused at {cap}</b>
-          ) : (
-            <>
-              +<b>{pay}</b>/min in{' '}
-              <b>
-                {Math.floor(sec / 60)}:{String(sec % 60).padStart(2, '0')}
-              </b>
-            </>
-          )}
-        </span>
-        <span className="rule" id="walletRule">
-          {capped ? `Spend <${cap} for +${pay}/min` : `Free every min, pauses at ${cap}`}
-        </span>
-        <span className="rule-short">
-          {capped ? `Spend below ${cap} to refill` : `Pauses at ${cap}`}
-        </span>
-        <span className="meter">
-          <i id="meter" style={{ width: (capped ? 0 : 100 - (left / WAIT) * 100) + '%' }}></i>
-        </span>
+    <div className="wallet">
+      <svg aria-hidden="true"><use href="#coin" /></svg>
+      <div>
+        <span className="num"><span className="vh">Coins: </span>{fmt(S.coins)}</span>
+        <small>{left == null ? `Paused at ${fmt(CAP)}` : `+${fmt(PAY)} in ${clock}`}</small>
       </div>
     </div>
   )

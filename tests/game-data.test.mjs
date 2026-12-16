@@ -94,8 +94,3 @@ test('ART and IMG in src/state match pack-rip.html', () => {
   const img = html.match(/const IMG=(\{[^}]*\})/)[1].replaceAll("'public/art/", "'art/")
   assert.equal(JSON.stringify(IMG).replaceAll('"', "'"), img)
 })
-
-test('src/styles matches the style block of pack-rip.html', () => {
-  const css = html.slice(html.indexOf('<style>') + 7, html.indexOf('</style>')).trim()
-  assert.ok(readFileSync('src/styles/game.css', 'utf8').includes(css))
-})

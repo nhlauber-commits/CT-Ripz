@@ -1,92 +1,131 @@
-import { R, T } from '../data/game.js'
+import { R, T, TIERS } from '../data/game.js'
 import { TOTAL } from '../art/helpers.js'
-import { S, own, found, dupeCount } from '../state/game.js'
-import Coins from './Coins.jsx'
-import Corners from './Corners.jsx'
+import { useGame, BY, own, found, totalFound, dupeValue, dupeCount } from '../state/game.js'
+import { TIER_IDS } from '../state/stats.js'
+import Card from './Card.jsx'
 
-// One ruled ledger line: the name, a dotted leader, the count, and an engraved fill line under it.
-function Line({ name, n, total, rid }) {
-  return (
-    <li data-r={rid}>
-      <span className="ln">
-        {rid && <i></i>}
-        {name}
-      </span>
-      <span className="lead" aria-hidden="true"></span>
-      <span className="ct">
-        {n}
-        <small>/{total}</small>
-      </span>
-      <span className="fill" aria-hidden="true">
-        <i style={{ width: (n / total) * 100 + '%' }}></i>
-      </span>
-    </li>
-  )
+const fmt = (n) => n.toLocaleString('en-US')
+const day = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+function ago(t) {
+  if (!t) return 'Earlier'
+  const s = Math.max(0, (Date.now() - t) / 1000)
+  if (s < 60) return 'Just now'
+  if (s < 3600) return Math.floor(s / 60) + ' min ago'
+  if (s < 86400) return Math.floor(s / 3600) + ' hr ago'
+  return day(t)
 }
+const BAR = 60 // the rarity bars run from 0 to 60%, so the Common bar does not fill the row
 
-// Stats tab: a collector's ledger page. Everything here is worked out from the saved
-// collection; nothing extra is stored.
-export default function Stats() {
-  const all = T.flatMap((t) => t.cards)
-  const totFound = all.filter(own).length
-  const held = all.reduce((n, c) => n + own(c), 0)
-  const worth = all.reduce((v, c) => v + own(c) * R[c.ri].sell, 0)
-  const pct = Math.floor((totFound / TOTAL) * 100)
+// The player's history: packs ripped, what came out of them, luck, coins and recent rips.
+export default function Stats({ active, go, showCard }) {
+  const S = useGame()
+  const st = S.stats
+  const tracked = TIER_IDS.reduce((n, id) => n + st.packs[id], 0)
+  const before = Math.max(0, S.opened - tracked)
+  const got = totalFound()
+  const first = st.firstLegendary && BY[st.firstLegendary.k]
+  const entry = (e, i, caption) => {
+    const c = BY[e.k]
+    if (!c) return null
+    return (
+      <figure key={i + e.k}>
+        {own(c)
+          ? <button type="button" className="slot" aria-label={`${c.n}, ${R[c.ri].name}. ${caption}`} onClick={() => showCard(c)}><Card c={c} /></button>
+          : <Card c={c} />}
+        <figcaption>{caption}</figcaption>
+      </figure>
+    )
+  }
+
   return (
-    <section className="ledger">
-      <Corners />
-      <h2 className="ledger-title">Collector’s ledger</h2>
-      <div className="ledger-sums">
-        <div className="ledger-big">
-          <b id="stPct">{pct}%</b>
-          <span>
-            of the collection found · <span id="stFound">{totFound}</span> of {TOTAL} cards
-          </span>
+    <section className="view stats" id="stats" role="tabpanel" aria-labelledby="tab-stats" hidden={!active}>
+      <div className="inv-head">
+        <h2 className="misreg">Stats</h2>
+        <p className="since">Counting since {day(st.since)}</p>
+      </div>
+
+      <div className="st-top">
+        <div className="sticker st-packs paper">
+          <div className="ht" aria-hidden="true" />
+          <h3>Packs ripped</h3>
+          <p className="num big misreg">{fmt(S.opened)}</p>
+          <ul>
+            {TIERS.map((t, i) => <li key={t.name}>{t.name}<b className="num">{fmt(st.packs[TIER_IDS[i]])}</b></li>)}
+          </ul>
+          {before > 0 && <p className="note">{fmt(before)} ripped before stats began, size not recorded.</p>}
         </div>
-        <dl>
-          <div>
-            <dt>Packs ripped</dt>
-            <dd id="stOpened">{S.opened.toLocaleString('en-US')}</dd>
-          </div>
-          <div>
-            <dt>Cards held</dt>
-            <dd id="stHeld">{held.toLocaleString('en-US')}</dd>
-          </div>
-          <div>
-            <dt>Duplicates</dt>
-            <dd id="stDupes">{dupeCount().toLocaleString('en-US')}</dd>
-          </div>
-          <div>
-            <dt>Collection worth</dt>
-            <dd id="stWorth">
-              <Coins n={worth} />
-            </dd>
+        <dl className="st-side paper">
+          <div className="tile"><dt>Cards pulled</dt><dd className="num">{fmt(st.cards)}</dd></div>
+          <div className="tile">
+            <dt>Unique cards</dt>
+            <dd className="num">{got}<i>of {TOTAL}</i></dd>
+            <div className="meter" aria-hidden="true"><i style={{ width: (got / TOTAL) * 100 + '%' }} /></div>
           </div>
         </dl>
       </div>
-      <div className="ledger-cols">
-        <div>
-          <h3>By rarity</h3>
-          <ul className="lines" id="stRarity">
-            {R.map((r, ri) => {
-              const cs = all.filter((c) => c.ri === ri)
-              return <Line key={r.id} name={r.name} n={cs.filter(own).length} total={cs.length} rid={r.id} />
-            })}
-          </ul>
-        </div>
-        <div>
-          <h3>By theme</h3>
-          <ul className="lines" id="stTheme">
-            {T.map((t) => (
-              <Line key={t.id} name={t.name} n={found(t)} total={t.cards.length} />
-            ))}
-          </ul>
-        </div>
+
+      <div className="sticker st-rar paper">
+        <div className="rule"><h3>Pulled by rarity</h3></div>
+        {R.map((r, ri) => {
+          const n = st.byRarity[ri], share = st.cards ? (n / st.cards) * 100 : 0
+          return (
+            <div className="rar" key={r.id} data-r={r.id}>
+              <span className="nm">{r.name}</span>
+              <span className="track" aria-hidden="true">
+                <i style={{ width: Math.min(100, (share / BAR) * 100) + '%' }} />
+                <b style={{ left: (r.w / BAR) * 100 + '%' }} />
+              </span>
+              <span className="num">{fmt(n)}</span>
+              <small>{share.toFixed(1).replace(/\.0$/, '')}% of pulls, odds say {r.w}%</small>
+            </div>
+          )
+        })}
+        <p className="key"><b aria-hidden="true" /> Pink mark: the share the odds predict.</p>
       </div>
+
+      <div className="sticker st-luck">
+        <div className="rule"><h3>Luck and coins</h3></div>
+        <dl>
+          <dt>Packs since last Legendary</dt><dd className="num">{st.byRarity[4] ? fmt(st.sinceLegendary) : 'None yet'}</dd>
+          <dt>First Legendary</dt><dd className="num">{first ? first.n : 'None yet'}{first && <small>{day(st.firstLegendary.t)}</small>}</dd>
+          <dt>Legendaries pulled</dt><dd className="num">{fmt(st.byRarity[4])}</dd>
+          <dt>Coins spent on packs</dt><dd className="num">{fmt(st.coinsSpent)}</dd>
+          <dt>Coins from selling</dt><dd className="num">{fmt(st.coinsFromSales)}</dd>
+          <dt>Duplicates pulled</dt><dd className="num">{fmt(st.dupesPulled)}</dd>
+          <dt>Duplicates sold</dt><dd className="num">{fmt(st.dupesSold)}</dd>
+          <dt>Duplicates held now</dt><dd className="num">{fmt(dupeCount())}<small>worth {fmt(dupeValue())} coins</small></dd>
+        </dl>
+      </div>
+
+      <div className="sticker st-best">
+        <div className="rule"><h3>Best pulls</h3></div>
+        {st.best.length
+          ? <div className="st-grid">{st.best.map((e, i) => entry(e, i, `${c0(e)} · ${ago(e.t)}`))}</div>
+          : <div className="empty"><p>Nothing yet. Your ten best pulls will be ranked here.</p><button type="button" className="btn" onClick={() => go('store')}>Go to the store</button></div>}
+      </div>
+
+      <div className="sticker st-log paper">
+        <div className="rule"><h3>Recent rips</h3></div>
+        {st.log.length
+          ? <div className="st-grid">{st.log.slice(0, 20).map((e, i) => entry(e, i, `${e.p == null ? 'Pack' : TIERS[e.p].name} · ${ago(e.t)}`))}</div>
+          : <p className="none">No rips yet. The last 20 cards you pull will show up here, newest first.</p>}
+      </div>
+
+      <div className="sticker st-themes">
+        <div className="rule"><h3>Theme completion</h3></div>
+        {T.map((t) => (
+          <div className="th" key={t.id} style={{ '--ta': t.a, '--tb': t.b }}>
+            <span className="nm">{t.name}</span>
+            <span className="track" aria-hidden="true"><i style={{ width: (found(t) / t.cards.length) * 100 + '%' }} /></span>
+            <span className="num">{found(t)}<i>/{t.cards.length}</i></span>
+          </div>
+        ))}
+      </div>
+
       {/* the card photos are Creative Commons: their authors and licences are listed here */}
-      <p className="credits">
-        <a href="credits.html">Photo credits</a>
-      </p>
+      <p className="st-credits"><a href="credits.html">Photo credits</a> for the Animals and Whips cards</p>
     </section>
   )
 }
+
+const c0 = (e) => (BY[e.k] ? BY[e.k].t.name : '')
