@@ -7,6 +7,10 @@
 - `game-data.test.mjs` checks the 8 × 100 card split, odds, tiers and coin rules, that `art()`
   draws every card, and that `src/data`, `src/art` and `src/state/artFiles.js` match `pack-rip.html`.
 - `stats.test.mjs` covers the pure stats functions in `src/state/stats.js`.
+- `save.test.mjs`: the `ctripz-v3` save, the one-time copy from `packrip-v2`, and offline coins.
+- `economy.test.mjs`: a seeded simulation of 200,000 packs per tier; no tier returns 100% or more.
+- `imports.test.mjs`: nothing in `src/` takes `TIERS`/`START`/`PAY`/`WAIT`/`CAP` from `src/data/game.js`.
+- Rules that roll take `rand`; tests pass `seeded(n)` from `src/state/rand.js`.
 - `npm run check` runs `check.sh` (structural check of `pack-rip.html`) through
   `tools/run-check.mjs`, which stands in Node for Apple's `jsc` on Windows and Linux.
   **Never edit `check.sh`.**
