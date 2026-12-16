@@ -23,7 +23,10 @@ All images live in `public/`, which Vite serves at the site root. Two folders, o
   (per-card crops in `design/art-sources/<theme>-crops.txt`).
 - Record each photo in `design/art-sources/<theme>.json` and run `node tools/credits.mjs`, which
   builds `public/credits.html`. CC BY and BY-SA require the credit.
-- Whips: one photo per model, the car itself as the subject; its own badges are fine.
+- Whips: one photo per model, the car itself as the subject; its own badges are fine. The photo
+  must show the whole car. Every Whips card is framed whole by `tools/photo-fit.swift` (values in
+  `design/art-sources/cars-fit.txt`): the car fills about 90% of the card's width, with a gradient
+  in the photo's own colours above and below. A photo that cuts the car off is replaced, not cropped.
 
 ## Textures (`textures/`)
 - JPEG or WebP (PNG only for transparency), tileable unless stated, about 150 KB each at most,
