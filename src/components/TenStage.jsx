@@ -67,7 +67,7 @@ export default function TenStage({ stage, ms, fx, say, onAgain, onClose }) {
     )
   }
   return (
-    <PullSummary theme={theme} pulls={pulls} ms={ms} reduced={reduced}
+    <PullSummary theme={theme} pulls={pulls} xp={stage.xp} fx={fx} ms={ms} reduced={reduced}
       title={`${OPEN.ten} ${tier.name} packs. ${theme.name}. ${fmt(tier.cost * OPEN.ten)} coins.`}
       again={{ can: canTen(stage.ti), label: `Open another ${OPEN.ten} · ${fmt(tier.cost * OPEN.ten)}` }} onAgain={onAgain} onClose={onClose} />
   )

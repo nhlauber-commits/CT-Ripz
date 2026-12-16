@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { T } from './data/game.js'
 import { FREE } from './data/economy.js'
-import { openPack, openFree, openTen, useGame } from './state/game.js'
+import { openPack, openFree, openStash, openTen, useGame } from './state/game.js'
 import { play, setSound } from './audio/sound.js'
 import Defs from './components/Defs.jsx'
 import Scene from './components/Scene.jsx'
@@ -65,6 +65,10 @@ export default function App() {
     const res = openFree(t)
     if (res) setStage({ kind: 'pull', id: Date.now(), theme: t, ti: FREE.tier, free: true, ...res })
   }
+  const claimStash = (i) => {
+    const res = openStash(i, theme)
+    if (res) setStage({ kind: 'pull', id: Date.now(), theme, free: true, ...res })
+  }
   // A forge is already decided and saved; the overlay shows the new card through the normal reveal.
   const forged = ({ theme: t, ri, c, isNew }) => setStage({ kind: 'pull', id: Date.now(), theme: t, ti: 0, forge: true, pulls: [{ c, isNew }], rs: [ri] })
   const showCard = (c) => setStage({ kind: 'card', id: c.key, c })
@@ -78,7 +82,7 @@ export default function App() {
       <div className="frame">
         <TopBar tab={tab} setTab={setTab} />
         <main>
-          <Home active={tab === 'home'} go={go} showCard={showCard} theme={theme} setTheme={setTheme} onClaim={() => claim(theme)} />
+          <Home active={tab === 'home'} go={go} showCard={showCard} theme={theme} setTheme={setTheme} onClaim={() => claim(theme)} onStash={claimStash} />
           <Store active={tab === 'store'} theme={theme} setTheme={setTheme} onBuy={(ti) => buy(theme, ti)} onTen={(ti) => buyTen(theme, ti)} onClaim={() => claim(theme)} />
           <Inventory active={tab === 'inventory'} theme={theme} setTheme={setTheme} showCard={showCard} onForged={forged} />
           <Arcade active={tab === 'arcade'} go={go} />

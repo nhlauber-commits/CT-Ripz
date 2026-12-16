@@ -1,5 +1,5 @@
 // Game sounds, made with the Web Audio API from no files.
-// play(name): 'tap', 'coin', 'tear', 'flip', and 'sting0' to 'sting4' (one per rarity, Common to Legendary).
+// play(name): 'tap', 'coin', 'tear', 'flip', and 'level', and 'sting0' to 'sting4' (one per rarity, Common to Legendary).
 // Nothing plays before the first user gesture (the audio context is made then), or while muted.
 
 let ctx = null, out = null, noise = null
@@ -62,6 +62,7 @@ const SOUNDS = {
   coin: () => { tone(988, 0, 0.09, { vol: 0.35 }); tone(1319, 0.075, 0.28, { vol: 0.35 }) },
   tear: () => { hiss(0, 0.32, 900, 5200, 0.8, 0.9); hiss(0.08, 0.22, 2400, 700, 0.5, 2) },
   flip: () => { hiss(0, 0.07, 3000, 1200, 0.5, 1.5); tone(420, 0, 0.08, { type: 'triangle', vol: 0.3, to: 220 }) },
+  level: () => { [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => tone(f, i * 0.09, 0.3, { vol: 0.22 })); tone(N.G6, 0.4, 0.5, { type: 'triangle', vol: 0.25 }); tone(988, 0.55, 0.1, { vol: 0.3 }); tone(1319, 0.63, 0.3, { vol: 0.3 }) },
   sting0: () => tone(N.C5, 0, 0.16, { type: 'triangle', vol: 0.35 }),
   sting1: () => { tone(N.C5, 0, 0.12, { type: 'triangle', vol: 0.35 }); tone(N.G5, 0.09, 0.2, { type: 'triangle', vol: 0.35 }) },
   sting2: () => [N.C5, N.E5, N.G5].forEach((f, i) => tone(f, i * 0.08, 0.26, { vol: 0.22 })),

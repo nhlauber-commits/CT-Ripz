@@ -3,6 +3,7 @@ import { useGame, setSetting } from '../state/game.js'
 import Logo from './Logo.jsx'
 import Wallet from './Wallet.jsx'
 import Ink from './Ink.jsx'
+import LevelBar from './LevelBar.jsx'
 import Settings from './Settings.jsx'
 
 // The Binder keeps the old `inventory` id (its panel and colours); only the label changed.
@@ -33,7 +34,7 @@ export default function TopBar({ tab, setTab }) {
             tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)} onKeyDown={(e) => onKey(e, k)}>{name}</button>
         ))}
       </nav>
-      <div className="purse"><Wallet /><Ink /></div>
+      <div className="purse"><LevelBar compact /><Wallet /><Ink /></div>
       <div className="tools">
         <button type="button" className="tool" aria-label="Mute sound" aria-pressed={muted} onClick={() => setSetting('sound', muted)}>
           <svg viewBox="0 0 24 24" aria-hidden="true">

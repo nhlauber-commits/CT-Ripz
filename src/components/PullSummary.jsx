@@ -5,14 +5,15 @@ import { bestFirst, pullTotals } from '../state/opening.js'
 import { useTimers } from './useStage.js'
 import Card from './Card.jsx'
 import HypeMeters from './HypeMeters.jsx'
+import XpGain from './XpGain.jsx'
 
 const fmt = (n) => n.toLocaleString('en-US')
 const SHOW = 20 // cards pictured in an Open x10 summary; the rest are in the rarity counts
 
 // The pull summary after every pack (and after Open x10): the cards best first with New stamps, the
 // theme's collection bar ticking up, the Hype meters, one-tap sell or shred of this pack's duplicates,
-// then "Open another" and "Done". Part 12 fills the XP slot.
-export default function PullSummary({ theme, title, pulls, forge, ms, reduced, again, onAgain, onClose }) {
+// the XP gained and any level-up, then "Open another" and "Done".
+export default function PullSummary({ theme, title, pulls, forge, xp, fx, ms, reduced, again, onAgain, onClose }) {
   const later = useTimers()
   const tot = useRef(pullTotals(pulls)).current
   const list = useRef(bestFirst(pulls)).current
@@ -61,7 +62,7 @@ export default function PullSummary({ theme, title, pulls, forge, ms, reduced, a
         <span className="vh">{after} of {total} collected</span>
       </div>
       {!forge && <HypeMeters compact />}
-      <div className="sum-xp" data-slot="xp" hidden /> {/* Part 12: the XP gained goes here */}
+      {xp && <XpGain xp={xp} fx={fx} reduced={reduced} ms={ms} />}
       {!forge && tot.dupes > 0 && !res && (
         <div className="acts sum-dupes">
           <button type="button" className="btn coin" data-snd="coin" onClick={() => cash(sellPackDupes, 'sell')}>Sell dupes +{fmt(tot.coins)}</button>

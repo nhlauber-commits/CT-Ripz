@@ -1,41 +1,46 @@
 import { R } from '../data/game.js'
+import { WELCOME } from '../data/economy.js'
 import { TOTAL } from '../art/helpers.js'
-import { useGame, BY, own, totalFound, dupeValue } from '../state/game.js'
+import { useGame, BY, own, totalFound, dupeValue, level, dismissWelcome } from '../state/game.js'
 import Card from './Card.jsx'
-import Burst from './Burst.jsx'
-import Logo from './Logo.jsx'
+import Streak from './Streak.jsx'
+import Stash from './Stash.jsx'
+import Missions from './Missions.jsx'
+import Rank from './Rank.jsx'
 import HotDrop from './HotDrop.jsx'
 import FreePack from './FreePack.jsx'
 import Legendaries from './Legendaries.jsx'
 
 const fmt = (n) => n.toLocaleString('en-US')
 
-export default function Home({ active, go, showCard, theme, setTheme, onClaim }) {
+export default function Home({ active, go, showCard, theme, setTheme, onClaim, onStash }) {
   const S = useGame()
   const got = totalFound()
   const recent = S.recent.map((k) => BY[k]).filter((c) => c && own(c)).slice(0, 5)
 
   return (
     <section className="view home" id="home" role="tabpanel" aria-labelledby="tab-home" hidden={!active}>
-      <div className="sticker hero paper">
-        <div className="ht" aria-hidden="true" />
-        <div>
-          <h2 className="misreg">Rip a <b className="misreg">pack</b></h2>
-          <p>Eight themes, 800 cards, four pack sizes. Every pull goes in your binder.</p>
-          <div className="acts">
-            <button type="button" className="btn" onClick={() => go('store')}>Open the store</button>
-            <button type="button" className="btn sec" onClick={() => go('inventory')}>View binder</button>
-          </div>
+      {S.welcome && (
+        <div className="sticker welcome">
+          <div className="ht" aria-hidden="true" />
+          <h2 className="misreg">Welcome back</h2>
+          <p>Your cards came across from Classic and put you at level {level()}. Here is {fmt(WELCOME.coins)} coins and a free Mega in your reward packs.</p>
+          <button type="button" className="btn" onClick={dismissWelcome}>Got it</button>
         </div>
-        <div className="hero-art" aria-hidden="true">
-          <Burst />
-          <span className="mark"><Logo detail /></span>
-          <span className="badge">{TOTAL}<small>cards</small></span>
+      )}
+
+      <div className="home-top">
+        <Streak />
+        <div className="home-packs">
+          <Stash theme={theme} setTheme={setTheme} onOpen={onStash} />
+          <FreePack theme={theme} setTheme={setTheme} onClaim={onClaim} pick />
         </div>
       </div>
 
+      <Missions />
+
       <HotDrop poster onGo={(t) => { setTheme(t); go('store') }} />
-      <FreePack theme={theme} setTheme={setTheme} onClaim={onClaim} pick />
+      <Rank go={go} />
 
       <dl className="ledger paper">
         <div className="tile">

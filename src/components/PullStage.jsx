@@ -45,7 +45,7 @@ export default function PullStage({ stage, ms, fx, say, onAgain, onClose }) {
   }
   const can = !stage.forge && S.coins >= tier.cost
   return (
-    <PullSummary theme={stage.theme} pulls={stage.pulls} forge={stage.forge} ms={ms} reduced={reduced}
+    <PullSummary theme={stage.theme} pulls={stage.pulls} forge={stage.forge} xp={stage.xp} fx={fx} ms={ms} reduced={reduced}
       title={stage.forge ? `Forged. ${stage.theme.name}.` : `${stage.free ? 'Free ' : ''}${tier.name} pack. ${stage.theme.name}.`}
       again={{ can, label: `Open another ${tier.name} · ${fmt(tier.cost)}` }} onAgain={onAgain} onClose={onClose} />
   )
