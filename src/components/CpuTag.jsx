@@ -1,4 +1,4 @@
-// A CPU player's made-up handle with its "CPU" tag. Every CPU player in the Arcade is shown through this.
+// A CPU player's made-up handle with its "CPU" tag: the one way every CPU player is shown (Arcade, feed, league).
 export default function CpuTag({ handle }) {
-  return <span className="cpu"><b>{handle}</b><i>CPU</i></span>
+  return <span className="cpu"><i className="cpu-tag">CPU</i><b>{handle}</b></span>
 }

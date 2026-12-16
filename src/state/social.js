@@ -19,7 +19,7 @@ const slotCache = new Map() // a slot never changes, so it is rolled once
 export function slotPulls(slot) {
   let out = slotCache.get(slot)
   if (!out) {
-    out = rollSlot(slot)
+    out = Object.freeze(rollSlot(slot).map((e) => Object.freeze(e))) // shared by every caller, so never changed
     if (slotCache.size > 4000) slotCache.clear()
     slotCache.set(slot, out)
   }

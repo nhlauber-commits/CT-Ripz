@@ -30,7 +30,6 @@ export default function App() {
 
   useEffect(() => { document.body.dataset.tab = tab; window.scrollTo(0, 0) }, [tab])
   useEffect(() => { setSound(S.settings.sound) }, [S.settings.sound])
-  useEffect(() => { document.body.dataset.speed = S.settings.speed }, [S.settings.speed])
 
   // One listener plays the tick (or a button's own data-snd) for every main control.
   useEffect(() => {

@@ -51,7 +51,7 @@ function hiss(at, len, f, to, vol = 0.6, q = 1.2) {
   g.gain.setValueAtTime(vol, t)
   g.gain.exponentialRampToValueAtTime(0.0001, t + len)
   s.connect(bp).connect(g).connect(out)
-  s.start(t, Math.random() * 0.5); s.stop(t + len + 0.02)
+  s.start(t, Math.random() * Math.max(0, noise.duration - len - 0.05)); s.stop(t + len + 0.02) // the offset never runs past the buffer
 }
 
 // Note frequencies for the stings (C major, climbing with rarity).

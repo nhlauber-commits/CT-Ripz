@@ -22,12 +22,13 @@ export default function Reel({ theme, card, ms, say, onDone }) {
     const target = w.clientWidth / 2 - (OPEN.reel.land + 0.5 + nudge) * size
     const d = ms('reel')
     say('The reel is spinning.')
-    requestAnimationFrame(() => requestAnimationFrame(() => { setPhase('spin'); setX(target) }))
+    let raf = requestAnimationFrame(() => { raf = requestAnimationFrame(() => { setPhase('spin'); setX(target) }) })
     // card k passes the marker when the ease-out (about 1 - (1 - t)^3) reaches it
     const span = OPEN.reel.land + 0.5 + nudge - w.clientWidth / 2 / size
     for (let k = 1; k <= span; k++) later(() => play('tap'), d * (1 - Math.cbrt(1 - k / span)))
     later(() => { setPhase('landed'); play('flip') }, d + 60)
     later(onDone, d + 60 + ms('land'))
+    return () => cancelAnimationFrame(raf)
   }, [])
 
   return (

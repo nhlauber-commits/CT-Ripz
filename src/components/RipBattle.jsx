@@ -54,7 +54,7 @@ export default function RipBattle() {
   const again = () => { run.current++; setB(null); setK(0); setPaid(0) }
   useEffect(() => { if (done) doneRef.current?.focus() }, [done])
 
-  const tot = b ? runningTotals(b.me.map((p) => p), b.rival, k) : { mine: 0, theirs: 0 }
+  const tot = b ? runningTotals(b.me, b.rival, k) : { mine: 0, theirs: 0 }
   const last = b && k > 0 ? { me: b.me[k - 1], rival: b.rival[k - 1] } : null
   const say = done
     ? b.outcome === 'win' ? `You win, ${fmt(b.mine)} to ${fmt(b.theirs)}. ${paid ? `Bonus ${fmt(paid)} coins.` : 'No bonus this time.'}`
@@ -116,7 +116,7 @@ export default function RipBattle() {
           </div>
           <div className="bt-cols">
             {side('me', b.me, tot.mine, 'You')}
-            {side('rival', b.rival, tot.theirs, <><span>{b.handle}</span><i className="cpu-i">CPU</i></>)}
+            {side('rival', b.rival, tot.theirs, <CpuTag handle={b.handle} />)}
           </div>
           {!done && <div className="acts"><button type="button" className="btn sec" onClick={skip}>Skip to the result</button></div>}
         </div>

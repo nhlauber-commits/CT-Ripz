@@ -3,7 +3,7 @@
 export const HANDLES = [
   'RipLord42', 'FoilFiend', 'PackGoblin', 'HoloHarry', 'NeonNomad', 'CardCrumb', 'GlitterGhost', 'TurboTear',
   'MintCondition', 'BinderBandit', 'SleeveSnail', 'PulpPanda', 'ZapZebra', 'CosmicCrumpet', 'WaffleWizard', 'DrizzleDrake',
-  'PixelPuffin', 'MangoMeteor', 'ToastyTiger', 'QuasarQuokka', 'BlipBlop', 'RocketRaccoon', 'SirShuffle', 'ChromeChicken',
+  'PixelPuffin', 'MangoMeteor', 'ToastyTiger', 'QuasarQuokka', 'BlipBlop', 'RocketRhubarb', 'SirShuffle', 'ChromeChicken',
   'VelvetVolt', 'PickleProphet', 'LunarLlama', 'ComboCactus', 'GiddyGecko', 'SnackAttack', 'OrbitOtter', 'FuzzyFlux',
   'JellyJet', 'KiwiKraken', 'DizzyDingo', 'MuffinMage', 'StaticSloth', 'TinselTitan', 'CrispyComet', 'BoopBandit',
   'NimbusNinja', 'SparkSnail', 'PuddlePunk', 'GroovyGrizzly', 'ThunderToast', 'ButterBeacon', 'WobbleWolf', 'ZestyZombie',

@@ -176,7 +176,12 @@ export const score = () => P.collectionScore(S)
 
 // Simulated social (Part 14). The rules are in social.js; these read the save and the game's clock.
 /** Big pulls (Epic or better) from the last FEED.window: CPU players and the player's own, newest first. */
-export const bigPulls = (now = today().getTime()) => SO.feed(now - FEED.window, now, SO.minePulls(S, BY))
+let feedMemo = { key: '', list: [] }
+export const bigPulls = (now = today().getTime()) => {
+  const key = Math.floor(now / FEED.slotMs) + ':' + S.stats.log.length + ':' + (S.stats.log[0]?.t || 0) // one list per feed slot and pull
+  if (feedMemo.key !== key) feedMemo = { key, list: SO.feed(now - FEED.window, now, SO.minePulls(S, BY)) }
+  return feedMemo.list
+}
 /** The league table for this week with the player's gain so far. */
 export const leagueNow = () => SO.league(S.league.week, { gain: P.collectionScore(S) - S.league.start, at: today().getTime() })
 /** The lifetime standing: the player's total collection score against the CPU players'. */
@@ -240,6 +245,7 @@ export function battleStart(t, ti, rand = Math.random) {
     for (let n = 1; n < 20000; n++) {
       const b = A.battlePacks(t, tier, seeded(n))
       if (A.battleOutcome(tier, b.mine, b.theirs).outcome === want) { rand = seeded(n); break }
+      if (n === 19999) console.warn(`__ripz.battle: no seeded ${want} found for ${tier.name}; this battle is a normal roll`)
     }
   }
   const r = AP.battleRun(S, t, ti, rand)

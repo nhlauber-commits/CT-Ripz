@@ -1,10 +1,11 @@
 import { R } from '../data/game.js'
 import { FEED } from '../data/economy.js'
-import { useGame, bigPulls } from '../state/game.js'
+import { useGame, bigPulls, today } from '../state/game.js'
 import { useBeat } from './useBeat.js'
+import CpuTag from './CpuTag.jsx'
 
-const ago = (t) => {
-  const m = Math.max(0, Math.floor((Date.now() - t) / 60000))
+const ago = (t, now) => {
+  const m = Math.max(0, Math.floor((now - t) / 60000))
   return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.floor(m / 60) + ' hr ago'
 }
 
@@ -12,7 +13,8 @@ const ago = (t) => {
 // A plain list, so screen readers can read it. It is not a live region: it changes every minute or so.
 export default function BigPulls() {
   useGame(); useBeat(FEED.refresh)
-  const list = bigPulls().slice(0, FEED.list)
+  const now = today().getTime() // the game's clock, the same one the feed is rolled on
+  const list = bigPulls(now).slice(0, FEED.list)
   return (
     <section className="sticker bigpulls paper" aria-labelledby="bp-h">
       <div className="ht" aria-hidden="true" />
@@ -21,10 +23,10 @@ export default function BigPulls() {
         <ul>
           {list.map((e) => (
             <li key={e.id} data-r={R[e.ri].id} data-you={!e.cpu}>
-              <b className={"bp-who" + (e.cpu ? ' cpu' : '')}>{e.cpu ? <><span className="tag">CPU</span> {e.who}</> : 'You'}</b>
+              <b className="bp-who">{e.cpu ? <CpuTag handle={e.who} /> : 'You'}</b>
               <span className="bp-what">pulled <em>{e.n}</em></span>
               <span className="bp-r">{R[e.ri].name}</span>
-              <small>{ago(e.t)}</small>
+              <small>{ago(e.t, now)}</small>
             </li>
           ))}
         </ul>

@@ -94,9 +94,7 @@ img,svg{display:block;max-width:100%}
   88%{transform:translate(-6px,0) rotate(-6deg) scale(1.2);filter:brightness(1.3)}
   100%{transform:rotate(0) scale(1.5);filter:brightness(4);opacity:0}}
 @keyframes deal{from{opacity:0;transform:translateY(60px) scale(.2) rotate(25deg)}}
-@keyframes leg-pop{0%{transform:scale(1)}25%{transform:scale(1.4) rotate(-7deg)}50%{transform:scale(1.22) rotate(6deg)}75%{transform:scale(1.3) rotate(-3deg)}100%{transform:translateY(-6px) scale(1.08)}}
 @keyframes grow{from{scale:0}}
-@keyframes flash{from{opacity:.95}to{opacity:0}}
 @keyframes tag-in{from{opacity:0;scale:3}}
 
 /* ---------- 1. the scene: spinning rays, two halftone fields, grain ---------- */
@@ -392,8 +390,6 @@ button.slot:hover .card{transform:rotate(-3deg) scale(1.05)}
 .slot.empty>div{aspect-ratio:5/7;display:grid;place-items:center;
   background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--ink) 45%,transparent) 0 1.7px,transparent 2.1px) 0 0/8px 8px}
 .slot.empty .num{padding:4px 8px 2px;background:var(--cream);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--rc);font-size:30px}
-.sell{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:24px;padding:14px 16px;background:var(--yellow);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
-.sell p{font-weight:600}.sell p b{font-weight:800}
 @media (max-width:600px){
   .album{grid-template-columns:20px minmax(0,1fr)}.index{margin-left:20px}
   .spine i{left:1px;width:12px;height:12px;border-width:3px}
@@ -419,6 +415,15 @@ button.slot:hover .card{transform:rotate(-3deg) scale(1.05)}
 .st-packs li b{font-size:30px;font-weight:400;letter-spacing:0}
 .st-packs .note{margin-top:14px;width:fit-content;padding:4px 8px;background:var(--ink);color:var(--cream);font-size:13px;font-weight:600}
 .st-side{display:grid;gap:clamp(22px,2.8vw,34px);align-content:stretch}
+/* Stats: the Arcade counters, four loud tiles */
+.st-arcade{position:relative;overflow:hidden}
+.st-arcade dl{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:clamp(16px,2.4vw,26px);margin-top:6px}
+.st-arcade .tile .num{font-size:clamp(42px,6vw,72px)}
+.st-arcade .tile small{display:block;margin-top:4px;font:800 12px/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase}
+.st-arcade .tile:nth-child(1){background:var(--violet);color:var(--white);--sh:var(--yellow);transform:rotate(-1deg)}
+.st-arcade .tile:nth-child(2){background:var(--lime);--sh:var(--pink)}
+.st-arcade .tile:nth-child(3){background:var(--orange);--sh:var(--cyan);transform:rotate(1deg)}
+.st-arcade .tile:nth-child(4){background:var(--yellow);--sh:var(--violet)}
 .st-side .tile:nth-child(1){background:var(--cyan);--sh:var(--pink);transform:rotate(1deg)}
 .st-side .tile:nth-child(2){background:var(--lime);--sh:var(--violet);transform:rotate(-1deg)}
 .st-rar{padding:22px;background:var(--cream) var(--grid) 0 0/14px 14px;--sh:var(--violet)}
@@ -1098,8 +1103,6 @@ button.slot.empty:hover .num{transform:rotate(-4deg)}
 /* ---------- Part 14: simulated social (feed, league) ---------- */
 .ticker .feed{display:inline-flex;align-items:baseline;gap:6px;margin:4px 0;padding:5px 12px 4px;background:var(--ink);color:var(--cream);border-left:6px solid var(--rc)}
 .ticker .feed b{font-weight:400;color:var(--rc)}
-.tag{display:inline-block;padding:2px 6px 1px;background:var(--ink);color:var(--cyan);border:2px solid var(--cyan);font:800 11px/1.1 var(--body);letter-spacing:.14em;text-transform:uppercase;vertical-align:.12em}
-.paper .tag{background:var(--ink);color:var(--cyan)}
 
 .home-social{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(22px,2.8vw,34px);align-items:start}
 .leaguechip{position:relative;display:grid;gap:6px;justify-items:start;overflow:hidden;padding:20px 22px;text-align:left;color:var(--ink);background:var(--yellow);--sh:var(--cyan);transform:rotate(-1deg);min-height:44px;transition:transform .12s}
@@ -1129,6 +1132,7 @@ button.slot.empty:hover .num{transform:rotate(-4deg)}
 .st-league .rule{flex-wrap:wrap;justify-content:space-between}
 .st-league h3{font:400 26px/1 var(--display);letter-spacing:.08em;text-transform:uppercase}
 .lg-left{font:800 13px/1 var(--body);letter-spacing:.12em;text-transform:uppercase}
+.lg-h{display:inline-block;margin:0 0 8px;padding:4px 10px 2px;font:400 22px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:var(--cyan);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--pink);transform:rotate(-1.5deg)}
 .lg-rank{font-size:18px;font-weight:700}
 .lg-rank b{font-size:34px;color:var(--yellow);letter-spacing:.02em}
 .lg-prizes{margin:6px 0 14px;font-weight:700;font-size:14px;color:var(--cyan)}
@@ -1170,7 +1174,6 @@ dialog.league-res{margin:auto}
    stripes and dial rings, Rip Battle hot pink with a checkerboard and a cyan slash. --g1 is the fill, --g2 the shadow. */
 .game{--g1:var(--violet);--g2:var(--cyan);--sh:var(--g2);--t-flip:520ms;display:flex;flex-direction:column;gap:18px;overflow:hidden;
   margin-bottom:clamp(34px,5vw,56px);padding:clamp(16px,3vw,34px);background:var(--g1)}
-body[data-speed=fast] .game{--t-flip:260ms}
 .game>*{position:relative;z-index:1}
 .game>.g-bg,.game>.g-ht{position:absolute;inset:0;z-index:0;pointer-events:none}
 .g-head h3{font:400 clamp(40px,9vw,88px)/.9 var(--mark);text-transform:uppercase;color:var(--yellow);--mis:var(--g2)}
@@ -1186,9 +1189,10 @@ body[data-speed=fast] .game{--t-flip:260ms}
 .g-say:empty{height:0;min-height:0;margin:-9px 0;padding:0;overflow:hidden;border-width:0;box-shadow:none}
 .g-stage{display:flex;flex-direction:column;align-items:center;gap:18px}
 .g-by{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px 14px;background:var(--ink);color:var(--cream);border:3px solid var(--cream);font-weight:700}
-.cpu{display:inline-flex;align-items:center;gap:7px}
-.cpu b{font:800 16px/1 var(--body);letter-spacing:.02em;overflow-wrap:anywhere}
-.cpu i,.cpu-i{padding:3px 6px 1px;margin-left:6px;font:400 14px/1 var(--display);font-style:normal;letter-spacing:.12em;color:var(--ink);background:var(--yellow);border:2px solid var(--ink)}
+/* The one CPU tag (CpuTag.jsx): a cyan-on-ink chip with a pink kick, before every CPU handle in the Arcade, feed and league. */
+.cpu{display:inline-flex;align-items:center;gap:7px;max-width:100%;vertical-align:middle}
+.cpu b{font-weight:800;letter-spacing:.02em;overflow-wrap:anywhere}
+.cpu-tag{flex:none;padding:3px 6px 1px;font:400 13px/1 var(--display);font-style:normal;letter-spacing:.12em;color:var(--cyan);background:var(--ink);border:2px solid var(--cyan);box-shadow:2px 2px 0 var(--pink)}
 .arc-sel{display:flex;flex-direction:column;gap:2px;font:800 12px/1 var(--body);letter-spacing:.1em;text-transform:uppercase}
 .arc-sel select{min-height:48px;padding:0 10px;font:400 20px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--ink);background:var(--cream);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
 .game .filters{margin-bottom:0}
@@ -1274,7 +1278,6 @@ body[data-speed=fast] .game{--t-flip:260ms}
 .bt-side{padding:10px;background:var(--cream);color:var(--ink);--focus:var(--ink);border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);transition:box-shadow .2s}
 .bt-side.top{box-shadow:0 0 0 4px var(--yellow),7px 7px 0 4px var(--ink)}
 .bt-side h4{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font:400 clamp(18px,3vw,24px)/1.05 var(--display);letter-spacing:.05em;text-transform:uppercase;overflow-wrap:anywhere}
-.bt-side h4 .cpu-i{margin-left:0}
 .bt-total{margin:6px 0 10px;font-size:clamp(46px,11vw,84px);color:var(--pink-lo)}
 .bt-side.rival .bt-total{color:var(--violet)}
 .bt-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:12px 10px}
