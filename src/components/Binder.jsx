@@ -1,23 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { R } from '../data/game.js'
-import { useGame, own, dupeValue, dupeCount, sellAll } from '../state/game.js'
+import { useGame, own } from '../state/game.js'
 import Card from './Card.jsx'
+import BulkBar from './BulkBar.jsx'
 
-const fmt = (n) => n.toLocaleString('en-US')
-
-// One theme's album page: stitched spine, rarity filter, card slots, and selling duplicates.
+// One theme's album page: stitched spine, rarity filter, card slots, and bulk sell and shred.
 export default function Binder({ theme, showCard }) {
   useGame()
   const [filter, setFilter] = useState(-1)
-  const [asking, setAsking] = useState(false)
-  const [sold, setSold] = useState(0)
-  const sellBtn = useRef(null), status = useRef(null), was = useRef(false)
-  // When the confirm buttons go away, put focus on what replaced them.
-  useEffect(() => {
-    if (was.current && !asking) (sellBtn.current || status.current)?.focus()
-    was.current = asking
-  }, [asking])
-  const value = dupeValue(), count = dupeCount()
   const cards = filter < 0 ? theme.cards : theme.cards.filter((c) => c.ri === filter)
 
   return (
@@ -41,27 +31,12 @@ export default function Binder({ theme, showCard }) {
               <Card c={c} />
             </button>
           ) : (
-            <div key={c.key} className="slot empty" data-r={R[c.ri].id}>
-              <div><span className="num"><span className="vh">Card </span>{String(c.i + 1).padStart(3, '0')}<span className="vh">, {R[c.ri].name}, not collected</span></span></div>
-            </div>
+            <button key={c.key} type="button" className="slot empty" data-r={R[c.ri].id} aria-label={`${c.n}, ${R[c.ri].name}, not collected. Look, or craft with Ink`} onClick={() => showCard(c)}>
+              <div><span className="num"><span className="vh">Card </span>{String(c.i + 1).padStart(3, '0')}</span></div>
+            </button>
           ))}
         </div>
-        <div className="sell">
-          <p role="status" ref={status} tabIndex={-1}>
-            {value
-              ? <><b>{count} {count === 1 ? 'duplicate' : 'duplicates'}</b> across all binders, worth {fmt(value)} coins.</>
-              : sold ? <><b>Sold.</b> {fmt(sold)} coins added.</> : 'No duplicates to sell.'}
-          </p>
-          {value > 0 && !asking && (
-            <div className="acts"><button type="button" className="btn sec" ref={sellBtn} onClick={() => setAsking(true)}>Sell duplicates</button></div>
-          )}
-          {value > 0 && asking && (
-            <div className="acts">
-              <button type="button" className="btn sec" data-snd="coin" autoFocus onClick={() => { setSold(sellAll()); setAsking(false) }}>Sell {count} for {fmt(value)} coins</button>
-              <button type="button" className="btn sec" onClick={() => setAsking(false)}>Keep them</button>
-            </div>
-          )}
-        </div>
+        <BulkBar theme={theme} />
       </div>
     </div>
   )

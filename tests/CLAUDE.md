@@ -9,6 +9,7 @@
 - `stats.test.mjs` covers the pure stats functions in `src/state/stats.js`.
 - `save.test.mjs`: the `ctripz-v3` save, the one-time copy from `packrip-v2`, and offline coins.
 - `economy.test.mjs`: seeded simulation of 200,000 packs per tier, without pity (under 100%) and with it (75% to 95%, rising, 30 to 45 cards per Legendary, drought limits), plus Hot Drop and the free Triple.
+- `dupes.test.mjs`: shred, craft and forge (seeded): refusals leave the save unchanged, forge prefers missing cards and never raises sell value, no coin or Ink loops.
 - `imports.test.mjs`: nothing in `src/` takes `TIERS`/`START`/`PAY`/`WAIT`/`CAP` from `src/data/game.js`.
 - Rules that roll take `rand`; tests pass `seeded(n)` from `src/state/rand.js`.
 - `npm run check` runs `check.sh` (structural check of `pack-rip.html`) through

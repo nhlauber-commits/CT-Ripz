@@ -1,8 +1,9 @@
 import { T } from '../data/game.js'
 import { useGame, found } from '../state/game.js'
 import Binder from './Binder.jsx'
+import Forge from './Forge.jsx'
 
-export default function Inventory({ active, theme, setTheme, showCard }) {
+export default function Inventory({ active, theme, setTheme, showCard, onForged }) {
   useGame()
   return (
     <section className="view" id="inventory" role="tabpanel" aria-labelledby="tab-inventory" hidden={!active}>
@@ -16,6 +17,7 @@ export default function Inventory({ active, theme, setTheme, showCard }) {
         ))}
       </div>
       <Binder key={theme.id} theme={theme} showCard={showCard} />
+      <Forge key={theme.id} theme={theme} onForged={onForged} />
     </section>
   )
 }

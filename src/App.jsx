@@ -60,6 +60,8 @@ export default function App() {
     const res = openFree(t)
     if (res) setStage({ kind: 'pull', id: Date.now(), theme: t, ti: FREE.tier, free: true, ...res })
   }
+  // A forge is already decided and saved; the overlay shows the new card through the normal reveal.
+  const forged = ({ theme: t, ri, c, isNew }) => setStage({ kind: 'pull', id: Date.now(), theme: t, ti: 0, forge: true, pulls: [{ c, isNew }], rs: [ri] })
   const showCard = (c) => setStage({ kind: 'card', id: c.key, c })
   const go = (id) => { setTab(id); document.getElementById('tab-' + id)?.focus() }
 
@@ -73,7 +75,7 @@ export default function App() {
         <main>
           <Home active={tab === 'home'} go={go} showCard={showCard} theme={theme} setTheme={setTheme} onClaim={() => claim(theme)} />
           <Store active={tab === 'store'} theme={theme} setTheme={setTheme} onBuy={(ti) => buy(theme, ti)} onClaim={() => claim(theme)} />
-          <Inventory active={tab === 'inventory'} theme={theme} setTheme={setTheme} showCard={showCard} />
+          <Inventory active={tab === 'inventory'} theme={theme} setTheme={setTheme} showCard={showCard} onForged={forged} />
           <Arcade active={tab === 'arcade'} go={go} />
           <Stats active={tab === 'stats'} go={go} showCard={showCard} />
         </main>
