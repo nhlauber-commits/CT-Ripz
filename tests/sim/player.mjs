@@ -120,7 +120,10 @@ export function play({ seed = 1, days = 28, minutes = 15, focus = 0, visits = VI
     }
   }
 
+  const weekly = [] // collection score gained in each week (t0 is a Monday)
+  let weekStart = 0
   for (day = 0; day < days; day++) {
+    if (day % 7 === 0 && day) { const sc = P.collectionScore(S); weekly.push(sc - weekStart); weekStart = sc }
     for (const h of visits) {
       const start = t0 + day * 86400000 + h * 3600000
       for (let m = 0; m < minutes; m++) {
@@ -137,8 +140,9 @@ export function play({ seed = 1, days = 28, minutes = 15, focus = 0, visits = VI
       }
     }
   }
+  if (days % 7 === 0) weekly.push(P.collectionScore(S) - weekStart)
   const hours = playMs / 3600000
-  return { S, hit, coins, hours, packs, perHour: (coins.free + coins.sales + coins.rewards + coins.battle) / hours, level: P.levelFor(S.xp), owned: owned(), score: P.collectionScore(S) }
+  return { S, hit, coins, hours, packs, weekly, perHour: (coins.free + coins.sales + coins.rewards + coins.battle) / hours, level: P.levelFor(S.xp), owned: owned(), score: P.collectionScore(S) }
 }
 
 const DEFS = new Map(MISSIONS.map((m) => [m.id, m]))

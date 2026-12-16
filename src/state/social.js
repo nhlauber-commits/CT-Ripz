@@ -126,7 +126,10 @@ export function loadLeague(s) {
     .map((r) => ({ week: r.week, rank: num(r.rank), gain: num(r.gain), claimed: !!r.claimed }))
   const byWeek = new Map() // one result per week: an older save may hold a duplicate (keep the claimed one)
   for (const r of results) if (!byWeek.has(r.week) || (r.claimed && !byWeek.get(r.week).claimed)) byWeek.set(r.week, r)
-  return { week: typeof l.week == 'string' ? l.week : '', start: num(l.start), results: results.filter((r) => byWeek.get(r.week) === r).slice(0, LEAGUE.keep + 10) }
+  const one = results.filter((r) => byWeek.get(r.week) === r)
+  // every unclaimed result is kept (it still owes a prize); claimed ones are trimmed to LEAGUE.keep
+  const kept = one.filter((r) => !r.claimed).concat(one.filter((r) => r.claimed).slice(0, LEAGUE.keep))
+  return { week: typeof l.week == 'string' ? l.week : '', start: num(l.start), results: kept.sort((a, b) => (a.week < b.week ? 1 : -1)) }
 }
 
 /**

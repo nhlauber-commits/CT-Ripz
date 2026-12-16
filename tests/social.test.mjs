@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { T } from '../src/data/game.js'
 import '../src/art/helpers.js'
-import { FEED, LEAGUE, ACHIEVEMENTS } from '../src/data/economy.js'
+import { FEED, LEAGUE, LIFETIME, SCORE, ACHIEVEMENTS } from '../src/data/economy.js'
 import { HANDLES } from '../src/data/social.js'
 import * as SO from '../src/state/social.js'
 import * as P from '../src/state/progress.js'
@@ -133,6 +133,9 @@ test('1,000 simulated weeks: a typical player finishes 1st in 5% to 30% of them,
   assert.ok(places.has(1) && [...places].some((p) => p >= LEAGUE.cpus), 'finishes from 1st to near last')
   assert.ok(places.size >= 15)
 })
+// The weekly gain the CPU curve (LEAGUE) is tuned around: a mid-collection player's week. Kept as a named target on purpose:
+// the Part 15 player sim (tests/sim/player.mjs) gains far more in its first week and almost nothing once its collection is done,
+// so neither end is "typical". LEAGUE.low and LEAGUE.high are tuned so this gain wins 5% to 30% of weeks.
 const TYPICAL = 140
 
 test('a league week is settled across the reset in a loaded save, and old saves load', () => {
@@ -185,6 +188,15 @@ test('a save with a duplicate result loads with one, and it can be claimed', () 
   assert.equal(SO.pending(S), null)
 })
 
+test('loading keeps every unclaimed result, however many, and trims only claimed ones', () => {
+  const results = []
+  for (let i = 0; i < LEAGUE.keep + 15; i++) results.push({ week: `2025-${String(1 + (i % 12)).padStart(2, '0')}-${String(1 + Math.floor(i / 12)).padStart(2, '0')}`, rank: 2, gain: 1, claimed: i % 3 !== 0 })
+  const L = SO.loadLeague({ week: '2026-12-14', start: 0, results })
+  assert.equal(L.results.filter((r) => !r.claimed).length, results.filter((r) => !r.claimed).length)
+  assert.equal(L.results.filter((r) => r.claimed).length, LEAGUE.keep)
+  for (let i = 1; i < L.results.length; i++) assert.ok(L.results[i - 1].week > L.results[i].week, 'newest first')
+})
+
 test('weeks closed: one result for the last active week, nothing for the skipped weeks', () => {
   const S = freshSave(MON.getTime()) // week A = 2026-12-14, score 0 at its start
   S.owned = { 'animals:0': 1, 'animals:1': 1 } // played in week A
@@ -213,7 +225,8 @@ test('lifetime: deterministic, sorted, CPU totals rise, a new player is near the
     if (prev) for (const n in g) assert.ok(g[n] >= prev[n])
     prev = g
   }
-  const max = T.reduce((n, t) => n + t.cards.reduce((m, c) => m + P.xpFor(c.ri) * 0 + [1, 2, 5, 15, 50][c.ri], 0), 0)
+  const max = T.reduce((n, t) => n + t.cards.reduce((m, c) => m + SCORE[c.ri], 0), 0)
+  assert.ok(max > LIFETIME.cap, 'a full collection beats every CPU cap')
   for (const w of [0, 4, 26, 200]) {
     assert.ok(SO.lifetime(t0 + w * wk, 0).rank >= LEAGUE.cpus - 1, 'score 0 is near the bottom')
     assert.equal(SO.lifetime(t0 + w * wk, max).rank, 1, 'every card is 1st')

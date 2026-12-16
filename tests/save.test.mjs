@@ -2,7 +2,7 @@
 // broken saves replaced, and free coins paid while the game was closed.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { load, KEY, OLD_KEY, freshSave } from '../src/state/save.js'
+import { load, KEY, OLD_KEY, freshSave, brokenRaw } from '../src/state/save.js'
 import { accrue } from '../src/state/economy.js'
 import { START, PAY, WAIT, CAP } from '../src/data/economy.js'
 
@@ -87,6 +87,28 @@ test('a broken save falls back to a fresh one', () => {
   const S = load(store({ [KEY]: '{oops', [OLD_KEY]: JSON.stringify(v2) }), NOW)
   assert.equal(S.coins, START)
   assert.deepEqual(S.owned, {})
+})
+
+test('a save with an array for owned, or a __proto__ key, is never trusted as-is', () => {
+  assert.deepEqual(load(store({ [KEY]: JSON.stringify({ coins: 5, owned: ['animals:0'] }) }), NOW), freshSave(NOW))
+  const raw = '{"v":3,"coins":700,"owned":{"animals:0":2,"__proto__":{"polluted":1}},"__proto__":{"evil":true},"settings":{"__proto__":{"x":1}},"stats":{"__proto__":{"y":1}}}'
+  const S = load(store({ [KEY]: raw }), NOW)
+  assert.equal(S.coins, 700)
+  assert.deepEqual(S.owned, { 'animals:0': 2 })
+  assert.equal(Object.getPrototypeOf(S), Object.prototype)
+  assert.equal(Object.getPrototypeOf(S.owned), Object.prototype)
+  assert.equal(Object.getPrototypeOf(S.settings), Object.prototype)
+  assert.equal(Object.getPrototypeOf(S.stats), Object.prototype)
+  assert.equal(S.evil, undefined)
+  assert.equal({}.polluted, undefined)
+})
+
+test('a broken ctripz-v3 is reported (so game.js can back it up) and a good or missing one is not', () => {
+  assert.equal(brokenRaw(store({ [KEY]: '{oops' })), '{oops')
+  assert.equal(brokenRaw(store({ [KEY]: JSON.stringify({ coins: 'lots', owned: {} }) })), JSON.stringify({ coins: 'lots', owned: {} }))
+  assert.equal(brokenRaw(store({ [KEY]: JSON.stringify(freshSave(NOW)) })), null)
+  assert.equal(brokenRaw(store({})), null)
+  assert.equal(brokenRaw({ getItem() { throw new Error('denied') } }), null)
 })
 
 test('storage that throws still loads a fresh save', () => {

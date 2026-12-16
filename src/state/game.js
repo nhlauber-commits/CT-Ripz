@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react'
 import { R, T } from '../data/game.js'
 import { TIERS, CAP, WAIT, PITY, OPEN, FEED } from '../data/economy.js'
 import '../art/helpers.js' // builds t.cards for every theme
-import { KEY, load, freshSave, freshSettings } from './save.js'
+import { KEY, BROKEN_KEY, load, brokenRaw, freshSave, freshSettings } from './save.js'
 import { pickCard, accrue, accrueFree, untilFree as freeIn, hotDrop } from './economy.js'
 import * as PK from './packs.js'
 import * as P from './progress.js'
@@ -17,6 +17,8 @@ import { seeded } from './rand.js'
 export { KEY }
 
 let S = freshSave()
+// A broken ctripz-v3 is kept under BROKEN_KEY before the fresh save replaces it, so it can still be rescued by hand.
+try { const bad = brokenRaw(localStorage); if (bad != null) localStorage.setItem(BROKEN_KEY, bad) } catch (e) {}
 try { S = load(localStorage) } catch (e) {}
 
 // Arcade (Part 13): a Rip Battle bonus still owed (the player left mid-reveal) is paid now.
@@ -72,11 +74,10 @@ export function tick() {
   const { coins, last } = accrue(S.coins, S.last)
   const paid = coins !== S.coins
   S.coins = coins; S.last = last
-  const f = accrueFree(S.free)
-  const got = f.n !== S.free.n
-  S.free = f
+  const f = accrueFree(S.free), got = f.n !== S.free.n
+  if (f.n !== S.free.n || f.last !== S.free.last) S.free = f // a full stack only moves `last`, which is saved with the next change
   const w = A.accrueWonder(S.wonder), wgot = w.n !== S.wonder.n // Arcade: a Wonder Pick charge
-  S.wonder = w
+  if (w.n !== S.wonder.n || w.last !== S.wonder.last) S.wonder = w
   const newDay = P.syncMissions(S, today()) // a new day or week: fresh missions, and the streak card re-reads the date
   const newWeek = SO.syncLeague(S, today()) // Part 14: a new Monday settles the league week
   if (paid || got || wgot || newDay || newWeek) { save(); emit() }

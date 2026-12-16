@@ -15,7 +15,8 @@ export const freshStats = (now = Date.now()) => ({
 
 /** Returns usable stats for a save. An old save has none, so start from what it does hold. */
 export function loadStats(S, now = Date.now()) {
-  const st = Object.assign(freshStats(now), S.stats && typeof S.stats == 'object' ? S.stats : null)
+  const own = S.stats && typeof S.stats == 'object' && !Array.isArray(S.stats) ? Object.fromEntries(Object.entries(S.stats).filter(([k]) => k !== '__proto__' && k !== 'constructor')) : null
+  const st = Object.assign(freshStats(now), own)
   st.packs = Object.assign(noPacks(), st.packs)
   if (!Array.isArray(st.byRarity) || st.byRarity.length != 5) st.byRarity = [0, 0, 0, 0, 0]
   if (!Array.isArray(st.best)) st.best = []

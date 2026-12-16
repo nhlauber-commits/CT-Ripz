@@ -25,7 +25,8 @@ function importsOf(src) {
 function problems(file, src) {
   const bad = []
   for (const { what, from } of importsOf(src)) {
-    if (!from.startsWith('.') || resolve(dirname(file), from) !== GAME) continue
+    const to = resolve(dirname(file), from)
+    if (!from.startsWith('.') || (to !== GAME && to + '.js' !== GAME)) continue // with or without the extension
     if (/\*/.test(what)) bad.push(`${file}: namespace import of data/game.js`)
     const names = (what.match(/\{([^}]*)\}/)?.[1] ?? '').split(',').map((s) => s.trim().split(/\s+as\s+/)[0]).filter(Boolean)
     for (const n of names) if (BANNED.includes(n)) bad.push(`${file}: ${n} from data/game.js`)
@@ -44,6 +45,7 @@ test('the import check catches the patterns it is meant to', () => {
   assert.equal(problems(f, "import {\n  R,\n  CAP as Cap,\n} from \"../data/game.js\"").length, 1)
   assert.equal(problems(f, "import * as G from '../data/game.js'").length, 1)
   assert.equal(problems(f, "export { PAY } from '../data/game.js'").length, 1)
+  assert.equal(problems(f, "import { TIERS } from '../data/game'").length, 1)
   assert.equal(problems(f, "import { R, T } from '../data/game.js'").length, 0)
   assert.equal(problems(f, "import { TIERS } from '../data/economy.js'").length, 0)
 })

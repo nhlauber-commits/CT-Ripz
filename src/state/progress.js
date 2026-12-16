@@ -240,7 +240,7 @@ export function claimItem(S, id) {
   const it = ITEMS.get(id)
   if (!it) return refuse('none')
   if (S.claimed[id]) return refuse('claimed')
-  if (!it.met(S)) return refuse('unmet')
+  if (!(it.kind === 'ach' && S.achievements[id.slice(4)]) && !it.met(S)) return refuse('unmet') // a reached achievement stays reached
   S.claimed[id] = true
   grant(S, it.reward, it.kind === 'ach' ? 'achievement' : 'collection')
   return { ok: true, reward: it.reward }
@@ -254,7 +254,12 @@ export function readyCount(S) {
 /** Remembers achievements that have been reached (so a locked sticker stays unlocked). Returns true if any are new. */
 export function noteAchievements(S) {
   let any = false
-  for (const a of ACHIEVEMENTS) if (!S.achievements[a.id] && ITEMS.get('ach:' + a.id).met(S)) { S.achievements[a.id] = 1; any = true }
+  const seen = new Map() // each stat is worked out once per call (several achievements share one)
+  for (const a of ACHIEVEMENTS) {
+    if (S.achievements[a.id]) continue
+    if (!seen.has(a.stat)) seen.set(a.stat, statValue(S, a.stat))
+    if (seen.get(a.stat) >= a.n) { S.achievements[a.id] = 1; any = true }
+  }
   return any
 }
 

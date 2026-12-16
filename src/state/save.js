@@ -24,7 +24,11 @@ export const freshSave = (now = Date.now()) => syncDay({
 }, now)
 function syncDay(S, now) { syncMissions(S, new Date(now)); syncLeague(S, new Date(now)); return S }
 
-const usable = (s) => !!s && typeof s == 'object' && !!s.owned && typeof s.owned == 'object' && typeof s.coins == 'number' && isFinite(s.coins)
+const obj = (v) => !!v && typeof v == 'object' && !Array.isArray(v)
+const usable = (s) => obj(s) && obj(s.owned) && typeof s.coins == 'number' && isFinite(s.coins)
+// Own keys only, never `__proto__` or `constructor`: a hand-edited save must not change an object's prototype.
+const BAD_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
+const clean = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => !BAD_KEYS.has(k)))
 
 function read(storage, key) {
   try {
@@ -35,9 +39,10 @@ function read(storage, key) {
 
 /** Fills in every missing or damaged field of a usable save with its default. */
 export function fill(s, now = Date.now()) {
+  s = clean(s)
   const S = Object.assign(freshSave(now), s, { v: 3 })
   const owned = {}
-  for (const [k, n] of Object.entries(s.owned)) if (typeof n == 'number' && n >= 1) owned[k] = Math.floor(n)
+  for (const [k, n] of Object.entries(clean(s.owned))) if (typeof n == 'number' && n >= 1) owned[k] = Math.floor(n)
   S.owned = owned
   S.coins = Math.max(0, Math.floor(s.coins))
   if (typeof S.opened != 'number' || !(S.opened >= 0)) S.opened = 0
@@ -51,7 +56,7 @@ export function fill(s, now = Date.now()) {
   const f = s.free && typeof s.free == 'object' ? s.free : {}
   S.free = { n: typeof f.n == 'number' && f.n >= 0 ? Math.min(FREE.max, Math.floor(f.n)) : 0, last: typeof f.last == 'number' && isFinite(f.last) ? f.last : now }
   S.freePacks = Array.isArray(s.freePacks) ? s.freePacks.filter((p) => p && typeof p == 'object' && typeof p.tier == 'string') : []
-  const set = Object.assign(freshSettings(), s.settings && typeof s.settings == 'object' ? s.settings : null)
+  const set = Object.assign(freshSettings(), obj(s.settings) ? clean(s.settings) : null)
   for (const k of ['sound', 'haptics', 'reel']) set[k] = typeof set[k] == 'boolean' ? set[k] : freshSettings()[k]
   if (set.speed !== 'fast') set.speed = 'normal'
   S.settings = set
@@ -60,6 +65,19 @@ export function fill(s, now = Date.now()) {
   S.league = loadLeague(s.league)
   S.wonder = loadWonder(s.wonder, now) // Arcade (Part 13)
   return S
+}
+
+/** The raw ctripz-v3 text when it is there but cannot be used (broken JSON or the wrong shape), else null.
+ *  game.js keeps a copy of it (BROKEN_KEY) before a fresh save is written over it. */
+export const BROKEN_KEY = 'ctripz-v3-broken'
+export function brokenRaw(storage) {
+  try {
+    const raw = storage.getItem(KEY)
+    if (raw == null) return null
+    let v = null
+    try { v = JSON.parse(raw) } catch (e) {}
+    return usable(v) ? null : raw
+  } catch (e) { return null }
 }
 
 /**
