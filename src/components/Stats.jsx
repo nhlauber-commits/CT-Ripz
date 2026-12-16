@@ -83,6 +83,10 @@ export default function Stats() {
           </ul>
         </div>
       </div>
+      {/* the card photos are Creative Commons: their authors and licences are listed here */}
+      <p className="credits">
+        <a href="credits.html">Photo credits</a>
+      </p>
     </section>
   )
 }

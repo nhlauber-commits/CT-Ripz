@@ -102,7 +102,8 @@ Replace the current square "C" mark with **an icon of a legendary card**:
 
 ## Cards
 Keep the card layout: metal frame tinted by rarity, full-bleed art, name top-left, rarity tab
-notched top-right, rarity bottom-left. Do not change the card art. You may refine how cards
+notched top-right, rarity bottom-left. Card art is moving to real photos (see CLAUDE.md, "Card photos");
+do not change it otherwise. You may refine how cards
 sit on the page (binder slots, display-case shelves, shadows that suit the surface).
 
 ## Do not change (the game's parameters)
