@@ -1,4 +1,5 @@
 # Whips default (cars not listed): 0.5 0.5 1
+# History only: since Dec 2026 every Whips card uses photo-fit.swift and cars-fit.txt instead.
 cars:40 0.38 0.5 1
 cars:41 0.55 0.58 1.15
 cars:46 0.5 0.55 1.5
