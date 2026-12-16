@@ -64,14 +64,15 @@ it can afford. One opening takes 10 s plus 2 s a card (a player who skips ahead)
 | focus | day 1 | day 1 | day 1 | day 1 to 2 | (one theme only) |
 
 Targets from the Part 15 brief: about 2 days to level 5 (met), a first Legendary on day 1 (met), and 100% of a
-theme in 2 to 4 weeks (**not met**: 1 to 9 days).
+theme in 2 to 4 weeks (not met: 1 to 9 days). **Owner decision (2026-12-16): keep it fast.** Fast collecting suits
+the game; the Arcade and the league carry play after a theme is complete. The 2 to 4 week target is dropped.
 
 Why it is fast, and why `economy.js` alone cannot fix it inside the invariants: with returns of 80% to 90% and
 one-tap sell-back, every coin buys about 7 to 10 coins' worth of packs before it is gone, so this player is
 limited by how fast it can open packs, not by coins (it ends most visits with coins left). Raising every price to
 the low end of the band (about 77% to 82% returns) moved 100% of a theme by only a day or two in the simulation.
 Reaching 2 to 4 weeks would need income cut to a fraction of today's (free coins and rewards together), or
-returns below the 75% floor, or less sell-back; each is an owner decision, so the numbers are unchanged.
+returns below the 75% floor, or less sell-back. The owner chose to keep today's numbers.
 
 Income for this player: about 13,000 coins per hour of play from free coins and rewards over 28 days (offline
 build-up included), about 26,000 in the first week while one-off rewards land; about 105 packs per hour.
