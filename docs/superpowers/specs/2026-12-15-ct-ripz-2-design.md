@@ -204,8 +204,10 @@ longest droughts 89 (Legendary) and 29 (Epic+). Rip Battle 77.4% / 86.3% / 93.6%
 The first-week simulation (`tests/sim/player.mjs`, details and reasoning in [`docs/economy.md`](../../economy.md)):
 a player opening the game 4 times a day for 10 minutes reaches level 5 on day 1 to 3 and a first Legendary on
 day 1 (both on target), but completes a theme in 1 to 9 days and the whole collection within about two weeks,
-against a 2-to-4-week target for one theme. Inside the 75% floor and with one-tap sell-back, coins do not limit
-an engaged player, so this is left as an owner decision (lower income, a lower floor, or less sell-back).
+which is faster than the 2-to-4-week target first set for one theme. **Owner decision (2026-12-16): keep the fast
+pacing and drop that target.** Inside the 75% floor and with one-tap sell-back, coins do not limit an engaged player;
+the owner prefers fast collecting, so income, the floor and sell-back stay as they are (see
+[`docs/economy.md`](../../economy.md)).
 
 ### 5.3 Opening 2.0
 
