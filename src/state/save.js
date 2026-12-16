@@ -4,6 +4,7 @@
 import { START, FREE, PITY } from '../data/economy.js'
 import { loadStats, freshStats } from './stats.js'
 import { accrue, accrueFree, freshPity } from './economy.js'
+import { freshMissions, freshStreak, loadProgress, syncMissions, backfill, noteAchievements } from './progress.js'
 
 export const KEY = 'ctripz-v3'
 export const OLD_KEY = 'packrip-v2' // Classic's save: read once to copy, never written
@@ -11,11 +12,13 @@ export const RECENT_MAX = 7
 
 export const freshSettings = () => ({ sound: true, haptics: true, speed: 'normal', reel: false })
 
-/** A new player's save. Later parts add their fields here and in `fill`. */
-export const freshSave = (now = Date.now()) => ({
+/** A new player's save. A brand-new player starts with one free Triple ready, so they can rip at once. */
+export const freshSave = (now = Date.now()) => syncDay({
   v: 3, coins: START, ink: 0, opened: 0, owned: {}, last: now, recent: [], stats: freshStats(now),
-  xp: 0, pity: freshPity(), free: { n: 0, last: now }, freePacks: [], settings: freshSettings(),
-})
+  xp: 0, pity: freshPity(), free: { n: 1, last: now }, freePacks: [], settings: freshSettings(),
+  claimed: {}, counts: {}, achievements: {}, missions: freshMissions(), streak: freshStreak(),
+}, now)
+function syncDay(S, now) { syncMissions(S, new Date(now)); return S }
 
 const usable = (s) => !!s && typeof s == 'object' && !!s.owned && typeof s.owned == 'object' && typeof s.coins == 'number' && isFinite(s.coins)
 
@@ -48,6 +51,8 @@ export function fill(s, now = Date.now()) {
   for (const k of ['sound', 'haptics', 'reel']) set[k] = typeof set[k] == 'boolean' ? set[k] : freshSettings()[k]
   if (set.speed !== 'fast') set.speed = 'normal'
   S.settings = set
+  Object.assign(S, loadProgress(s))
+  S.welcome = s.welcome === true
   return S
 }
 
@@ -55,7 +60,7 @@ export function fill(s, now = Date.now()) {
  * Loads the save from `storage`:
  * - a ctripz-v3 save is filled in and used;
  * - with none, a packrip-v2 save is copied once (coins, owned, opened, recent, stats) and marked
- *   `migratedFrom: 'packrip-v2', backfilled: false` for Part 12's one-time backfill;
+ *   `migratedFrom: 'packrip-v2', backfilled: false`, then backfilled once (XP, claimed rewards, welcome bundle);
  * - anything broken falls back to a fresh save. A broken ctripz-v3 never re-copies packrip-v2.
  * Free coins earned while closed are paid on load (stopping at CAP).
  * Nothing is written here: the caller saves the result under KEY, so a second load reads it back.
@@ -74,6 +79,9 @@ export function load(storage, now = Date.now()) {
       S.backfilled = false
     } else S = freshSave(now)
   }
+  if (S.migratedFrom && !S.backfilled) backfill(S) // once, for a copied save
+  syncMissions(S, new Date(now))
+  noteAchievements(S)
   Object.assign(S, accrue(S.coins, S.last, now))
   S.free = accrueFree(S.free, now)
   return S

@@ -33,7 +33,7 @@ test('a packrip-v2 save is copied: coins, owned cards, opened count, recent pull
   const st = store({ [OLD_KEY]: JSON.stringify(v2) })
   const S = load(st, NOW)
   assert.equal(S.v, 3)
-  assert.equal(S.coins, 3210)
+  assert.equal(S.coins, 3210 + 1000) // plus the one-time welcome-back coins (Part 12)
   assert.deepEqual(S.owned, v2.owned)
   assert.equal(S.opened, 42)
   assert.deepEqual(S.recent, ['cars:12', 'animals:96'])
@@ -42,10 +42,10 @@ test('a packrip-v2 save is copied: coins, owned cards, opened count, recent pull
   assert.deepEqual(S.stats.byRarity, [99, 45, 22, 10, 4])
   assert.equal(S.stats.firstLegendary.k, 'animals:96')
   assert.equal(S.migratedFrom, 'packrip-v2')
-  assert.equal(S.backfilled, false)
+  assert.equal(S.backfilled, true) // Part 12 backfills it on load (tests/progress.test.mjs)
   // new fields get their defaults
-  assert.equal(S.xp, 0)
-  assert.deepEqual(S.freePacks, [])
+  assert.ok(S.xp > 0)
+  assert.deepEqual(S.freePacks, [{ tier: 'mega', from: 'welcome' }])
   assert.deepEqual(S.settings, { sound: true, haptics: true, speed: 'normal', reel: false })
   // Classic's coin timer is not paid back-dated
   assert.equal(S.last, NOW)

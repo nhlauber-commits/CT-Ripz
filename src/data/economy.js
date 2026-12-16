@@ -55,3 +55,87 @@ export const OPEN = {
   ms: { drop: 700, tear: 650, deal: 90, flip: 520, sting: 260, rim: 380, epic: 1000, walk: 2500, reel: 5200, land: 700, ten: 260, tick: 1000, press: 1100 },
   buzz: { rare: [35], epic: [40, 50, 70], leg: [90, 60, 90, 60, 280] },
 }
+
+// ---- Progression (spec 5.4, Part 12) ----
+// XP per card opened by rarity index (Common..Legendary). Level n needs XP.step * n more XP than level n - 1,
+// so level 2 starts at 200 XP, level 3 at 500, level 4 at 900.
+export const XP = { perRarity: [1, 2, 5, 15, 50], step: 100 }
+// Collection score (spec 5.4): the sum over owned unique cards of these points by rarity index.
+export const SCORE = [1, 2, 5, 15, 50]
+// Every level gives LEVEL.coins; every LEVEL.megaEvery-th level also gives a free Mega (a stash pack).
+export const LEVEL = { coins: 200, megaEvery: 5 }
+// A reward is { coins }, { ink } or { pack: tier id }. Packs go to the free-pack stash.
+
+// The 7-day login calendar. Day 7 loops back to Day 1; a missed local day resets to Day 1.
+export const STREAK = [
+  { coins: 200 }, { ink: 50 }, { pack: 'single' }, { coins: 400 }, { ink: 100 }, { pack: 'triple' }, { pack: 'mega' },
+]
+
+// Theme milestones: cards owned in one theme. `tab` marks the gold binder tab.
+export const MILESTONES = [
+  { n: 25, reward: { coins: 300 } },
+  { n: 50, reward: { pack: 'triple' } },
+  { n: 75, reward: { pack: 'mega' } },
+  { n: 100, reward: { coins: 2000 }, tab: true },
+]
+// Category sets pay the sum of their cards' sell prices, rounded to the nearest SET.round coins.
+export const SET = { round: 10 }
+// Rarity badges: owning every card of one rarity across all themes, by rarity index.
+export const BADGES = [{ coins: 500 }, { coins: 1000 }, { coins: 2500 }, { coins: 5000 }, { coins: 10000 }]
+
+// What the welcome-back bundle gives a copied save, once (spec 5.1).
+export const WELCOME = { coins: 1000, pack: 'mega' }
+
+// Missions (spec 5.4). DAILY and WEEKLY missions are drawn from MISSIONS. `ev` is the event (or events) that
+// counts toward it; `min` counts only cards of that rarity or better; `arcade` hides it until the Arcade is open.
+// `d` / `w`: the goal `n` and `reward` when it is a daily / weekly mission (omit one to keep it out of that pool).
+export const MISSION_COUNT = { d: 3, w: 3 }
+export const MISSIONS = [
+  { id: 'packs', ev: 'packOpened', text: 'Open {n} packs', d: { n: 5, reward: { coins: 150 } }, w: { n: 25, reward: { pack: 'triple' } } },
+  { id: 'rare', ev: 'cardPulled', min: 2, text: 'Pull {n} Rare or better', d: { n: 1, reward: { ink: 40 } }, w: { n: 6, reward: { coins: 600 } } },
+  { id: 'epic', ev: 'cardPulled', min: 3, text: 'Pull {n} Epic or better', w: { n: 2, reward: { pack: 'mega' } } },
+  { id: 'cards', ev: 'cardPulled', text: 'Open {n} cards', d: { n: 12, reward: { coins: 150 } }, w: { n: 60, reward: { ink: 150 } } },
+  { id: 'sell', ev: 'dupeSold', text: 'Sell {n} duplicates', d: { n: 5, reward: { coins: 100 } }, w: { n: 30, reward: { coins: 500 } } },
+  { id: 'clear', ev: ['dupeSold', 'dupeShredded'], text: 'Sell or shred {n} duplicates', d: { n: 10, reward: { ink: 50 } }, w: { n: 40, reward: { pack: 'triple' } } },
+  { id: 'shred', ev: 'dupeShredded', text: 'Shred {n} duplicates', d: { n: 5, reward: { ink: 30 } }, w: { n: 25, reward: { ink: 200 } } },
+  { id: 'forge', ev: 'forged', text: 'Forge {n} time{s}', d: { n: 1, reward: { ink: 60 } }, w: { n: 3, reward: { coins: 600 } } },
+  { id: 'hot', ev: 'hotDropOpened', text: 'Open {n} Hot Drop pack{s}', d: { n: 1, reward: { coins: 200 } }, w: { n: 5, reward: { pack: 'triple' } } },
+  { id: 'battle', ev: 'battleWon', arcade: true, text: 'Win {n} Rip Battle{s}', d: { n: 1, reward: { coins: 200 } }, w: { n: 3, reward: { pack: 'mega' } } },
+  { id: 'wonder', ev: 'wonderPicked', arcade: true, text: 'Use Wonder Pick {n} time{s}', d: { n: 1, reward: { ink: 50 } }, w: { n: 3, reward: { coins: 500 } } },
+]
+
+// Achievements (spec 5.4): lifetime goals with one-time rewards, shown in Stats. `stat` names a value in
+// progress.js (statValue); the goal is met when it reaches `n`.
+export const ACHIEVEMENTS = [
+  { id: 'pack1', name: 'First Rip', text: 'Open your first pack', stat: 'packs', n: 1, reward: { coins: 100 } },
+  { id: 'pack10', name: 'Getting Warm', text: 'Open 10 packs', stat: 'packs', n: 10, reward: { coins: 200 } },
+  { id: 'pack100', name: 'Pack Machine', text: 'Open 100 packs', stat: 'packs', n: 100, reward: { pack: 'triple' } },
+  { id: 'pack500', name: 'Rip Legend', text: 'Open 500 packs', stat: 'packs', n: 500, reward: { pack: 'mega' } },
+  { id: 'hyper1', name: 'Going Hyper', text: 'Open a Hyper pack', stat: 'hyper', n: 1, reward: { coins: 300 } },
+  { id: 'rare25', name: 'Rare Taste', text: 'Pull 25 Rares', stat: 'rares', n: 25, reward: { ink: 100 } },
+  { id: 'epic10', name: 'Purple Patch', text: 'Pull 10 Epics', stat: 'epics', n: 10, reward: { coins: 500 } },
+  { id: 'leg1', name: 'Golden Moment', text: 'Pull your first Legendary', stat: 'legs', n: 1, reward: { coins: 500 } },
+  { id: 'leg10', name: 'Gold Rush', text: 'Pull 10 Legendaries', stat: 'legs', n: 10, reward: { pack: 'mega' } },
+  { id: 'uniq50', name: 'Collector', text: 'Own 50 different cards', stat: 'unique', n: 50, reward: { coins: 300 } },
+  { id: 'uniq200', name: 'Curator', text: 'Own 200 different cards', stat: 'unique', n: 200, reward: { pack: 'triple' } },
+  { id: 'uniq400', name: 'Archivist', text: 'Own 400 different cards', stat: 'unique', n: 400, reward: { pack: 'mega' } },
+  { id: 'th50', name: 'Well Rounded', text: 'Have 50+ cards in every theme', stat: 'themes50', n: 8, reward: { coins: 2000 } },
+  { id: 'th100', name: 'Complete Set', text: 'Finish one theme (100 of 100)', stat: 'themes100', n: 1, reward: { coins: 1000 } },
+  { id: 'sets1', name: 'Set Builder', text: 'Finish a category set', stat: 'sets', n: 1, reward: { coins: 200 } },
+  { id: 'sets10', name: 'Set Maker', text: 'Finish 10 category sets', stat: 'sets', n: 10, reward: { pack: 'triple' } },
+  { id: 'sell50', name: 'Fire Sale', text: 'Sell 50 duplicates', stat: 'sold', n: 50, reward: { coins: 300 } },
+  { id: 'shred50', name: 'Shredder', text: 'Shred 50 duplicates', stat: 'shredded', n: 50, reward: { ink: 150 } },
+  { id: 'forge1', name: 'Forged', text: 'Forge a card', stat: 'forged', n: 1, reward: { ink: 50 } },
+  { id: 'forge10', name: 'Master Smith', text: 'Forge 10 times', stat: 'forged', n: 10, reward: { pack: 'triple' } },
+  { id: 'craft1', name: 'Hand Made', text: 'Craft a card with Ink', stat: 'crafted', n: 1, reward: { coins: 150 } },
+  { id: 'battle1', name: 'First Blood', text: 'Win a Rip Battle', stat: 'battles', n: 1, reward: { coins: 200 } },
+  { id: 'battle10', name: 'Arena Regular', text: 'Win 10 Rip Battles', stat: 'battles', n: 10, reward: { pack: 'mega' } },
+  { id: 'wonder1', name: 'Wonder Struck', text: 'Use Wonder Pick', stat: 'wonders', n: 1, reward: { coins: 100 } },
+  { id: 'wonder10', name: 'Wonder Worker', text: 'Use Wonder Pick 10 times', stat: 'wonders', n: 10, reward: { ink: 200 } },
+  { id: 'hot5', name: 'Hot Hand', text: 'Open 5 Hot Drop packs', stat: 'hots', n: 5, reward: { coins: 400 } },
+  { id: 'streak7', name: 'Week Warrior', text: 'Log in 7 days in a row', stat: 'streak', n: 7, reward: { pack: 'mega' } },
+  { id: 'streak30', name: 'Monthly Habit', text: 'Log in 30 days in a row', stat: 'streak', n: 30, reward: { coins: 5000 } },
+  { id: 'lvl5', name: 'Level 5', text: 'Reach level 5', stat: 'level', n: 5, reward: { coins: 500 } },
+  { id: 'lvl10', name: 'Level 10', text: 'Reach level 10', stat: 'level', n: 10, reward: { coins: 1500 } },
+  { id: 'score1000', name: 'Score Chaser', text: 'Reach a collection score of 1,000', stat: 'score', n: 1000, reward: { pack: 'mega' } },
+]
