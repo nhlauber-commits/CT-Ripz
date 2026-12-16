@@ -106,7 +106,7 @@ body[data-tab=arcade]{--sa:var(--color-arcade-a);--sb:var(--color-arcade-b)}
 .scene{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:var(--sb)}
 .scene>*{position:absolute;inset:0}
 .scene .rays{inset:auto;left:72%;top:30%;width:240vmax;height:240vmax;transform:translate(-50%,-50%);
-  background:repeating-conic-gradient(var(--sa) 0 7.5deg,var(--sb) 7.5deg 15deg);animation:spin-c 140s linear infinite}
+  background:repeating-conic-gradient(var(--sa) 0 7.5deg,var(--sb) 7.5deg 15deg);animation:spin-c 140s linear infinite;will-change:transform} /* its own layer: turning it never repaints the page */
 body:has(dialog[open]) .scene .rays{animation-play-state:paused}
 .scene .ht-a{background:var(--dots-pink) 0 0/13px 13px;
   -webkit-mask-image:linear-gradient(35deg,var(--ink),transparent 46%);mask-image:linear-gradient(35deg,var(--ink),transparent 46%)}
@@ -417,7 +417,7 @@ button.slot:hover .card{transform:rotate(-3deg) scale(1.05)}
 .st-side{display:grid;gap:clamp(22px,2.8vw,34px);align-content:stretch}
 /* Stats: the Arcade counters, four loud tiles */
 .st-arcade{position:relative;overflow:hidden}
-.st-arcade dl{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:clamp(16px,2.4vw,26px);margin-top:6px}
+.st-arcade dl{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,26px);margin-top:6px}
 .st-arcade .tile .num{font-size:clamp(42px,6vw,72px)}
 .st-arcade .tile small{display:block;margin-top:4px;font:800 12px/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase}
 .st-arcade .tile:nth-child(1){background:var(--violet);color:var(--white);--sh:var(--yellow);transform:rotate(-1deg)}
@@ -525,6 +525,8 @@ body:has(dialog.rip[open]) :is(.ticker,.frame) *{animation-play-state:paused!imp
 /* deal and turn */
 .pull{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(12px,2vw,24px);width:100%;max-width:1040px}
 .flip{position:relative;flex:0 1 178px;min-width:124px;aspect-ratio:5/7;padding:0;border:0;background:none;perspective:900px;border-radius:9px;transition:transform .15s}
+/* a single card (Single packs, the Forge) gets the stage to itself */
+.pull.one .flip{flex-basis:min(62vw,260px)}
 .pull.many{max-width:980px}
 .pull.many .flip{flex-basis:150px;min-width:104px}
 .flip:nth-child(odd){transform:rotate(-3deg)}.flip:nth-child(even){transform:rotate(3deg)}
@@ -797,7 +799,7 @@ dialog.sheet::backdrop{background:color-mix(in srgb,var(--ink) 84%,transparent)}
   .tag:nth-child(1){grid-area:2/1}.tag:nth-child(2){grid-area:2/2}.tag:nth-child(3){grid-area:4/1}.tag:nth-child(4){grid-area:4/2}
   .tag{background:var(--cream);border-block:4px solid var(--ink)}
   .tag+.tag{border-left:0}.tag:nth-child(even){border-left:3px dashed var(--ink)}
-  .offer:nth-child(odd) .tip{left:0;margin-left:0;right:auto}.offer:nth-child(even) .tip{right:0;left:auto;margin-left:0}
+  .offer:nth-child(odd) .tip{left:8px;margin-left:0;right:auto}.offer:nth-child(even) .tip{right:12px;left:auto;margin-left:0}
   .offer:nth-child(odd) .info{right:auto;left:4px}
 }
 
@@ -840,7 +842,7 @@ dialog.sheet::backdrop{background:color-mix(in srgb,var(--ink) 84%,transparent)}
 .freepack{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:18px 18px 20px;overflow:hidden;background:var(--lime);color:var(--ink);--focus:var(--ink);--sh:var(--violet);transform:rotate(.6deg)}
 .freepack>*{position:relative}
 .freepack .ht{position:absolute;inset:0;opacity:.28;pointer-events:none}
-.freepack h3{overflow-wrap:anywhere;font:400 clamp(26px,4vw,44px)/1 var(--mark);text-transform:uppercase;color:var(--cream);--mis:var(--violet)}
+.freepack h3{overflow-wrap:anywhere;font:400 clamp(26px,4vw,44px)/1 var(--mark);text-transform:uppercase;color:var(--ink);text-shadow:.05em .05em 0 var(--cream),.1em .1em 0 var(--pink)} /* ink on lime: cream text failed contrast */
 .fp-count{display:flex;align-items:baseline;gap:8px;font:800 14px/1 var(--body);letter-spacing:.1em;text-transform:uppercase}
 .fp-count .num{font-size:52px;padding:2px 12px 0;background:var(--ink);color:var(--yellow)}
 .fp-note{font-size:14px;font-weight:700;max-width:34ch}
@@ -905,6 +907,7 @@ button.slot.empty:hover .num{transform:rotate(-4deg)}
 
 .forge{margin-top:28px;--sh:var(--orange);background:var(--cream) var(--grid) 0 0/14px 14px}
 .forge-in{display:grid;gap:14px;padding:clamp(14px,2.4vw,26px)}
+.forge-in>.filters{margin-bottom:0} /* the grid gap spaces it; the filters' own margin doubled it */
 .forge-h{font:400 clamp(30px,6vw,52px)/1 var(--mark);text-transform:uppercase;color:var(--ink);--mis:var(--orange)}
 .forge-h small{display:block;margin-top:8px;font:700 14px/1.3 var(--body);letter-spacing:.06em;text-transform:none;color:var(--dim)}
 .forge-note,.forge-empty{font-weight:600;color:var(--dim)}
@@ -945,7 +948,7 @@ button.slot.empty:hover .num{transform:rotate(-4deg)}
 .lvl-n{display:grid;place-items:center;flex:none;min-width:54px;padding:6px 8px 4px;background:var(--yellow);color:var(--ink);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink),3px 3px 0 2px var(--cream);rotate:-4deg}
 .lvl-n small{font:800 10px/1 var(--body);letter-spacing:.16em;text-transform:uppercase}
 .lvl-n .num{font-size:30px}
-.lvl-bar{position:relative;flex:1;min-width:70px;height:18px;overflow:hidden;background:var(--cream);border:3px solid var(--ink)}
+.lvl-bar{position:relative;flex:1;min-width:70px;height:18px;overflow:hidden;background:var(--dots-ink) 0 0/6px 6px,var(--cream);border:3px solid var(--ink)}
 .lvl-bar i{position:absolute;inset:0;transform-origin:0 50%;background:var(--stripe-pink);box-shadow:3px 0 0 var(--ink);transition:transform .6s cubic-bezier(.3,1.2,.4,1)}
 .lvl-xp{font-size:24px;color:var(--ink)}
 .lvl-xp i{font:800 12px/1 var(--body);font-style:normal;letter-spacing:.1em;text-transform:uppercase}
@@ -991,7 +994,7 @@ button.slot.empty:hover .num{transform:rotate(-4deg)}
 .stash{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:18px 18px 20px;overflow:hidden;background:var(--cyan);color:var(--ink);--focus:var(--ink);--sh:var(--orange);transform:rotate(-.5deg)}
 .stash>*{position:relative}
 .stash .ht{position:absolute;opacity:.28}
-.stash h3{font:400 clamp(26px,4vw,44px)/1 var(--mark);text-transform:uppercase;color:var(--cream);--mis:var(--violet)}
+.stash h3{font:400 clamp(26px,4vw,44px)/1 var(--mark);text-transform:uppercase;color:var(--ink);text-shadow:.05em .05em 0 var(--cream),.1em .1em 0 var(--violet)} /* ink on cyan */
 .stash.ready{--sh:var(--pink)}
 .stash-list{display:grid;gap:8px;width:100%}
 .stash-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 6px 6px 12px;background:var(--cream);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
@@ -1035,7 +1038,7 @@ button.slot.empty:hover .num{transform:rotate(-4deg)}
 .xp-row{display:flex;align-items:center;gap:12px;width:100%}
 .xp-row b{padding:5px 10px 3px;background:var(--yellow);color:var(--ink);border:3px solid var(--ink);font-size:30px;white-space:nowrap}
 .xp-row b i{font:800 12px/1 var(--body);font-style:normal;letter-spacing:.12em}
-.xp-bar{position:relative;flex:1;height:18px;overflow:hidden;background:var(--cream);border:3px solid var(--ink)}
+.xp-bar{position:relative;flex:1;height:18px;overflow:hidden;background:var(--dots-ink) 0 0/6px 6px,var(--cream);border:3px solid var(--ink)}
 .xp-bar i{position:absolute;inset:0;transform-origin:0 50%;background:var(--stripe-pink);transition:transform 1s cubic-bezier(.3,1,.4,1)}
 .xp-lv{font-size:28px;color:var(--cream)}
 .lvlup{display:grid;justify-items:center;gap:8px;text-align:center}

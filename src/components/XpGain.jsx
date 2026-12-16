@@ -38,7 +38,7 @@ export default function XpGain({ xp, fx, reduced, ms }) {
         <span className="xp-bar" aria-hidden="true"><i style={{ transform: `scaleX(${pct})` }} /></span>
         <span className="xp-lv num" aria-hidden="true">Lv {info.level}</span>
       </div>
-      <span className="vh">{`Gained ${fmt(xp.gain)} XP. ${up ? `Level up to ${xp.to}. ${bits.join(', ')}. ${xp.unlocks.map((u) => u + ' unlocked').join(', ')}` : `Level ${info.level}, ${fmt(info.into)} of ${fmt(info.need)} XP.`}`}</span>
+      <span className="vh">{[`Gained ${fmt(xp.gain)} XP`, ...(up ? [`Level up to ${xp.to}`, bits.join(', '), ...xp.unlocks.map((u) => u + ' unlocked')] : [`Level ${info.level}, ${fmt(info.into)} of ${fmt(info.need)} XP`])].filter(Boolean).join('. ') + '.'}</span>
     </div>
   )
 }

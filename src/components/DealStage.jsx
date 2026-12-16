@@ -85,7 +85,7 @@ export default function DealStage({ heading, pulls, tier, theme, ms, reduced, ha
   return (
     <>
       <h2 id="rip-title" className="misreg">{heading}<small>{theme.name}. {done ? 'All turned.' : n === 1 ? 'Turn it over.' : 'Turn each card over.'}</small></h2>
-      <div className={'pull' + (reduced ? '' : ' dealt') + (n > 5 ? ' many' : '')}>
+      <div className={'pull' + (reduced ? '' : ' dealt') + (n > 5 ? ' many' : '') + (n === 1 ? ' one' : '')}>
         {order.map((i, k) => (
           <FlipCard key={i} ref={(el) => { els.current[i] = el }} p={pulls[i]} n={k} up={up[i]} rim={rim[i]} step={step[i]} hit={hit[i]} fade={reduced}
             autoFocus={!reduced && k === 0} onTurn={() => turn(i)} />

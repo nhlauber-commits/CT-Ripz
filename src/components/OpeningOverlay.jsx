@@ -19,7 +19,7 @@ export default function OpeningOverlay({ stage, onAgain, onClose }) {
     if (stage && !d.open) { d.showModal(); d.querySelector('[autofocus],[data-focus]')?.focus() }
     if (!stage) { if (d.open) d.close(); setSay('') }
   }, [stage])
-  const close = () => ref.current.close()
+  const close = () => { ref.current.close(); onClose() } // at once: the dialog's own close event can lag a frame (or more in a hidden tab)
 
   let body = null
   if (stage?.kind === 'pull') body = <PullStage key={stage.id} stage={stage} ms={ms} fx={fx} say={setSay} onAgain={onAgain} onClose={close} />
