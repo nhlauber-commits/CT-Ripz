@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
 import { R } from '../data/game.js'
 import { TOTAL } from '../art/helpers.js'
-import { useGame, BY, own, totalFound, dupeValue, reset } from '../state/game.js'
+import { useGame, BY, own, totalFound, dupeValue } from '../state/game.js'
 import Card from './Card.jsx'
 import Burst from './Burst.jsx'
 import Logo from './Logo.jsx'
@@ -11,16 +10,8 @@ const fmt = (n) => n.toLocaleString('en-US')
 
 export default function Home({ active, go, showCard }) {
   const S = useGame()
-  const [armed, setArmed] = useState(false)
-  const timer = useRef(null)
-  useEffect(() => () => clearTimeout(timer.current), [])
-
   const got = totalFound()
   const recent = S.recent.map((k) => BY[k]).filter((c) => c && own(c)).slice(0, 5)
-  const startOver = () => {
-    if (!armed) { setArmed(true); timer.current = setTimeout(() => setArmed(false), 3000); return }
-    clearTimeout(timer.current); setArmed(false); reset()
-  }
 
   return (
     <section className="view home" id="home" role="tabpanel" aria-labelledby="tab-home" hidden={!active}>
@@ -28,10 +19,10 @@ export default function Home({ active, go, showCard }) {
         <div className="ht" aria-hidden="true" />
         <div>
           <h2 className="misreg">Rip a <b className="misreg">pack</b></h2>
-          <p>Eight themes, 800 cards, three pack sizes. Every pull goes in your binder.</p>
+          <p>Eight themes, 800 cards, four pack sizes. Every pull goes in your binder.</p>
           <div className="acts">
             <button type="button" className="btn" onClick={() => go('store')}>Open the store</button>
-            <button type="button" className="btn sec" onClick={() => go('inventory')}>View inventory</button>
+            <button type="button" className="btn sec" onClick={() => go('inventory')}>View binder</button>
           </div>
         </div>
         <div className="hero-art" aria-hidden="true">
@@ -80,10 +71,6 @@ export default function Home({ active, go, showCard }) {
           </div>
         )}
         <div className="lip" aria-hidden="true" />
-      </div>
-
-      <div className="foot">
-        <button type="button" className="reset" onClick={startOver}>{armed ? 'Press again to wipe coins and cards' : 'Start over'}</button>
       </div>
     </section>
   )

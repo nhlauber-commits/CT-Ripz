@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { T } from './data/game.js'
-import { openPack } from './state/game.js'
+import { openPack, useGame } from './state/game.js'
+import { play, setSound } from './audio/sound.js'
 import Defs from './components/Defs.jsx'
 import Scene from './components/Scene.jsx'
 import Ticker from './components/Ticker.jsx'
@@ -8,15 +9,34 @@ import TopBar from './components/TopBar.jsx'
 import Home from './components/Home.jsx'
 import Store from './components/Store.jsx'
 import Inventory from './components/Inventory.jsx'
+import Arcade from './components/Arcade.jsx'
 import Stats from './components/Stats.jsx'
 import OpeningOverlay from './components/OpeningOverlay.jsx'
 
+// Buttons that tick when pressed. A button can name its own sound with data-snd (for example "coin"), or "none".
+const TAPS = '.btn, [role=tab], .tool, .switch, .seg button, .themes button, .index button'
+
 export default function App() {
+  const S = useGame()
   const [tab, setTab] = useState('home')
   const [theme, setTheme] = useState(T[0])
   const [stage, setStage] = useState(null) // { kind: 'pull' | 'card', ... } while the overlay is open
 
   useEffect(() => { document.body.dataset.tab = tab; window.scrollTo(0, 0) }, [tab])
+  useEffect(() => { setSound(S.settings.sound) }, [S.settings.sound])
+  useEffect(() => { document.body.dataset.speed = S.settings.speed }, [S.settings.speed])
+
+  // One listener plays the tick (or a button's own data-snd) for every main control.
+  useEffect(() => {
+    const click = (e) => {
+      const b = e.target.closest && e.target.closest('button')
+      if (!b || b.disabled) return
+      const name = b.dataset.snd || (b.matches(TAPS) ? 'tap' : null)
+      if (name && name !== 'none') play(name)
+    }
+    document.addEventListener('click', click)
+    return () => document.removeEventListener('click', click)
+  }, [])
 
   // Foil follows the pointer on whichever card it is over.
   useEffect(() => {
@@ -49,6 +69,7 @@ export default function App() {
           <Home active={tab === 'home'} go={go} showCard={showCard} />
           <Store active={tab === 'store'} theme={theme} setTheme={setTheme} onBuy={(ti) => buy(theme, ti)} />
           <Inventory active={tab === 'inventory'} theme={theme} setTheme={setTheme} showCard={showCard} />
+          <Arcade active={tab === 'arcade'} go={go} />
           <Stats active={tab === 'stats'} go={go} showCard={showCard} />
         </main>
       </div>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { R } from '../data/game.js'
 import { TIERS } from '../data/economy.js'
 import { useGame, own, sellOne } from '../state/game.js'
+import { play } from '../audio/sound.js'
 import Card from './Card.jsx'
 import Logo from './Logo.jsx'
 import Burst from './Burst.jsx'
@@ -9,7 +10,8 @@ import Pack from './Pack.jsx'
 
 const fmt = (n) => n.toLocaleString('en-US')
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
-const SHAKE = 1300 // how long the pack shakes before it bursts open
+const SHAKE = 1300 // how long the pack shakes before it bursts open (halved at Fast reveal speed)
+const STING = 260 // the rarity sting lands as the flip finishes
 
 // The stage. Two uses: a freshly opened pack (cards arrive face down and are turned over),
 // and a single owned card looked at up close, where one duplicate can be sold.
@@ -22,18 +24,34 @@ export default function OpeningOverlay({ stage, onAgain, onClose }) {
   const setUp = (f) => setUpS((s) => ({ id: stage.id, list: typeof f == 'function' ? f(s.id === stage.id ? s.list : []) : f }))
   const done = useRef(null)
   const [ripped, setRipped] = useState(true)
+  const fast = S.settings.speed === 'fast'
   // A new pack shakes first, then bursts into its cards. Clicking the pack skips the wait.
   useEffect(() => {
     if (stage?.kind !== 'pull' || still()) { setRipped(true); return }
     setRipped(false)
-    const id = setTimeout(() => setRipped(true), SHAKE)
+    const id = setTimeout(() => setRipped(true), fast ? SHAKE / 2 : SHAKE)
     return () => clearTimeout(id)
   }, [stage?.id])
+  // The tear sound plays once per pack, as it bursts open.
+  const torn = useRef(null)
+  useEffect(() => {
+    if (stage?.kind === 'pull' && ripped && torn.current !== stage.id) { torn.current = stage.id; play('tear') }
+  }, [stage?.id, ripped])
   useEffect(() => {
     const d = ref.current
     if (stage && !d.open) { d.showModal(); d.querySelector('[data-focus]')?.focus() } // never open with focus on a selling button
     if (!stage && d.open) d.close()
   }, [stage])
+
+  // Turning cards over: one flip sound, then the sting of the best card just turned.
+  const turn = (list) => {
+    const fresh = list.filter((i) => !up[i])
+    if (!fresh.length) return
+    const best = Math.max(...fresh.map((i) => stage.pulls[i].c.ri))
+    play('flip')
+    setTimeout(() => play('sting' + best), fast ? STING / 2 : STING)
+    setUp((u) => { const n = [...u]; fresh.forEach((i) => { n[i] = true }); return n })
+  }
 
   const gold = stage?.kind === 'pull' && ripped && stage.pulls.some((p, i) => up[i] && p.c.ri === 4)
   let body = null
@@ -56,7 +74,7 @@ export default function OpeningOverlay({ stage, onAgain, onClose }) {
           {pulls.map((p, i) => (
             <button key={stage.id + ':' + i} type="button" className={'flip' + (p.c.ri === 4 ? ' legend' : '')} style={{ '--i': i }} aria-pressed={!!up[i]} autoFocus={i === 0}
               aria-label={up[i] ? `${p.c.n}, ${R[p.c.ri].name}${p.isNew ? ', new' : ''}` : 'Face-down card. Turn over'}
-              onClick={() => setUp((u) => { const n = [...u]; n[i] = true; return n })}>
+              onClick={() => turn([i])}>
               <span className="inner">
                 <span className="face backface">
                   <Burst />
@@ -80,7 +98,7 @@ export default function OpeningOverlay({ stage, onAgain, onClose }) {
           )}
         </p>
         <div className="acts">
-          {!all && <button type="button" className="btn" onClick={() => { setUp(pulls.map(() => true)); done.current?.focus() }}>Reveal all</button>}
+          {!all && <button type="button" className="btn" data-snd="none" onClick={() => { turn(pulls.map((_, i) => i)); done.current?.focus() }}>Reveal all</button>}
           {all && <button type="button" className="btn" disabled={!can} onClick={onAgain}>{can ? `Open another ${tier.name} · ${tier.cost}` : 'Not enough coins for another'}</button>}
           <button type="button" className="btn sec" ref={done} onClick={() => ref.current.close()}>Done</button>
         </div>
@@ -94,7 +112,7 @@ export default function OpeningOverlay({ stage, onAgain, onClose }) {
         <div className="pull"><span className={'flip solo' + (c.ri === 4 ? ' legend up' : '')}><Card c={c} /></span></div>
         <p className="result" data-r={r.id} role="status"><b>{r.name}</b>You own {n}. Each copy sells for {fmt(r.sell)} coins.</p>
         <div className="acts">
-          <button type="button" className="btn" disabled={n < 2} onClick={() => sellOne(c)}>{n > 1 ? `Sell one duplicate · +${fmt(r.sell)}` : 'Only copy, nothing to sell'}</button>
+          <button type="button" className="btn" data-snd="coin" disabled={n < 2} onClick={() => sellOne(c)}>{n > 1 ? `Sell one duplicate · +${fmt(r.sell)}` : 'Only copy, nothing to sell'}</button>
           <button type="button" className="btn sec" data-focus onClick={() => ref.current.close()}>Close</button>
         </div>
       </>

@@ -57,7 +57,7 @@ export default function Binder({ theme, showCard }) {
           )}
           {value > 0 && asking && (
             <div className="acts">
-              <button type="button" className="btn sec" autoFocus onClick={() => { setSold(sellAll()); setAsking(false) }}>Sell {count} for {fmt(value)} coins</button>
+              <button type="button" className="btn sec" data-snd="coin" autoFocus onClick={() => { setSold(sellAll()); setAsking(false) }}>Sell {count} for {fmt(value)} coins</button>
               <button type="button" className="btn sec" onClick={() => setAsking(false)}>Keep them</button>
             </div>
           )}
