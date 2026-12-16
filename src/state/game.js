@@ -2,11 +2,11 @@
 // On first start a Classic save (packrip-v2) is copied across once and never written (src/state/save.js).
 import { useSyncExternalStore } from 'react'
 import { R, T } from '../data/game.js'
-import { TIERS, CAP, WAIT } from '../data/economy.js'
+import { TIERS, CAP, WAIT, FREE, PITY } from '../data/economy.js'
 import '../art/helpers.js' // builds t.cards for every theme
 import { recordPack, recordSale } from './stats.js'
 import { KEY, load, freshSave, freshSettings, RECENT_MAX } from './save.js'
-import { rollRarities, pickCard, accrue } from './economy.js'
+import { rollPack, accrue, accrueFree, claimFree, untilFree as freeIn, hotDrop } from './economy.js'
 import { levelFor } from './progress.js'
 
 export { KEY }
@@ -60,25 +60,57 @@ export function tick() {
   const { coins, last } = accrue(S.coins, S.last)
   const paid = coins !== S.coins
   S.coins = coins; S.last = last
-  if (paid) { save(); emit() }
+  const f = accrueFree(S.free)
+  const got = f.n !== S.free.n
+  S.free = f
+  if (paid || got) { save(); emit() }
+}
+
+/** Free Triples ready to claim. */
+export const freeCount = () => accrueFree(S.free).n
+/** Milliseconds until the next free Triple, or null while the stack is full. */
+export const untilFree = () => freeIn(S.free)
+/** Cards left until each pity guarantee: { epic, leg }. */
+export const pityLeft = () => ({ epic: PITY.epic - S.pity.epic, leg: PITY.leg - S.pity.leg })
+/** Today's Hot Drop: { theme, card }. */
+export const hot = () => hotDrop(new Date())
+
+if (import.meta.env.DEV) { // dev only: window.__ripz.pity(epic, leg) sets the counters (stripped from the production build)
+  window.__ripz = { pity: (epic = S.pity.epic, leg = S.pity.leg) => { S.pity = { epic, leg }; save(); emit() } }
+}
+
+// Opens one pack for `cost` coins (0 for a free one): rolls it with pity and today's Hot Drop, then records it.
+function open(t, ti, cost, rand) {
+  const tier = TIERS[ti]
+  S.opened++
+  const { pulls: rolled, pity } = rollPack(t, tier, S.pity, rand, hotDrop(new Date()))
+  S.pity = pity
+  const pulls = rolled.map(({ c }) => {
+    const isNew = !own(c)
+    S.owned[c.key] = own(c) + 1
+    return { c, isNew }
+  })
+  recordPack(S.stats, ti, cost, pulls.map((p) => ({ key: p.c.key, ri: p.c.ri, isNew: p.isNew })))
+  const keys = [...new Set(pulls.map((p) => p.c.key))] // the same card twice in one pack is listed once
+  S.recent = keys.concat(S.recent.filter((k) => !keys.includes(k))).slice(0, RECENT_MAX)
+  save(); emit()
+  return { pulls, rs: rolled.map((r) => r.ri) }
 }
 
 /** Buys and opens one pack. Returns the pulls, or null if it is locked or there are not enough coins. */
 export function openPack(t, ti, rand = Math.random) {
   const tier = TIERS[ti]
   if (!tier || !unlocked(tier.lvl) || S.coins < tier.cost) return null
-  S.coins -= tier.cost; S.opened++
-  const rs = rollRarities(tier, rand)
-  const pulls = rs.map((ri) => {
-    const c = pickCard(t, ri, rand), isNew = !own(c)
-    S.owned[c.key] = own(c) + 1
-    return { c, isNew }
-  })
-  recordPack(S.stats, ti, tier.cost, pulls.map((p) => ({ key: p.c.key, ri: p.c.ri, isNew: p.isNew })))
-  const keys = [...new Set(pulls.map((p) => p.c.key))] // the same card twice in one pack is listed once
-  S.recent = keys.concat(S.recent.filter((k) => !keys.includes(k))).slice(0, RECENT_MAX)
-  save(); emit()
-  return { pulls, rs }
+  S.coins -= tier.cost
+  return open(t, ti, tier.cost, rand)
+}
+
+/** Opens one free Triple in theme `t`, if one is ready. Counts toward pity and stats at cost 0. Returns the pulls, or null. */
+export function openFree(t, rand = Math.random) {
+  const f = claimFree(S.free)
+  if (!f) return null
+  S.free = f
+  return open(t, FREE.tier, 0, rand)
 }
 
 export function sellAll() {

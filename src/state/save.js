@@ -1,9 +1,9 @@
 // Pure load and migrate logic for the CT Ripz 2 save (spec 5.1). No React and no global
 // localStorage: callers pass a storage object (localStorage in the app, a fake in tests).
 // Only src/state/game.js writes the save.
-import { START } from '../data/economy.js'
+import { START, FREE, PITY } from '../data/economy.js'
 import { loadStats, freshStats } from './stats.js'
-import { accrue } from './economy.js'
+import { accrue, accrueFree, freshPity } from './economy.js'
 
 export const KEY = 'ctripz-v3'
 export const OLD_KEY = 'packrip-v2' // Classic's save: read once to copy, never written
@@ -14,7 +14,7 @@ export const freshSettings = () => ({ sound: true, haptics: true, speed: 'normal
 /** A new player's save. Later parts add their fields here and in `fill`. */
 export const freshSave = (now = Date.now()) => ({
   v: 3, coins: START, opened: 0, owned: {}, last: now, recent: [], stats: freshStats(now),
-  xp: 0, freePacks: [], settings: freshSettings(),
+  xp: 0, pity: freshPity(), free: { n: 0, last: now }, freePacks: [], settings: freshSettings(),
 })
 
 const usable = (s) => !!s && typeof s == 'object' && !!s.owned && typeof s.owned == 'object' && typeof s.coins == 'number' && isFinite(s.coins)
@@ -38,6 +38,10 @@ export function fill(s, now = Date.now()) {
   S.recent = Array.isArray(s.recent) ? [...new Set(s.recent.filter((k) => typeof k == 'string'))].slice(0, RECENT_MAX) : []
   S.stats = loadStats({ stats: s.stats, recent: S.recent }, now)
   if (typeof S.xp != 'number' || !(S.xp >= 0)) S.xp = 0
+  const cnt = (v, max) => (typeof v == 'number' && v >= 0 ? Math.min(max - 1, Math.floor(v)) : 0)
+  S.pity = { epic: cnt(s.pity?.epic, PITY.epic), leg: cnt(s.pity?.leg, PITY.leg) }
+  const f = s.free && typeof s.free == 'object' ? s.free : {}
+  S.free = { n: typeof f.n == 'number' && f.n >= 0 ? Math.min(FREE.max, Math.floor(f.n)) : 0, last: typeof f.last == 'number' && isFinite(f.last) ? f.last : now }
   S.freePacks = Array.isArray(s.freePacks) ? s.freePacks.filter((p) => p && typeof p == 'object' && typeof p.tier == 'string') : []
   const set = Object.assign(freshSettings(), s.settings && typeof s.settings == 'object' ? s.settings : null)
   for (const k of ['sound', 'haptics', 'reel']) set[k] = typeof set[k] == 'boolean' ? set[k] : freshSettings()[k]
@@ -70,5 +74,6 @@ export function load(storage, now = Date.now()) {
     } else S = freshSave(now)
   }
   Object.assign(S, accrue(S.coins, S.last, now))
+  S.free = accrueFree(S.free, now)
   return S
 }

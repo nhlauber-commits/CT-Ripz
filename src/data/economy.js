@@ -19,3 +19,14 @@ export const CAP = 2500
 
 // Levels that unlock whole screens (tiers carry their own lvl).
 export const UNLOCK = { arcade: 3 }
+
+// Pity ("Hype meter", spec 5.2). Counts cards, not packs. A card is forced when it would be the
+// PITY.leg-th card in a row without a Legendary, or the PITY.epic-th without an Epic or better.
+export const PITY = { epic: 30, leg: 90 }
+
+// Hot Drop (spec 5.2). Day 0 is HOT.start (local date: year, month 1-12, day); that day's theme is T[0].
+// A Legendary pulled from the Hot Drop theme is the featured card with probability HOT.share.
+export const HOT = { start: [2026, 12, 15], share: 0.5 }
+
+// The timed free Triple: one every FREE.every ms, stacking up to FREE.max. FREE.tier is its TIERS index.
+export const FREE = { every: 6 * 60 * 60 * 1000, max: 2, tier: 1 }

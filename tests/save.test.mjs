@@ -127,3 +127,18 @@ test('accrue keeps the part of a wait already served, and ignores a clock that w
   assert.deepEqual(accrue(100, NOW + 5000, NOW), { coins: 100, last: NOW })
   assert.deepEqual(accrue(CAP + 1, 0, 99 * WAIT), { coins: CAP + 1, last: 99 * WAIT })
 })
+
+test('pity and the free Triple get defaults on old saves, and damaged values are repaired', async () => {
+  const { load } = await import('../src/state/save.js')
+  const mem = (o) => ({ getItem: (k) => (k in o ? o[k] : null) })
+  const t0 = 1_700_000_000_000
+  const old = load(mem({ 'ctripz-v3': JSON.stringify({ v: 3, coins: 10, owned: {} }) }), t0)
+  assert.deepEqual(old.pity, { epic: 0, leg: 0 })
+  assert.equal(old.free.n, 0)
+  const bad = load(mem({ 'ctripz-v3': JSON.stringify({ v: 3, coins: 10, owned: {}, pity: { epic: 'x', leg: 500 }, free: { n: 9, last: t0 } }) }), t0)
+  assert.deepEqual(bad.pity, { epic: 0, leg: 89 })
+  assert.equal(bad.free.n, 2)
+  // free Triples build up while the game is closed
+  const gap = load(mem({ 'ctripz-v3': JSON.stringify({ v: 3, coins: 10, owned: {}, free: { n: 0, last: t0 } }) }), t0 + 13 * 3600 * 1000)
+  assert.equal(gap.free.n, 2)
+})
