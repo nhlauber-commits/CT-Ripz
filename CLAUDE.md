@@ -18,7 +18,10 @@ and where the Hyperprint design lives).
    - Any visual work: [`docs/brief.md`](docs/brief.md), the owner's design brief. Read it first.
    - Editing `pack-rip.html`: [`docs/pack-rip.md`](docs/pack-rip.md), hard technical rules.
    - Adding or using images (card art, textures, paths, sizes): [`docs/images.md`](docs/images.md).
-   - A numbered task ("Part 1" to "Part 7"): [`docs/prompts/`](docs/prompts/README.md).
+   - A numbered task ("Part 1" to "Part 15"): [`docs/prompts/`](docs/prompts/README.md).
+   - CT Ripz 2 (Parts 8–15): [the approved spec](docs/superpowers/specs/2026-12-15-ct-ripz-2-design.md).
+     Until Part 8 lands, the "Rules that never change" below describe the current game;
+     the spec says which of them CT Ripz 2 changes.
 
 ## Commands
 - `npm install` once; `npm run dev` runs the React app (old game at `/pack-rip.html`).
