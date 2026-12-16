@@ -80,6 +80,19 @@ export function brokenRaw(storage) {
   } catch (e) { return null }
 }
 
+/** How many broken-save backups are kept. */
+export const BROKEN_KEEP = 3
+/** Where to store a backup of a broken save at `now`: never an existing one. BROKEN_KEY first, then BROKEN_KEY-<time>.
+ *  Returns null when BROKEN_KEEP backups already exist (the oldest ones are the ones worth keeping). */
+export function brokenBackupKey(storage, now = Date.now()) {
+  try {
+    const taken = (k) => storage.getItem(k) != null
+    if (!taken(BROKEN_KEY)) return BROKEN_KEY
+    for (let i = 1; i < BROKEN_KEEP; i++) { const k = BROKEN_KEY + '-' + now + (i > 1 ? '-' + i : ''); if (!taken(k)) return k }
+    return null
+  } catch (e) { return null }
+}
+
 /**
  * Loads the save from `storage`:
  * - a ctripz-v3 save is filled in and used;

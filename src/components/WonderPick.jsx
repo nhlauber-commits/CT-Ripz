@@ -80,7 +80,7 @@ export default function WonderPick() {
   }[phase]
 
   return (
-    <section className={'game g-wonder sticker ph-' + phase} aria-labelledby="gw-h">
+    <section className={'game g-wonder sticker ph-' + phase} style={msVars(ms)} aria-labelledby="gw-h">
       <div className="g-bg" aria-hidden="true" />
       <div className="g-ht" aria-hidden="true" />
       <header className="g-head">

@@ -2,7 +2,7 @@
 // broken saves replaced, and free coins paid while the game was closed.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { load, KEY, OLD_KEY, freshSave, brokenRaw } from '../src/state/save.js'
+import { load, KEY, OLD_KEY, freshSave, brokenRaw, brokenBackupKey, BROKEN_KEY } from '../src/state/save.js'
 import { accrue } from '../src/state/economy.js'
 import { START, PAY, WAIT, CAP } from '../src/data/economy.js'
 
@@ -109,6 +109,17 @@ test('a broken ctripz-v3 is reported (so game.js can back it up) and a good or m
   assert.equal(brokenRaw(store({ [KEY]: JSON.stringify(freshSave(NOW)) })), null)
   assert.equal(brokenRaw(store({})), null)
   assert.equal(brokenRaw({ getItem() { throw new Error('denied') } }), null)
+})
+
+test('a second broken save never overwrites the first backup', () => {
+  assert.equal(brokenBackupKey(store({}), 1000), BROKEN_KEY)
+  const one = store({ [BROKEN_KEY]: 'first' })
+  assert.equal(brokenBackupKey(one, 1000), BROKEN_KEY + '-1000')
+  const two = store({ [BROKEN_KEY]: 'first', [BROKEN_KEY + '-1000']: 'second' })
+  assert.equal(brokenBackupKey(two, 1000), BROKEN_KEY + '-1000-2')
+  const full = store({ [BROKEN_KEY]: 'a', [BROKEN_KEY + '-1000']: 'b', [BROKEN_KEY + '-1000-2']: 'c' })
+  assert.equal(brokenBackupKey(full, 1000), null)
+  assert.equal(brokenBackupKey({ getItem() { throw new Error('denied') } }), null)
 })
 
 test('storage that throws still loads a fresh save', () => {

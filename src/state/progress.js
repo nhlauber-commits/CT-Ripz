@@ -236,11 +236,13 @@ R.forEach((r, ri) => {
 ACHIEVEMENTS.forEach((a) => ITEMS.set('ach:' + a.id, { id: 'ach:' + a.id, kind: 'ach', reward: a.reward, met: (S) => statValue(S, a.stat) >= a.n, prog: (S) => [Math.min(a.n, statValue(S, a.stat)), a.n] }))
 
 /** Claims a collection reward once. Selling a card and pulling it again never earns it a second time. */
+/** Whether a reward can be claimed: its condition holds now, or it is an achievement that was reached once (it stays reached). */
+const reached = (S, it) => (it.kind === 'ach' && !!S.achievements[it.id.slice(4)]) || it.met(S)
 export function claimItem(S, id) {
   const it = ITEMS.get(id)
   if (!it) return refuse('none')
   if (S.claimed[id]) return refuse('claimed')
-  if (!(it.kind === 'ach' && S.achievements[id.slice(4)]) && !it.met(S)) return refuse('unmet') // a reached achievement stays reached
+  if (!reached(S, it)) return refuse('unmet')
   S.claimed[id] = true
   grant(S, it.reward, it.kind === 'ach' ? 'achievement' : 'collection')
   return { ok: true, reward: it.reward }
@@ -248,7 +250,7 @@ export function claimItem(S, id) {
 /** How many collection rewards are ready to claim. */
 export function readyCount(S) {
   let n = 0
-  for (const it of ITEMS.values()) if (!S.claimed[it.id] && it.met(S)) n++
+  for (const it of ITEMS.values()) if (!S.claimed[it.id] && reached(S, it)) n++
   return n
 }
 /** Remembers achievements that have been reached (so a locked sticker stays unlocked). Returns true if any are new. */

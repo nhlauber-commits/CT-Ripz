@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { R } from '../data/game.js'
 import { PITY, HOT } from '../data/economy.js'
 import { atLeastOdds } from '../state/economy.js'
@@ -13,6 +13,8 @@ export default function OddsTip({ tier }) {
   const id = useId()
   const [open, setOpen] = useState(false)
   const btn = useRef(null)
+  const { epic, leg } = S.pity
+  const atLeast = useMemo(() => [[2, 'Rare+'], [3, 'Epic+'], [4, 'Legendary']].map(([k, label]) => [k, label, pct(atLeastOdds(tier, k, { epic, leg }))]), [tier, epic, leg])
   // Opened by a tap: any press elsewhere closes it (touch screens do not blur or "leave" a button reliably).
   useEffect(() => {
     if (!open) return
@@ -34,8 +36,8 @@ export default function OddsTip({ tier }) {
         </span>
         <b>At least one, this pack</b>
         <span className="rows">
-          {[[2, 'Rare+'], [3, 'Epic+'], [4, 'Legendary']].map(([k, label]) => (
-            <span key={k} data-r={R[k].id}><i />{label}<em>{pct(atLeastOdds(tier, k, S.pity))}</em></span>
+          {atLeast.map(([k, label, p]) => (
+            <span key={k} data-r={R[k].id}><i />{label}<em>{p}</em></span>
           ))}
         </span>
         <b>Hype meter</b>

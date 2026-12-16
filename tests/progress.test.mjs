@@ -278,7 +278,9 @@ test('a reached achievement stays claimable, and noting achievements counts each
   assert.ok(P.noteAchievements(S))
   assert.equal(S.achievements.sell50, 1)
   S.stats.dupesSold = 0 // the stat falls back (a repaired save): the badge was reached, so it can still be claimed once
+  assert.equal(P.readyCount(S), 1) // counted as ready, the same rule claimItem uses
   assert.ok(P.claimItem(S, 'ach:sell50').ok)
+  assert.equal(P.readyCount(S), 0)
   assert.equal(P.claimItem(S, 'ach:sell50').why, 'claimed')
   assert.equal(P.claimItem(S, 'ach:sell50' + 'x').why, 'none')
   assert.equal(P.claimItem(S, 'ach:shred50').why, 'unmet')

@@ -75,7 +75,7 @@ export default function RipBattle() {
   )
 
   return (
-    <section className="game g-battle sticker" aria-labelledby="gb-h">
+    <section className="game g-battle sticker" style={msVars(ms)} aria-labelledby="gb-h">
       <div className="g-bg" aria-hidden="true" />
       <header className="g-head">
         <h3 id="gb-h" className="misreg">Rip Battle</h3>
