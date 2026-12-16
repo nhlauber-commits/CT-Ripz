@@ -28,7 +28,7 @@ export default function Binder({ theme, showCard }) {
           {cards.map((c) => own(c) ? (
             <button key={c.key} type="button" className="slot" aria-label={`${c.n}, ${R[c.ri].name}, you own ${own(c)}`} onClick={() => showCard(c)}>
               {own(c) > 1 && <span className="cnt" aria-hidden="true">×{own(c)}</span>}
-              <Card c={c} />
+              <span className="cv"><Card c={c} /></span>
             </button>
           ) : (
             <button key={c.key} type="button" className="slot empty" data-r={R[c.ri].id} aria-label={`${c.n}, ${R[c.ri].name}, not collected. Look, or craft with Ink`} onClick={() => showCard(c)}>
