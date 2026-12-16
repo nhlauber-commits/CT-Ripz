@@ -137,5 +137,23 @@ export const ACHIEVEMENTS = [
   { id: 'streak30', name: 'Monthly Habit', text: 'Log in 30 days in a row', stat: 'streak', n: 30, reward: { coins: 5000 } },
   { id: 'lvl5', name: 'Level 5', text: 'Reach level 5', stat: 'level', n: 5, reward: { coins: 500 } },
   { id: 'lvl10', name: 'Level 10', text: 'Reach level 10', stat: 'level', n: 10, reward: { coins: 1500 } },
+  { id: 'lgweek5', name: 'Regular', text: 'Finish 5 league weeks', stat: 'lgWeeks', n: 5, reward: { coins: 300 } },
+  { id: 'lgpod1', name: 'On the Podium', text: 'Finish a league week in the top 3', stat: 'lgPodium', n: 1, reward: { coins: 400 } },
+  { id: 'lgwin1', name: 'League Leader', text: 'Win a league week', stat: 'lgFirst', n: 1, reward: { pack: 'triple' } },
+  { id: 'lgwin5', name: 'Dynasty', text: 'Win 5 league weeks', stat: 'lgFirst', n: 5, reward: { pack: 'mega' } },
   { id: 'score1000', name: 'Score Chaser', text: 'Reach a collection score of 1,000', stat: 'score', n: 1000, reward: { pack: 'mega' } },
 ]
+
+// ---- Simulated social (spec 5.7, Part 14) ----
+// FEED: the live feed is rolled in slots of `slotMs`; each slot is one CPU opening one pack of the first
+//   `tiers` pack tiers, with the real odds and no pity. Only Epic or better (`min`) is shown. `window` is how far
+//   back the Home list and the ticker look; `list` and `ticker` are how many entries they show.
+// LEAGUE: a week is one table of `cpus` CPU players and the player, ranked by collection score gained since local
+//   Monday 00:00. A CPU's weekly total is low + (high - low) * u ^ skew, with u mixing the CPU's own steady skill
+//   (`skill` share) and a seeded draw for that week; it rises through the week as p ^ e (e between `e` [lo, hi]).
+//   `rewards` are for 1st, 2nd and 3rd place. `keep` is how many claimed results are remembered.
+export const FEED = { slotMs: 20000, tiers: 3, min: 3, window: 3 * 60 * 60 * 1000, list: 8, ticker: 6, refresh: 20000 }
+export const LEAGUE = {
+  cpus: 20, low: 15, high: 230, skew: 1.15, skill: 0.5, e: [0.75, 1.3],
+  rewards: [{ pack: 'mega' }, { pack: 'triple' }, { coins: 500 }], keep: 12,
+}
