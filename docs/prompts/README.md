@@ -63,6 +63,11 @@ To start a part, open a new Claude Code session in this repo and say:
 - **Every control** works with keyboard and touch, has a visible focus state, and is at least 44px
   tall on phones. The page works at 375px with no horizontal scroll and respects
   `prefers-reduced-motion`. No `alert`, `confirm` or `prompt`.
+- **Art is Nick's.** Do not create, generate, download or change any image: no card art, no
+  textures, no Higgsfield, no files in `public/art/` or `public/textures/`. Cards use their
+  existing art. Anything new that needs a picture (posters, badges, Arcade panels, the reel)
+  uses code-made filler (CSS, inline SVG, the existing `Card` component or `art()`), clearly
+  easy to swap later.
 - **Libraries.** No new libraries. `gsap` and `motion` are already installed and may be used;
   prefer CSS.
 - **Dev-only switches** (forced pulls, clock offsets) never reach the production build.
