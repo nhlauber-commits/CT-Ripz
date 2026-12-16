@@ -66,11 +66,12 @@ To start a part, open a new Claude Code session in this repo and say:
 - **Libraries.** No new libraries. `gsap` and `motion` are already installed and may be used;
   prefer CSS.
 - **Dev-only switches** (forced pulls, clock offsets) never reach the production build.
-- **Git.** Work on the part's branch, in small commits with plain messages. Open a PR to `main`
-  and never merge it yourself.
+- **Git.** Work on the branch you are given (normally the part's branch), in small commits with
+  plain messages. Never push, open a PR or merge unless the owner says so; the owner is
+  currently keeping CT Ripz 2 local.
 - **Done when** (every part):
-  - `npm run check` ends with `CHECK OK`, and `npm test` and `npm run build` pass.
-  - The GitHub run is green.
+  - `npm run check` ends with `CHECK OK`, and `npm test` and `npm run build` pass locally.
+  - The GitHub run is green, once the work is pushed.
   - The work is checked in the browser at 375px and at desktop width, with screenshots in the PR.
   - The Design plugin's critique and accessibility review have run, if installed.
   - Say what you could not verify.
