@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { R, TIERS } from '../data/game.js'
+import { R } from '../data/game.js'
+import { TIERS } from '../data/economy.js'
 import { useGame, own, sellOne } from '../state/game.js'
 import Card from './Card.jsx'
 import Logo from './Logo.jsx'

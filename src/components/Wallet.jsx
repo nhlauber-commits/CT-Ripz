@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { PAY, CAP } from '../data/game.js'
+import { PAY, CAP } from '../data/economy.js'
 import { useGame, tick, untilPay } from '../state/game.js'
 
 const fmt = (n) => n.toLocaleString('en-US')

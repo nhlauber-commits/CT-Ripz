@@ -1,0 +1,74 @@
+// Pure load and migrate logic for the CT Ripz 2 save (spec 5.1). No React and no global
+// localStorage: callers pass a storage object (localStorage in the app, a fake in tests).
+// Only src/state/game.js writes the save.
+import { START } from '../data/economy.js'
+import { loadStats, freshStats } from './stats.js'
+import { accrue } from './economy.js'
+
+export const KEY = 'ctripz-v3'
+export const OLD_KEY = 'packrip-v2' // Classic's save: read once to copy, never written
+export const RECENT_MAX = 7
+
+export const freshSettings = () => ({ sound: true, haptics: true, speed: 'normal', reel: false })
+
+/** A new player's save. Later parts add their fields here and in `fill`. */
+export const freshSave = (now = Date.now()) => ({
+  v: 3, coins: START, opened: 0, owned: {}, last: now, recent: [], stats: freshStats(now),
+  xp: 0, freePacks: [], settings: freshSettings(),
+})
+
+const usable = (s) => !!s && typeof s == 'object' && !!s.owned && typeof s.owned == 'object' && typeof s.coins == 'number' && isFinite(s.coins)
+
+function read(storage, key) {
+  try {
+    const raw = storage.getItem(key)
+    return raw == null ? undefined : JSON.parse(raw)
+  } catch (e) { return null } // there, but broken
+}
+
+/** Fills in every missing or damaged field of a usable save with its default. */
+export function fill(s, now = Date.now()) {
+  const S = Object.assign(freshSave(now), s, { v: 3 })
+  const owned = {}
+  for (const [k, n] of Object.entries(s.owned)) if (typeof n == 'number' && n >= 1) owned[k] = Math.floor(n)
+  S.owned = owned
+  S.coins = Math.max(0, Math.floor(s.coins))
+  if (typeof S.opened != 'number' || !(S.opened >= 0)) S.opened = 0
+  if (typeof S.last != 'number' || !isFinite(S.last)) S.last = now
+  S.recent = Array.isArray(s.recent) ? [...new Set(s.recent.filter((k) => typeof k == 'string'))].slice(0, RECENT_MAX) : []
+  S.stats = loadStats({ stats: s.stats, recent: S.recent }, now)
+  if (typeof S.xp != 'number' || !(S.xp >= 0)) S.xp = 0
+  S.freePacks = Array.isArray(s.freePacks) ? s.freePacks.filter((p) => p && typeof p == 'object' && typeof p.tier == 'string') : []
+  const set = Object.assign(freshSettings(), s.settings && typeof s.settings == 'object' ? s.settings : null)
+  for (const k of ['sound', 'haptics', 'reel']) set[k] = typeof set[k] == 'boolean' ? set[k] : freshSettings()[k]
+  if (set.speed !== 'fast') set.speed = 'normal'
+  S.settings = set
+  return S
+}
+
+/**
+ * Loads the save from `storage`:
+ * - a ctripz-v3 save is filled in and used;
+ * - with none, a packrip-v2 save is copied once (coins, owned, opened, recent, stats) and marked
+ *   `migratedFrom: 'packrip-v2', backfilled: false` for Part 12's one-time backfill;
+ * - anything broken falls back to a fresh save. A broken ctripz-v3 never re-copies packrip-v2.
+ * Free coins earned while closed are paid on load (stopping at CAP).
+ * Nothing is written here: the caller saves the result under KEY, so a second load reads it back.
+ */
+export function load(storage, now = Date.now()) {
+  let S
+  const mine = read(storage, KEY)
+  if (mine !== undefined) S = usable(mine) ? fill(mine, now) : freshSave(now)
+  else {
+    const old = read(storage, OLD_KEY)
+    if (usable(old)) {
+      const { coins, owned, opened, recent, stats } = old
+      // `last` starts now: Classic's own coin timer must not pay back-dated coins here.
+      S = fill({ coins, owned, opened, recent, stats, last: now }, now)
+      S.migratedFrom = OLD_KEY
+      S.backfilled = false
+    } else S = freshSave(now)
+  }
+  Object.assign(S, accrue(S.coins, S.last, now))
+  return S
+}

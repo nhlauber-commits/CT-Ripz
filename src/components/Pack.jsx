@@ -1,4 +1,4 @@
-import { TIERS } from '../data/game.js'
+import { TIERS } from '../data/economy.js'
 import { art } from '../art/art.js'
 import { ART } from '../state/artFiles.js'
 import Burst from './Burst.jsx'

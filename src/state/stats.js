@@ -1,11 +1,12 @@
-// Player history, kept as one optional object (`stats`) inside the packrip-v2 save.
+// Player history, kept as one optional object (`stats`) inside the save (ctripz-v3; Classic's packrip-v2 has the same shape).
 // Pure functions: no React, no localStorage, so they can be tested in Node.
 export const BEST_MAX = 10
 export const LOG_MAX = 50
-export const TIER_IDS = ['single', 'triple', 'mega']
+export const TIER_IDS = ['single', 'triple', 'mega', 'hyper']
+const noPacks = () => Object.fromEntries(TIER_IDS.map((id) => [id, 0]))
 
 export const freshStats = (now = Date.now()) => ({
-  v: 1, since: now, packs: { single: 0, triple: 0, mega: 0 }, cards: 0, byRarity: [0, 0, 0, 0, 0],
+  v: 1, since: now, packs: noPacks(), cards: 0, byRarity: [0, 0, 0, 0, 0],
   dupesPulled: 0, dupesSold: 0, coinsSpent: 0, coinsFromSales: 0,
   best: [], log: [], sinceLegendary: 0, firstLegendary: null,
 })
@@ -13,7 +14,7 @@ export const freshStats = (now = Date.now()) => ({
 /** Returns usable stats for a save. An old save has none, so start from what it does hold. */
 export function loadStats(S, now = Date.now()) {
   const st = Object.assign(freshStats(now), S.stats && typeof S.stats == 'object' ? S.stats : null)
-  st.packs = Object.assign({ single: 0, triple: 0, mega: 0 }, st.packs)
+  st.packs = Object.assign(noPacks(), st.packs)
   if (!Array.isArray(st.byRarity) || st.byRarity.length != 5) st.byRarity = [0, 0, 0, 0, 0]
   if (!Array.isArray(st.best)) st.best = []
   if (!Array.isArray(st.log)) st.log = []

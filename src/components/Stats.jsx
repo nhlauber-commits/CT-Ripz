@@ -1,4 +1,5 @@
-import { R, T, TIERS } from '../data/game.js'
+import { R, T } from '../data/game.js'
+import { TIERS } from '../data/economy.js'
 import { TOTAL } from '../art/helpers.js'
 import { useGame, BY, own, found, totalFound, dupeValue, dupeCount } from '../state/game.js'
 import { TIER_IDS } from '../state/stats.js'

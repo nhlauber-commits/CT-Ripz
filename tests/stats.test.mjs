@@ -1,11 +1,11 @@
-// Checks the stats kept in the packrip-v2 save: old saves load, and the lists stay small.
+// Checks the stats kept in the save: old saves load (with hyper: 0), and the lists stay small.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { freshStats, loadStats, recordPack, recordSale, BEST_MAX, LOG_MAX } from '../src/state/stats.js'
 
 test('an old save without stats loads, seeded from its recent pulls', () => {
   const st = loadStats({ recent: ['monsters:0', 'cars:3'] }, 1000)
-  assert.deepEqual(st.packs, { single: 0, triple: 0, mega: 0 })
+  assert.deepEqual(st.packs, { single: 0, triple: 0, mega: 0, hyper: 0 })
   assert.equal(st.cards, 0)
   assert.deepEqual(st.byRarity, [0, 0, 0, 0, 0])
   assert.deepEqual(st.log.map((e) => e.k), ['monsters:0', 'cars:3'])
@@ -15,7 +15,7 @@ test('an old save without stats loads, seeded from its recent pulls', () => {
 test('a damaged stats object is repaired, not thrown away', () => {
   const st = loadStats({ stats: { cards: 7, packs: { mega: 2 }, best: 'x', byRarity: [1] } })
   assert.equal(st.cards, 7)
-  assert.deepEqual(st.packs, { single: 0, triple: 0, mega: 2 })
+  assert.deepEqual(st.packs, { single: 0, triple: 0, mega: 2, hyper: 0 })
   assert.deepEqual(st.best, [])
   assert.deepEqual(st.byRarity, [0, 0, 0, 0, 0])
 })
@@ -31,7 +31,7 @@ test('existing stats keep their log, and broken entries are dropped', () => {
 test('a pack updates every counter', () => {
   const st = freshStats(0)
   recordPack(st, 2, 425, [{ key: 'a:1', ri: 0, isNew: true }, { key: 'a:2', ri: 0, isNew: false }, { key: 'a:99', ri: 4, isNew: true }], 50)
-  assert.deepEqual(st.packs, { single: 0, triple: 0, mega: 1 })
+  assert.deepEqual(st.packs, { single: 0, triple: 0, mega: 1, hyper: 0 })
   assert.equal(st.cards, 3)
   assert.equal(st.coinsSpent, 425)
   assert.deepEqual(st.byRarity, [2, 0, 0, 0, 1])

@@ -1,23 +1,21 @@
-// Game state. Same localStorage key and shape as pack-rip.html, so a save made there loads here.
+// Game state for CT Ripz 2. The one module that saves: localStorage key `ctripz-v3`.
+// On first start a Classic save (packrip-v2) is copied across once and never written (src/state/save.js).
 import { useSyncExternalStore } from 'react'
-import { R, TIERS, START, PAY, WAIT, CAP, T } from '../data/game.js'
+import { R, T } from '../data/game.js'
+import { TIERS, CAP, WAIT } from '../data/economy.js'
 import '../art/helpers.js' // builds t.cards for every theme
-import { loadStats, freshStats, recordPack, recordSale } from './stats.js'
+import { recordPack, recordSale } from './stats.js'
+import { KEY, load, freshSave, freshSettings, RECENT_MAX } from './save.js'
+import { rollRarities, pickCard, accrue } from './economy.js'
+import { levelFor } from './progress.js'
 
-export const KEY = 'packrip-v2'
+export { KEY }
 
-const fresh = () => ({ coins: START, opened: 0, owned: {}, last: Date.now(), recent: [], stats: freshStats() })
-
-let S = fresh(), had = null
-try {
-  const s = JSON.parse(localStorage.getItem(KEY))
-  if (s && s.owned && typeof s.coins == 'number') { had = s.stats; S = Object.assign(S, s) }
-} catch (e) {}
-S.recent = Array.isArray(S.recent) ? [...new Set(S.recent)] : [] // older saves could list one card twice
-// Old saves have no stats: build them from what the save holds. pack-rip.html keeps the field when it saves.
-S.stats = loadStats({ stats: had, recent: S.recent })
+let S = freshSave()
+try { S = load(localStorage) } catch (e) {}
 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} }
+save() // a copied save now lives under ctripz-v3, so the next start never copies again
 
 let version = 0
 const subs = new Set()
@@ -38,12 +36,10 @@ export const found = (t) => t.cards.filter(own).length
 export const totalFound = () => T.reduce((n, t) => n + found(t), 0)
 export const num = (c) => '#' + String(c.i + 1).padStart(3, '0')
 
-function roll(min = 0) {
-  const pool = R.slice(min)
-  let x = Math.random() * pool.reduce((n, r) => n + r.w, 0)
-  for (let i = 0; i < pool.length; i++) { if (x < pool[i].w) return i + min; x -= pool[i].w }
-  return min
-}
+/** The player's level (always 1 until Part 12 adds XP). */
+export const level = () => levelFor(S.xp)
+/** Whether the player's level has reached `lvl`. */
+export const unlocked = (lvl = 1) => level() >= lvl
 
 export function dupeValue() {
   let v = 0
@@ -59,28 +55,28 @@ export function dupeCount() {
 /** Milliseconds until the next free coins, or null while the balance is at the cap. */
 export const untilPay = () => (S.coins >= CAP ? null : Math.max(0, WAIT - (Date.now() - S.last)))
 
-/** Called once a second: free coins every minute, only while the balance is under CAP. */
+/** Called once a second: pays free coins that are due, never past CAP. */
 export function tick() {
-  if (S.coins >= CAP) S.last = Date.now()
-  else if (Date.now() - S.last >= WAIT) { S.coins += PAY; S.last = Date.now(); save(); emit() }
+  const { coins, last } = accrue(S.coins, S.last)
+  const paid = coins !== S.coins
+  S.coins = coins; S.last = last
+  if (paid) { save(); emit() }
 }
 
-/** Buys and opens one pack. Returns the pulls, or null if there are not enough coins. */
-export function openPack(t, ti) {
+/** Buys and opens one pack. Returns the pulls, or null if it is locked or there are not enough coins. */
+export function openPack(t, ti, rand = Math.random) {
   const tier = TIERS[ti]
-  if (S.coins < tier.cost) return null
+  if (!tier || !unlocked(tier.lvl) || S.coins < tier.cost) return null
   S.coins -= tier.cost; S.opened++
-  const rs = []
-  for (let i = 0; i < tier.n; i++) rs.push(roll())
-  if (tier.min && Math.max(...rs) < tier.min) rs[tier.n - 1] = roll(tier.min)
+  const rs = rollRarities(tier, rand)
   const pulls = rs.map((ri) => {
-    const pool = t.cards.filter((c) => c.ri === ri), c = pool[Math.floor(Math.random() * pool.length)], isNew = !own(c)
+    const c = pickCard(t, ri, rand), isNew = !own(c)
     S.owned[c.key] = own(c) + 1
     return { c, isNew }
   })
   recordPack(S.stats, ti, tier.cost, pulls.map((p) => ({ key: p.c.key, ri: p.c.ri, isNew: p.isNew })))
   const keys = [...new Set(pulls.map((p) => p.c.key))] // the same card twice in one pack is listed once
-  S.recent = keys.concat(S.recent.filter((k) => !keys.includes(k))).slice(0, 7)
+  S.recent = keys.concat(S.recent.filter((k) => !keys.includes(k))).slice(0, RECENT_MAX)
   save(); emit()
   return { pulls, rs }
 }
@@ -100,4 +96,14 @@ export function sellOne(c) {
   S.owned[c.key] = n - 1; S.coins += R[c.ri].sell; recordSale(S.stats, 1, R[c.ri].sell); save(); emit()
 }
 
-export function reset() { S = fresh(); save(); emit() }
+/** Changes one setting (sound, haptics, speed, reel). Unknown keys and values are ignored. */
+export function setSetting(k, v) {
+  const d = freshSettings()
+  if (!(k in d)) return
+  if (k === 'speed' ? v !== 'normal' && v !== 'fast' : typeof v != 'boolean') return
+  S.settings = { ...S.settings, [k]: v }; save(); emit()
+}
+
+/** Start over: wipes coins and cards in ctripz-v3 only (Classic's save is untouched). Settings are kept.
+ *  The fresh save is written, not removed, so Classic's save is never copied in again. */
+export function reset() { S = { ...freshSave(), settings: S.settings }; save(); emit() }

@@ -1,4 +1,5 @@
-import { T, TIERS } from '../data/game.js'
+import { T } from '../data/game.js'
+import { TIERS } from '../data/economy.js'
 import { useGame, found } from '../state/game.js'
 import Pack from './Pack.jsx'
 import PackOffer from './PackOffer.jsx'
