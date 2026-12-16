@@ -38,3 +38,20 @@ export const INK = { perCard: 1, shredShare: 0.5, craftMult: 5 }
 
 // Forge: FORGE.n duplicates of one rarity in one theme become one card of the next rarity up (never past Legendary).
 export const FORGE = { n: 5 }
+
+// Opening 2.0 (spec 5.3). Every opening number lives here; components read them, never hold them.
+// tell: how often the tear line shows the best card's true rarity colour, on packs whose best card is
+//   tellMin (Rare) or better. Otherwise it is neutral. It never shows a rarity above the truth.
+// ten: packs in one Open x10. reel: cards in the Single-pack reel strip and the index the result sits at.
+// ms: durations at Normal speed (Fast halves every one). drop: pack bounces in; tear: the top flies off;
+//   deal: delay between dealt cards; flip: one card turning; sting: from flip start to the rarity sting;
+//   rim: one rim step (with its shiver); epic: the Epic rim and foil sweep; walk: the whole Legendary walkout;
+//   reel: the reel spin; land: the pause on the landed reel card; ten: delay between the x10 packs; tick: bars ticking up;
+//   press: the Forge stamp press before its card is dealt.
+// buzz: navigator.vibrate patterns (ms) for Rare, Epic and Legendary, when haptics are on.
+export const OPEN = {
+  tell: 0.6, tellMin: 2, ten: 10,
+  reel: { len: 40, land: 33 },
+  ms: { drop: 700, tear: 650, deal: 90, flip: 520, sting: 260, rim: 380, epic: 1000, walk: 2500, reel: 5200, land: 700, ten: 260, tick: 1000, press: 1100 },
+  buzz: { rare: [35], epic: [40, 50, 70], leg: [90, 60, 90, 60, 280] },
+}
