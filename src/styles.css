@@ -748,3 +748,5 @@ body[data-speed=fast] .press .stamp{animation-duration:.55s}
 body[data-speed=fast] .press .sparks i{animation-duration:.25s;animation-delay:.42s}
 @media (prefers-reduced-motion:reduce){.press .sparks i{opacity:1}}
 @media (max-width:600px){.forge-rows{grid-template-columns:minmax(0,1fr)}.bulk .filters button{flex:1 1 45%;padding:0 6px}}
+.forge-err{padding:8px 12px;font-weight:800;background:var(--pink-lo);color:var(--white);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.bulk-done{padding:8px 12px;font-weight:800;background:var(--lime);color:var(--ink);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
