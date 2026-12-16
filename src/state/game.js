@@ -2,12 +2,13 @@
 // On first start a Classic save (packrip-v2) is copied across once and never written (src/state/save.js).
 import { useSyncExternalStore } from 'react'
 import { R, T } from '../data/game.js'
-import { TIERS, CAP, WAIT, FREE, PITY } from '../data/economy.js'
+import { TIERS, CAP, WAIT, FREE, PITY, INK } from '../data/economy.js'
 import '../art/helpers.js' // builds t.cards for every theme
-import { recordPack, recordSale } from './stats.js'
+import { recordPack } from './stats.js'
 import { KEY, load, freshSave, freshSettings, RECENT_MAX } from './save.js'
 import { rollPack, accrue, accrueFree, claimFree, untilFree as freeIn, hotDrop } from './economy.js'
 import { levelFor } from './progress.js'
+import * as D from './dupes.js'
 
 export { KEY }
 
@@ -85,6 +86,7 @@ function open(t, ti, cost, rand) {
   S.opened++
   const { pulls: rolled, pity } = rollPack(t, tier, S.pity, rand, hotDrop(new Date()))
   S.pity = pity
+  S.ink = (S.ink || 0) + tier.n * INK.perCard // 1 Ink for every card opened
   const pulls = rolled.map(({ c }) => {
     const isNew = !own(c)
     S.owned[c.key] = own(c) + 1
@@ -113,20 +115,32 @@ export function openFree(t, rand = Math.random) {
   return open(t, FREE.tier, 0, rand)
 }
 
-export function sellAll() {
-  const v = dupeValue()
-  if (!v) return 0
-  recordSale(S.stats, dupeCount(), v)
-  Object.keys(S.owned).forEach((k) => { if (S.owned[k] > 1) S.owned[k] = 1 })
-  S.coins += v; save(); emit()
-  return v
+// Applies a result from src/state/dupes.js: a success replaces the save, a refusal changes nothing.
+function apply(r) {
+  if (r.ok) { S = r.S; save(); emit() }
+  return r
 }
 
-export function sellOne(c) {
-  const n = own(c)
-  if (n < 2) return
-  S.owned[c.key] = n - 1; S.coins += R[c.ri].sell; recordSale(S.stats, 1, R[c.ri].sell); save(); emit()
-}
+export { sellValue, shredValue, craftCost, totals as dupeTotals, forgePool, forgeDefault, packDupes } from './dupes.js'
+export const ink = () => S.ink || 0
+
+/** Sells one spare copy of a card for coins. */
+export const sellOne = (c) => apply(D.sell(S, c.key, 1))
+
+/** Shreds `n` spare copies of a card into Ink. Returns the result ({ ok, ink, ... }). */
+export const shredCard = (c, n = 1) => apply(D.shred(S, c.key, n))
+/** Sells every spare copy that fits `filter` ({ themeId, ri }, both optional). Returns { ok, count, coins }. */
+export const sellDupes = (filter) => apply(D.sellAll(S, filter))
+/** Shreds every spare copy that fits `filter` into Ink. Returns { ok, count, ink }. */
+export const shredDupes = (filter) => apply(D.shredAll(S, filter))
+/** Crafts a card the player does not own, for Ink. Returns { ok, cost, ... }. */
+export const craftCard = (c) => apply(D.craft(S, c.key))
+/** Forges 5 spare copies (`keys`) of rarity `ri` in a theme into one card a rarity up. Returns { ok, key, isNew }. */
+export const forgeCards = (themeId, ri, keys, rand = Math.random) => apply(D.forge(S, themeId, ri, keys, rand))
+/** Pull summary (Part 11): sell the duplicates from one pack's `pulls` for coins. Never a last copy. */
+export const sellPackDupes = (pulls) => apply(D.sellPack(S, pulls))
+/** Pull summary (Part 11): shred the duplicates from one pack's `pulls` into Ink. Never a last copy. */
+export const shredPackDupes = (pulls) => apply(D.shredPack(S, pulls))
 
 /** Changes one setting (sound, haptics, speed, reel). Unknown keys and values are ignored. */
 export function setSetting(k, v) {

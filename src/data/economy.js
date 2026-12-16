@@ -30,3 +30,11 @@ export const HOT = { start: [2026, 12, 15], share: 0.5 }
 
 // The timed free Triple: one every FREE.every ms, stacking up to FREE.max. FREE.tier is its TIERS index.
 export const FREE = { every: 6 * 60 * 60 * 1000, max: 2, tier: 1 }
+
+// Duplicates (spec 5.2). Ink: INK.perCard for every card opened. Shredding a duplicate gives
+// INK.shredShare of its sell price in Ink (5 / 15 / 45 / 150 / 750); crafting an unowned card costs
+// INK.craftMult times its sell price (50 / 150 / 450 / 1500 / 7500). Ink only buys cards the player does not own.
+export const INK = { perCard: 1, shredShare: 0.5, craftMult: 5 }
+
+// Forge: FORGE.n duplicates of one rarity in one theme become one card of the next rarity up (never past Legendary).
+export const FORGE = { n: 5 }

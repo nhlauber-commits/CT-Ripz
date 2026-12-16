@@ -9,6 +9,7 @@ export const freshStats = (now = Date.now()) => ({
   v: 1, since: now, packs: noPacks(), cards: 0, byRarity: [0, 0, 0, 0, 0],
   dupesPulled: 0, dupesSold: 0, coinsSpent: 0, coinsFromSales: 0,
   best: [], log: [], sinceLegendary: 0, firstLegendary: null,
+  shredded: 0, inkFromShreds: 0, crafted: 0, inkSpent: 0, forged: 0, // optional: old saves have none
 })
 
 /** Returns usable stats for a save. An old save has none, so start from what it does hold. */
@@ -22,7 +23,7 @@ export function loadStats(S, now = Date.now()) {
   const ok = (e) => e && typeof e == 'object' && typeof e.k == 'string'
   st.best = st.best.filter(ok).slice(0, BEST_MAX)
   st.log = st.log.filter(ok).slice(0, LOG_MAX)
-  for (const k of ['cards', 'dupesPulled', 'dupesSold', 'coinsSpent', 'coinsFromSales', 'sinceLegendary']) if (typeof st[k] != 'number') st[k] = 0
+  for (const k of ['cards', 'dupesPulled', 'dupesSold', 'coinsSpent', 'coinsFromSales', 'sinceLegendary', 'shredded', 'inkFromShreds', 'crafted', 'inkSpent', 'forged']) if (typeof st[k] != 'number') st[k] = 0
   if (st.firstLegendary && !ok(st.firstLegendary)) st.firstLegendary = null
   return st
 }
@@ -52,5 +53,25 @@ export function recordPack(st, p, cost, pulls, now = Date.now()) {
 export function recordSale(st, count, coins) {
   st.dupesSold += count
   st.coinsFromSales += coins
+  return st
+}
+
+/** `count` duplicates shredded for `ink` Ink. */
+export function recordShred(st, count, ink) {
+  st.shredded += count
+  st.inkFromShreds += ink
+  return st
+}
+
+/** One card crafted for `ink` Ink. */
+export function recordCraft(st, ink) {
+  st.crafted++
+  st.inkSpent += ink
+  return st
+}
+
+/** One forge done. */
+export function recordForge(st) {
+  st.forged++
   return st
 }

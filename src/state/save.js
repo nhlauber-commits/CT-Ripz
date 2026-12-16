@@ -13,7 +13,7 @@ export const freshSettings = () => ({ sound: true, haptics: true, speed: 'normal
 
 /** A new player's save. Later parts add their fields here and in `fill`. */
 export const freshSave = (now = Date.now()) => ({
-  v: 3, coins: START, opened: 0, owned: {}, last: now, recent: [], stats: freshStats(now),
+  v: 3, coins: START, ink: 0, opened: 0, owned: {}, last: now, recent: [], stats: freshStats(now),
   xp: 0, pity: freshPity(), free: { n: 0, last: now }, freePacks: [], settings: freshSettings(),
 })
 
@@ -37,6 +37,7 @@ export function fill(s, now = Date.now()) {
   if (typeof S.last != 'number' || !isFinite(S.last)) S.last = now
   S.recent = Array.isArray(s.recent) ? [...new Set(s.recent.filter((k) => typeof k == 'string'))].slice(0, RECENT_MAX) : []
   S.stats = loadStats({ stats: s.stats, recent: S.recent }, now)
+  S.ink = typeof s.ink == 'number' && isFinite(s.ink) && s.ink >= 0 ? Math.floor(s.ink) : 0
   if (typeof S.xp != 'number' || !(S.xp >= 0)) S.xp = 0
   const cnt = (v, max) => (typeof v == 'number' && v >= 0 ? Math.min(max - 1, Math.floor(v)) : 0)
   S.pity = { epic: cnt(s.pity?.epic, PITY.epic), leg: cnt(s.pity?.leg, PITY.leg) }
