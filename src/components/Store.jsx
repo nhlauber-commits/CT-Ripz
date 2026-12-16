@@ -1,6 +1,6 @@
 import { T } from '../data/game.js'
 import { TIERS } from '../data/economy.js'
-import { useGame, found, unlocked, hot } from '../state/game.js'
+import { useGame, found, unlocked, hot, canTen } from '../state/game.js'
 import Pack from './Pack.jsx'
 import PackOffer from './PackOffer.jsx'
 import OddsTip from './OddsTip.jsx'
@@ -8,7 +8,7 @@ import HypeMeters from './HypeMeters.jsx'
 import HotDrop from './HotDrop.jsx'
 import FreePack from './FreePack.jsx'
 
-export default function Store({ active, theme, setTheme, onBuy, onClaim }) {
+export default function Store({ active, theme, setTheme, onBuy, onTen, onClaim }) {
   const S = useGame()
   const hd = hot().theme
   return (
@@ -37,7 +37,7 @@ export default function Store({ active, theme, setTheme, onBuy, onClaim }) {
           ))}
         </div>
         <div className="tags paper">
-          {TIERS.map((tier, ti) => <PackOffer key={tier.name} tier={tier} coins={S.coins} locked={!unlocked(tier.lvl)} onBuy={() => onBuy(ti)} />)}
+          {TIERS.map((tier, ti) => <PackOffer key={tier.name} tier={tier} coins={S.coins} locked={!unlocked(tier.lvl)} ten={canTen(ti)} onBuy={() => onBuy(ti)} onTen={() => onTen(ti)} />)}
         </div>
       </div>
     </section>

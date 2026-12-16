@@ -40,7 +40,7 @@ export default function Settings({ open, onClose }) {
           <button type="button" className="btn sec" autoFocus onClick={() => ref.current.close()}>Close</button>
         </div>
         <Toggle id="sound" label="Sound" hint="Rips, flips, stings and coins" on={set.sound} />
-        <Toggle id="haptics" label="Haptics" hint="Buzz on big pulls, where the phone allows. Coming soon" on={set.haptics} />
+        <Toggle id="haptics" label="Haptics" hint="Buzz on Rare and better, where the phone allows" on={set.haptics} />
         <div className="set-row">
           <span className="set-label" id="speed-l">Reveal speed<small>Fast halves the opening animations</small></span>
           <div className="seg" role="group" aria-labelledby="speed-l">
@@ -49,7 +49,7 @@ export default function Settings({ open, onClose }) {
             ))}
           </div>
         </div>
-        <Toggle id="reel" label="Reel" hint="Single packs spin a reel of cards first. Coming soon" on={set.reel} />
+        <Toggle id="reel" label="Reel" hint="Single packs spin a reel of cards first (not with reduced motion)" on={set.reel} />
         <div className="danger">
           <p>Start over wipes your coins and cards in this game. Classic keeps its own save.</p>
           <button type="button" className={'btn' + (armed ? ' hot' : ' sec')} onClick={startOver}>
