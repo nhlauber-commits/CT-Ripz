@@ -4,7 +4,7 @@
 // CPU players are always shown with a CPU tag (`cpu: true` on every row and entry).
 import { T } from '../data/game.js'
 import { hash } from '../art/helpers.js' // also builds t.cards for every theme
-import { TIERS, FEED, LEAGUE } from '../data/economy.js'
+import { TIERS, FEED, LEAGUE, LIFETIME } from '../data/economy.js'
 import { HANDLES } from '../data/social.js'
 import { seeded } from './rand.js'
 import { rollPack } from './economy.js'
@@ -15,7 +15,17 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x))
 
 // ---- the live feed ----
 /** CPU pulls of Epic or better in one time slot. The same slot always gives the same pulls, so reloads look continuous. */
+const slotCache = new Map() // a slot never changes, so it is rolled once
 export function slotPulls(slot) {
+  let out = slotCache.get(slot)
+  if (!out) {
+    out = rollSlot(slot)
+    if (slotCache.size > 4000) slotCache.clear()
+    slotCache.set(slot, out)
+  }
+  return out
+}
+function rollSlot(slot) {
   const rand = seeded(hash('feed:' + slot))
   const tier = TIERS[Math.floor(rand() * Math.min(FEED.tiers, TIERS.length))]
   const t = T[Math.floor(rand() * T.length)]
@@ -77,6 +87,32 @@ export function league(week, { gain = 0, at = Date.now() } = {}) {
   rows.sort((x, y) => y.gain - x.gain || (x.you ? 1 : y.you ? -1 : 0))
   rows.forEach((r, i) => { r.rank = i + 1 })
   return { week, rows, rank: rows.find((r) => r.you).rank, gain: rows.find((r) => r.you).gain, p, final: p >= 1, left: Math.max(0, b - at) }
+}
+
+// ---- lifetime standing ----
+/** The 20 CPU players of the lifetime table: a fixed seeded pick of the handles, each with a start score and a weekly rate. */
+const lifeRoster = (() => {
+  const rand = seeded(hash('life'))
+  const pool = HANDLES.slice()
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]] }
+  const [s0, s1] = LIFETIME.start, [r0, r1] = LIFETIME.rate
+  return pool.slice(0, LEAGUE.cpus).map((name) => ({
+    name, start: Math.round(s0 + (s1 - s0) * Math.pow(rand(), LIFETIME.skew)), rate: r0 + (r1 - r0) * rand(),
+  }))
+})()
+/**
+ * The lifetime table at time `now` (ms): the CPU players' total collection scores and the player's (`playerScore`).
+ * A CPU total only rises. Rows are { rank, name, cpu, you, score }; no prizes. Returns { rows, rank, score }.
+ */
+export function lifetime(now = Date.now(), playerScore = 0) {
+  const [y, m, d] = LIFETIME.epoch
+  const weeks = Math.max(0, (now - new Date(y, m - 1, d).getTime()) / (7 * DAY))
+  const rows = lifeRoster.map((c) => ({ name: c.name, cpu: true, you: false, score: Math.min(LIFETIME.cap, Math.floor(c.start + c.rate * weeks)) }))
+  rows.push({ name: 'You', cpu: false, you: true, score: Math.max(0, Math.floor(playerScore)) })
+  rows.sort((a, b) => b.score - a.score || (a.you ? 1 : b.you ? -1 : 0))
+  rows.forEach((r, i) => { r.rank = i + 1 })
+  const me = rows.find((r) => r.you)
+  return { rows, rank: me.rank, score: me.score }
 }
 
 // ---- the player's league record (S.league) ----

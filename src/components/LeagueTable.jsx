@@ -1,34 +1,65 @@
-import { useGame, leagueNow } from '../state/game.js'
+import { useRef, useState } from 'react'
+import { useGame, leagueNow, lifetimeNow } from '../state/game.js'
 import { LEAGUE } from '../data/economy.js'
 import { rewardText } from '../state/progress.js'
 import { prizeFor } from '../state/social.js'
 import { useBeat } from './useBeat.js'
 
 const left = (ms) => { const h = Math.ceil(ms / 3600000); return h >= 24 ? Math.ceil(h / 24) + ' days' : h + ' hr' }
+const TABS = [['weekly', 'Weekly'], ['life', 'Lifetime']]
 
-// Stats: this week's league. The player and 20 CPU players (each tagged CPU), by collection score gained since Monday 00:00.
+// Stats: the league in two sections, Weekly (score gained since Monday 00:00, with prizes) and Lifetime (total score, no
+// prizes). Every CPU player is tagged CPU. The tabs work with arrow keys, Home, End, touch and click.
 export default function LeagueTable() {
   useGame(); useBeat(60000)
-  const t = leagueNow()
+  const [tab, setTab] = useState('weekly')
+  const refs = useRef({})
+  const w = leagueNow(), l = lifetimeNow()
+  const key = (e) => {
+    const i = TABS.findIndex(([id]) => id === tab)
+    const n = e.key === 'ArrowRight' ? (i + 1) % 2 : e.key === 'ArrowLeft' ? (i + 1) % 2 : e.key === 'Home' ? 0 : e.key === 'End' ? 1 : -1
+    if (n < 0) return
+    e.preventDefault(); setTab(TABS[n][0]); refs.current[TABS[n][0]]?.focus()
+  }
+  const rows = tab === 'weekly' ? w.rows : l.rows
   return (
     <section className="sticker st-league" aria-labelledby="lg-h">
-      <div className="rule"><h3 id="lg-h">Weekly league</h3><span className="lg-left">Resets Monday 00:00, in {left(t.left)}</span></div>
-      <p className="lg-rank">You are <b className="num">#{t.rank}</b> of {t.rows.length} with <b className="num">{t.gain}</b> points gained this week.</p>
-      <p className="lg-prizes">{LEAGUE.rewards.map((r, i) => `${['1st', '2nd', '3rd'][i]}: ${rewardText(r)}`).join(' · ')}</p>
-      <table>
-        <caption className="vh">League table, best first</caption>
-        <thead><tr><th scope="col">Place</th><th scope="col">Player</th><th scope="col">Points gained</th></tr></thead>
-        <tbody>
-          {t.rows.map((r) => (
-            <tr key={r.name} data-you={r.you} data-top={prizeFor(r.rank) ? r.rank : undefined}>
-              <td className="num">{r.rank}</td>
-              <td>{r.cpu ? <><span className="tag">CPU</span> {r.name}</> : <b>You</b>}</td>
-              <td className="num">{r.gain}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="lg-note">Points are the collection score you gain this week. CPU players are simulated.</p>
+      <div className="rule"><h3 id="lg-h">League</h3></div>
+      <div className="lg-tabs" role="tablist" aria-label="League sections" onKeyDown={key}>
+        {TABS.map(([id, name]) => (
+          <button key={id} type="button" role="tab" id={'lg-t-' + id} aria-controls="lg-panel" aria-selected={tab === id} tabIndex={tab === id ? 0 : -1}
+            ref={(el) => { refs.current[id] = el }} onClick={() => setTab(id)}>{name}</button>
+        ))}
+      </div>
+      <div id="lg-panel" role="tabpanel" aria-labelledby={'lg-t-' + tab}>
+        {tab === 'weekly' ? (
+          <>
+            <p className="lg-left">Resets Monday 00:00, in {left(w.left)}</p>
+            <p className="lg-rank">You are <b className="num">#{w.rank}</b> of {w.rows.length} with <b className="num">{w.gain}</b> points gained this week.</p>
+            <p className="lg-prizes">{LEAGUE.rewards.map((r, i) => `${['1st', '2nd', '3rd'][i]}: ${rewardText(r)}`).join(' · ')}</p>
+          </>
+        ) : (
+          <>
+            <p className="lg-left">Total collection score, no prizes</p>
+            <p className="lg-rank">You are <b className="num">#{l.rank}</b> of {l.rows.length} with a collection score of <b className="num">{l.score}</b>.</p>
+            <p className="lg-prizes">Duplicates do not count. The CPU players keep growing, so keep collecting.</p>
+          </>
+        )}
+        <table>
+          <caption className="vh">{tab === 'weekly' ? 'Weekly league table, best first' : 'Lifetime table, best first'}</caption>
+          <thead><tr><th scope="col">Place</th><th scope="col">Player</th><th scope="col">{tab === 'weekly' ? 'Points gained' : 'Collection score'}</th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.name} data-you={r.you} data-top={tab === 'weekly' && prizeFor(r.rank) ? r.rank : undefined}>
+                <td className="num">{r.rank}</td>
+                <td>{r.cpu ? <><span className="tag">CPU</span> {r.name}</> : <b>You</b>}</td>
+                <td className="num">{tab === 'weekly' ? r.gain : r.score}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="lg-note">{tab === 'weekly' ? 'Points are the collection score you gain this week.' : 'Lifetime ranks your whole collection.'} CPU players are simulated.</p>
+      </div>
     </section>
   )
 }

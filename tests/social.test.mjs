@@ -199,3 +199,24 @@ test('weeks closed: one result for the last active week, nothing for the skipped
   assert.equal(S.league.start, gain) // the new week starts from the current score
   assert.equal(S.coins, coins); assert.equal(S.freePacks.length, 0) // nothing paid for the skipped weeks
 })
+
+test('lifetime: deterministic, sorted, CPU totals rise, a new player is near the bottom and a full collection is 1st', () => {
+  const t0 = new Date(2026, 11, 14).getTime(), wk = 7 * 86400000
+  const a = SO.lifetime(t0 + 3 * wk, 100), b = SO.lifetime(t0 + 3 * wk, 100)
+  assert.deepEqual(a, b)
+  for (let i = 1; i < a.rows.length; i++) assert.ok(a.rows[i - 1].score >= a.rows[i].score)
+  assert.equal(a.rows.length, LEAGUE.cpus + 1)
+  assert.ok(a.rows.filter((r) => r.cpu).length === LEAGUE.cpus)
+  let prev = null
+  for (let w = 0; w <= 60; w += 2) {
+    const t = SO.lifetime(t0 + w * wk, 0), g = Object.fromEntries(t.rows.filter((r) => r.cpu).map((r) => [r.name, r.score]))
+    if (prev) for (const n in g) assert.ok(g[n] >= prev[n])
+    prev = g
+  }
+  const max = T.reduce((n, t) => n + t.cards.reduce((m, c) => m + P.xpFor(c.ri) * 0 + [1, 2, 5, 15, 50][c.ri], 0), 0)
+  for (const w of [0, 4, 26, 200]) {
+    assert.ok(SO.lifetime(t0 + w * wk, 0).rank >= LEAGUE.cpus - 1, 'score 0 is near the bottom')
+    assert.equal(SO.lifetime(t0 + w * wk, max).rank, 1, 'every card is 1st')
+  }
+  assert.ok(SO.lifetime(t0 + 8 * wk, 2500).rank <= 8) // a dedicated collector climbs
+})

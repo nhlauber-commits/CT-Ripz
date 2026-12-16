@@ -1159,3 +1159,9 @@ button.slot.empty:hover .num{transform:rotate(-4deg)}
 @media (prefers-reduced-motion:reduce){.lr-rays{animation:none}.leaguechip{transition:none}}
 dialog.league-res{margin:auto}
 @media (max-width:767px){dialog.league-res{margin:auto 0 0}}
+/* Part 14 round 2: league sections */
+.lg-tabs{display:flex;gap:10px;margin:0 0 14px}
+.lg-tabs button{flex:1;min-height:48px;padding:0 14px;border:3px solid var(--cream);background:var(--ink);color:var(--cream);font:400 22px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;box-shadow:4px 4px 0 var(--pink)}
+.lg-tabs button[aria-selected=true]{background:var(--yellow);color:var(--ink);border-color:var(--ink);box-shadow:4px 4px 0 var(--cyan);transform:rotate(-1deg)}
+.lg-tabs button:focus-visible{outline-offset:2px}
+.st-league .lg-left{margin-bottom:8px}

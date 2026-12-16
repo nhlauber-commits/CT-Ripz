@@ -157,3 +157,7 @@ export const LEAGUE = {
   cpus: 20, low: 15, high: 230, skew: 1.15, skill: 0.5, e: [0.75, 1.3],
   rewards: [{ pack: 'mega' }, { pack: 'triple' }, { coins: 500 }], keep: 12,
 }
+// Lifetime standing (no prizes): the same 20 CPU players' total collection scores. A CPU's total is
+// start + rate * weeks since `epoch` (local date), never above `cap` (a bit under the best possible score, so a
+// complete collection is always 1st). start and rate are spread by each CPU's seed: start = start[0] + (start[1] - start[0]) * u ^ skew.
+export const LIFETIME = { epoch: [2026, 12, 14], start: [120, 2600], skew: 1.3, rate: [15, 110], cap: 4200 }

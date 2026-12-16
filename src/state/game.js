@@ -212,6 +212,8 @@ export const score = () => P.collectionScore(S)
 export const bigPulls = (now = today().getTime()) => SO.feed(now - FEED.window, now, SO.minePulls(S, BY))
 /** The league table for this week with the player's gain so far. */
 export const leagueNow = () => SO.league(S.league.week, { gain: P.collectionScore(S) - S.league.start, at: today().getTime() })
+/** The lifetime standing: the player's total collection score against the CPU players'. */
+export const lifetimeNow = () => SO.lifetime(today().getTime(), P.collectionScore(S))
 /** The finished league week waiting on the results screen, or null. */
 export const leagueResult = () => SO.pending(S)
 /** Claims a league result (once): pays 1st a Mega, 2nd a Triple, 3rd 500 coins. */
