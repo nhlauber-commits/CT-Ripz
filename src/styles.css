@@ -382,10 +382,16 @@ button.slot{display:block;width:100%;border:0;text-align:left}
 .filters button:hover{background:var(--yellow)}
 .filters button[aria-pressed=true]{background:var(--ink);color:var(--yellow);box-shadow:3px 3px 0 var(--pink);transform:rotate(-2deg)}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:clamp(14px,1.8vw,22px)}
-.slots .slot{position:relative;padding:8px;background:color-mix(in srgb,var(--ink) 10%,var(--cream));border:3px dashed var(--ink)}
-.slot .card{transition:transform .15s}
+.slots .slot{position:relative;padding:12px;background:color-mix(in srgb,var(--ink) 10%,var(--cream));border:3px dashed var(--ink);
+  /* Perf: only slots near the screen are laid out and painted. Paint is clipped to the slot, so everything (shadow, count badge, hover tilt) stays inside its padding. */
+  content-visibility:auto;contain-intrinsic-size:auto 150px auto 238px}
+.slot .card{transition:transform .15s;box-shadow:0 0 0 3px var(--ink),4px 5px 0 color-mix(in srgb,var(--ink) 80%,transparent)}
+/* Perf: the colour-dodge sheen is a blend layer on every card; it exists only while a card is hovered. */
+.slot .card:not(:hover) .sheen{visibility:hidden}
+.slot .card .sheen{transition:opacity .2s,visibility 0s}
+.slot .card:not(:hover) .sheen{transition:opacity .2s,visibility 0s .2s}
 button.slot:hover .card{transform:rotate(-3deg) scale(1.05)}
-.slot .cnt{position:absolute;top:-12px;right:-10px;z-index:3;min-width:38px;height:38px;display:grid;place-items:center;border-radius:50%;
+.slot .cnt{position:absolute;top:2px;right:3px;z-index:3;min-width:38px;height:38px;display:grid;place-items:center;border-radius:50%;
   font:400 19px/1 var(--display);color:var(--white);background:var(--pink-lo);border:3px solid var(--ink);box-shadow:2px 2px 0 var(--ink);transform:rotate(10deg)}
 .slot.empty>div{aspect-ratio:5/7;display:grid;place-items:center;
   background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--ink) 45%,transparent) 0 1.7px,transparent 2.1px) 0 0/8px 8px}
