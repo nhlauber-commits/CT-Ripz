@@ -214,6 +214,10 @@ export function statValue(S, stat) {
     case 'streak': return S.streak.best
     case 'level': return levelFor(S.xp)
     case 'score': return collectionScore(S)
+    // Part 14: league finishes (counted in social.js when a week is settled)
+    case 'lgWeeks': return S.counts.leagueWeeks || 0
+    case 'lgFirst': return S.counts.leagueFirst || 0
+    case 'lgPodium': return S.counts.leaguePodium || 0
     default: return 0
   }
 }

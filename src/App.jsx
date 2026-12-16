@@ -13,6 +13,7 @@ import Inventory from './components/Inventory.jsx'
 import Arcade from './components/Arcade.jsx'
 import Stats from './components/Stats.jsx'
 import OpeningOverlay from './components/OpeningOverlay.jsx'
+import LeagueResults from './components/LeagueResults.jsx'
 
 // Buttons that tick when pressed. A button can name its own sound with data-snd (for example "coin"), or "none".
 const TAPS = '.btn, [role=tab], .tool, .switch, .seg button, .themes button, .index button'
@@ -90,6 +91,7 @@ export default function App() {
         </main>
       </div>
       <OpeningOverlay stage={stage} onAgain={again} onClose={() => setStage(null)} />
+      <LeagueResults hold={!!stage} />
     </>
   )
 }

@@ -10,6 +10,8 @@ import Rank from './Rank.jsx'
 import HotDrop from './HotDrop.jsx'
 import FreePack from './FreePack.jsx'
 import Legendaries from './Legendaries.jsx'
+import LeagueSticker from './LeagueSticker.jsx'
+import BigPulls from './BigPulls.jsx'
 
 const fmt = (n) => n.toLocaleString('en-US')
 
@@ -41,6 +43,8 @@ export default function Home({ active, go, showCard, theme, setTheme, onClaim, o
 
       <HotDrop poster onGo={(t) => { setTheme(t); go('store') }} />
       <Rank go={go} />
+      {/* Part 14: simulated social */}
+      <div className="home-social"><LeagueSticker go={go} /><BigPulls /></div>
 
       <dl className="ledger paper">
         <div className="tile">

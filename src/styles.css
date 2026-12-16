@@ -1094,3 +1094,74 @@ button.slot.empty:hover .num{transform:rotate(-4deg)}
 }
 @media (max-width:420px){.lvl-chip .lvl-bar{width:48px}}
 @media (prefers-reduced-motion:reduce){.streak-days [data-state=now],.miles [data-state=ready],.sheet-ach [data-state=ready]{animation:none}}
+
+/* ---------- Part 14: simulated social (feed, league) ---------- */
+.ticker .feed{display:inline-flex;align-items:baseline;gap:6px;margin:4px 0;padding:5px 12px 4px;background:var(--ink);color:var(--cream);border-left:6px solid var(--rc)}
+.ticker .feed b{font-weight:400;color:var(--rc)}
+.tag{display:inline-block;padding:2px 6px 1px;background:var(--ink);color:var(--cyan);border:2px solid var(--cyan);font:800 11px/1.1 var(--body);letter-spacing:.14em;text-transform:uppercase;vertical-align:.12em}
+.paper .tag{background:var(--ink);color:var(--cyan)}
+
+.home-social{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(22px,2.8vw,34px);align-items:start}
+.leaguechip{position:relative;display:grid;gap:6px;justify-items:start;overflow:hidden;padding:20px 22px;text-align:left;color:var(--ink);background:var(--yellow);--sh:var(--cyan);transform:rotate(-1deg);min-height:44px;transition:transform .12s}
+.leaguechip:hover{transform:rotate(0) translateY(-3px)}
+.leaguechip:focus-visible{--focus:var(--ink);outline-offset:-9px}
+.leaguechip>*{position:relative}
+.lc-k{font:800 13px/1 var(--body);letter-spacing:.16em;text-transform:uppercase}
+.lc-n{font-size:clamp(84px,14vw,150px);line-height:.85;color:var(--cream);--mis:var(--pink);text-shadow:.045em .045em 0 var(--ink),.1em .1em 0 var(--pink)}
+.lc-t{font:400 24px/1.05 var(--display);letter-spacing:.05em;text-transform:uppercase}
+.lc-t small{display:block;margin-top:6px;font:700 13px/1.2 var(--body);letter-spacing:.04em;text-transform:none}
+
+.bigpulls{position:relative;overflow:hidden;padding:20px clamp(16px,2.4vw,26px) 18px;background:var(--cream);--sh:var(--violet)}
+.bigpulls>*:not(.ht){position:relative}
+.bigpulls .ht{opacity:.18}
+.bigpulls h3{font:400 24px/1 var(--display);letter-spacing:.08em;text-transform:uppercase}
+.bigpulls li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:9px 0 8px;border-bottom:3px dashed var(--ink);border-left:8px solid var(--rc);padding-left:12px;margin-bottom:6px}
+.bigpulls li[data-you=true]{background:var(--lime)}
+.bigpulls .bp-who{font-weight:800}
+.bigpulls .bp-what{flex:1 1 140px;font-weight:600}
+.bigpulls .bp-what em{font-style:normal;font-weight:800}
+.bigpulls .bp-r{padding:2px 8px 1px;background:var(--rc);color:var(--ink);border:2px solid var(--ink);font:400 14px/1.2 var(--display);letter-spacing:.08em;text-transform:uppercase}
+.bigpulls small{width:100%;font-weight:700;color:var(--dim)}
+.bp-note,.lg-note{margin-top:10px;font-size:13px;font-weight:600;color:var(--dim)}
+
+.stats>.st-league{grid-column:1/-1}
+.st-league{padding:22px clamp(14px,2.4vw,26px) 24px;background:var(--ink-2);--sh:var(--lime)}
+.st-league .rule{flex-wrap:wrap;justify-content:space-between}
+.st-league h3{font:400 26px/1 var(--display);letter-spacing:.08em;text-transform:uppercase}
+.lg-left{font:800 13px/1 var(--body);letter-spacing:.12em;text-transform:uppercase}
+.lg-rank{font-size:18px;font-weight:700}
+.lg-rank b{font-size:34px;color:var(--yellow);letter-spacing:.02em}
+.lg-prizes{margin:6px 0 14px;font-weight:700;font-size:14px;color:var(--cyan)}
+.st-league table{width:100%;border-collapse:separate;border-spacing:0 4px}
+.st-league th{padding:4px 10px;text-align:left;font:800 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.st-league td{padding:9px 10px 7px;min-height:44px;background:color-mix(in srgb,var(--cream) 10%,transparent)}
+.st-league td:last-child,.st-league th:last-child{text-align:right}
+.st-league td.num{font-size:22px}
+.st-league tr[data-top] td{background:color-mix(in srgb,var(--yellow) 24%,transparent)}
+.st-league tr[data-you=true] td{background:var(--pink);color:var(--ink);font-weight:800;box-shadow:inset 0 3px 0 var(--ink),inset 0 -3px 0 var(--ink)}
+.st-league tr[data-you=true] .num{color:var(--ink)}
+
+.league-res .sheet-in{overflow:hidden;text-align:center}
+.league-res .sheet-in>*:not(.lr-rays){position:relative}
+.lr-rays{position:absolute;left:50%;top:18%;width:230%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;opacity:.5;background:repeating-conic-gradient(var(--yellow) 0 7deg,var(--pink) 7deg 14deg);animation:spin-c 90s linear infinite}
+.league-res .sheet-head{justify-content:center;text-align:center}
+.league-res .sheet-head h2{font-size:clamp(30px,7vw,46px)}
+.lr-week{font:800 13px/1 var(--body);letter-spacing:.16em;text-transform:uppercase}
+.lr-place{display:grid;justify-items:center;gap:6px;margin:10px 0 14px;font-weight:700}
+.lr-place .num{font-size:clamp(90px,24vw,150px);line-height:.85;color:var(--yellow);--mis:var(--pink);text-shadow:.045em .045em 0 var(--ink)}
+.lr-top{display:grid;gap:6px;margin:0 0 14px;text-align:left}
+.lr-top li{display:flex;align-items:baseline;gap:10px;padding:8px 12px 6px;background:var(--cream);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.lr-top .num{font-size:24px}
+.lr-top small{margin-left:auto;font-weight:700}
+.lr-prize{margin-bottom:16px;font-size:18px;font-weight:700}
+.league-res .btn{margin:0 auto}
+@media (max-width:860px){.home-social{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.lr-rays{animation:none}.leaguechip{transition:none}}
+dialog.league-res{margin:auto}
+@media (max-width:767px){dialog.league-res{margin:auto 0 0}}
+/* Part 14 round 2: league sections */
+.lg-tabs{display:flex;gap:10px;margin:0 0 14px}
+.lg-tabs button{flex:1;min-height:48px;padding:0 14px;border:3px solid var(--cream);background:var(--ink);color:var(--cream);font:400 22px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;box-shadow:4px 4px 0 var(--pink)}
+.lg-tabs button[aria-selected=true]{background:var(--yellow);color:var(--ink);border-color:var(--ink);box-shadow:4px 4px 0 var(--cyan);transform:rotate(-1deg)}
+.lg-tabs button:focus-visible{outline-offset:2px}
+.st-league .lg-left{margin-bottom:8px}

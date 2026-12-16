@@ -2,7 +2,7 @@
 // On first start a Classic save (packrip-v2) is copied across once and never written (src/state/save.js).
 import { useSyncExternalStore } from 'react'
 import { R, T } from '../data/game.js'
-import { TIERS, CAP, WAIT, FREE, PITY, INK, OPEN } from '../data/economy.js'
+import { TIERS, CAP, WAIT, FREE, PITY, INK, OPEN, FEED } from '../data/economy.js'
 import '../art/helpers.js' // builds t.cards for every theme
 import { recordPack } from './stats.js'
 import { KEY, load, freshSave, freshSettings, RECENT_MAX } from './save.js'
@@ -10,6 +10,7 @@ import { rollPack, pickCard, accrue, accrueFree, claimFree, untilFree as freeIn,
 import * as P from './progress.js'
 import { tellFor } from './opening.js'
 import * as D from './dupes.js'
+import * as SO from './social.js'
 
 export { KEY }
 
@@ -71,7 +72,8 @@ export function tick() {
   const got = f.n !== S.free.n
   S.free = f
   const newDay = P.syncMissions(S, today()) // a new day or week: fresh missions, and the streak card re-reads the date
-  if (paid || got || newDay) { save(); emit() }
+  const newWeek = SO.syncLeague(S, today()) // Part 14: a new Monday settles the league week
+  if (paid || got || newDay || newWeek) { save(); emit() }
 }
 
 /** Free Triples ready to claim. */
@@ -92,7 +94,7 @@ if (import.meta.env.DEV) {
     force: (ri = 4, packs = 1) => { forced = { ri, packs } },
     coins: (n) => { S.coins = n; save(); emit() },
     xp: (n) => { S.xp = n; save(); emit() },
-    days: (n = 0) => { dayShift = n * 86400000; if (P.syncMissions(S, today())) save(); emit() },
+    days: (n = 0) => { dayShift = n * 86400000; const a = P.syncMissions(S, today()), b = SO.syncLeague(S, today()); if (a || b) save(); emit() },
   }
 }
 
@@ -204,6 +206,20 @@ export const dismissWelcome = () => { S.welcome = false; save(); emit() }
 export const streak = () => P.streakInfo(S, today())
 /** Collection score. */
 export const score = () => P.collectionScore(S)
+
+// Simulated social (Part 14). The rules are in social.js; these read the save and the game's clock.
+/** Big pulls (Epic or better) from the last FEED.window: CPU players and the player's own, newest first. */
+export const bigPulls = (now = today().getTime()) => SO.feed(now - FEED.window, now, SO.minePulls(S, BY))
+/** The league table for this week with the player's gain so far. */
+export const leagueNow = () => SO.league(S.league.week, { gain: P.collectionScore(S) - S.league.start, at: today().getTime() })
+/** The lifetime standing: the player's total collection score against the CPU players'. */
+export const lifetimeNow = () => SO.lifetime(today().getTime(), P.collectionScore(S))
+/** The finished league week waiting on the results screen, or null. */
+export const leagueResult = () => SO.pending(S)
+/** Claims a league result (once): pays 1st a Mega, 2nd a Triple, 3rd 500 coins. */
+export const claimLeagueResult = (week) => done(SO.claimLeague(S, week))
+/** The table of a finished week, as the results screen shows it. */
+export const leagueOf = (week) => { const r = S.league.results.find((x) => x.week === week); return r && SO.league(week, { gain: r.gain, at: SO.weekEnd(week) }) }
 
 /** Changes one setting (sound, haptics, speed, reel). Unknown keys and values are ignored. */
 export function setSetting(k, v) {
