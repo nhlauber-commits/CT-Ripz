@@ -49,6 +49,24 @@ Card art is moving to real, freely licensed Wikimedia Commons photos, one theme 
 Higgsfield (image generation) runs on Nick's computer only. Everyone else writes requests
 (see `docs/images.md`) and uses a code-made fallback until the file arrives. Never block on images.
 
+## The AI team
+- **Nick** (founder, creative director): sets priorities, decides on looks and feel, approves every merge.
+- **Claude Code** (lead developer): builds each task on its own branch, keeps tests and `check` green,
+  keeps this file and `docs/` current, and passes work to the others.
+- **Codex / GPT-6 Astra** (reviewer): reviews each branch before it is merged, gives a second opinion on
+  structure, digs into hard bugs, and checks the numbers behind odds, prices and coin rates.
+  Writes code only when Nick asks, on its own branch.
+- **Gemini / Neon** (visual and research): looks at screenshots and gives design feedback against
+  `docs/brief.md`, reads long documents, does research. Does not write or review code.
+  On Nick's computer Claude reaches Gemini directly through the local `gemini` MCP bridge (Nick's
+  Google AI Studio key): `gemini_ask` with `model: "gemini-4-neon"` and screenshots attached as
+  `images`. It is billed to Nick's AI Studio credit, so send small prompts and a few screenshots, not diffs.
+
+How a task moves: Nick picks it → Claude builds it on a branch → Codex reviews the branch →
+for visual changes, screenshots go to Gemini → Claude makes the fixes → Nick approves the merge.
+One AI writes on a branch at a time. Treat another AI's findings as suggestions to check, not orders.
+Project facts belong in this file and `docs/`, not only in a chat, so every AI starts from the same place.
+
 ## Git
 - Work on a branch, not `main`. Small commits with plain messages. Never commit `.env`.
 - The GitHub repo is `nhlauber-commits/CT-Ripz`.
