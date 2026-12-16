@@ -2,8 +2,9 @@ import { useRef, useState } from 'react'
 import { useGame, leagueNow, lifetimeNow } from '../state/game.js'
 import { LEAGUE } from '../data/economy.js'
 import { rewardText } from '../state/progress.js'
-import { prizeFor } from '../state/social.js'
+import { prizeFor, nth } from '../state/social.js'
 import { useBeat } from './useBeat.js'
+import CpuTag from './CpuTag.jsx'
 
 const left = (ms) => { const h = Math.ceil(ms / 3600000); return h >= 24 ? Math.ceil(h / 24) + ' days' : h + ' hr' }
 const TABS = [['weekly', 'Weekly'], ['life', 'Lifetime']]
@@ -16,8 +17,8 @@ export default function LeagueTable() {
   const refs = useRef({})
   const w = leagueNow(), l = lifetimeNow()
   const key = (e) => {
-    const i = TABS.findIndex(([id]) => id === tab)
-    const n = e.key === 'ArrowRight' ? (i + 1) % 2 : e.key === 'ArrowLeft' ? (i + 1) % 2 : e.key === 'Home' ? 0 : e.key === 'End' ? 1 : -1
+    const i = TABS.findIndex(([id]) => id === tab), L = TABS.length
+    const n = e.key === 'ArrowRight' ? (i + 1) % L : e.key === 'ArrowLeft' ? (i + L - 1) % L : e.key === 'Home' ? 0 : e.key === 'End' ? L - 1 : -1
     if (n < 0) return
     e.preventDefault(); setTab(TABS[n][0]); refs.current[TABS[n][0]]?.focus()
   }
@@ -31,15 +32,17 @@ export default function LeagueTable() {
             ref={(el) => { refs.current[id] = el }} onClick={() => setTab(id)}>{name}</button>
         ))}
       </div>
-      <div id="lg-panel" role="tabpanel" aria-labelledby={'lg-t-' + tab}>
+      <div id="lg-panel" role="tabpanel" aria-labelledby={'lg-t-' + tab} tabIndex={0}>
         {tab === 'weekly' ? (
           <>
+            <h4 className="lg-h">Weekly</h4>
             <p className="lg-left">Resets Monday 00:00, in {left(w.left)}</p>
             <p className="lg-rank">You are <b className="num">#{w.rank}</b> of {w.rows.length} with <b className="num">{w.gain}</b> points gained this week.</p>
-            <p className="lg-prizes">{LEAGUE.rewards.map((r, i) => `${['1st', '2nd', '3rd'][i]}: ${rewardText(r)}`).join(' · ')}</p>
+            <p className="lg-prizes">{LEAGUE.rewards.map((r, i) => `${nth(i + 1)}: ${rewardText(r)}`).join(' · ')}</p>
           </>
         ) : (
           <>
+            <h4 className="lg-h">Lifetime</h4>
             <p className="lg-left">Total collection score, no prizes</p>
             <p className="lg-rank">You are <b className="num">#{l.rank}</b> of {l.rows.length} with a collection score of <b className="num">{l.score}</b>.</p>
             <p className="lg-prizes">Duplicates do not count. The CPU players keep growing, so keep collecting.</p>
@@ -52,7 +55,7 @@ export default function LeagueTable() {
             {rows.map((r) => (
               <tr key={r.name} data-you={r.you} data-top={tab === 'weekly' && prizeFor(r.rank) ? r.rank : undefined}>
                 <td className="num">{r.rank}</td>
-                <td>{r.cpu ? <><span className="tag">CPU</span> {r.name}</> : <b>You</b>}</td>
+                <td>{r.cpu ? <CpuTag handle={r.name} /> : <b>You</b>}</td>
                 <td className="num">{tab === 'weekly' ? r.gain : r.score}</td>
               </tr>
             ))}

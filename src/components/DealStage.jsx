@@ -68,9 +68,10 @@ export default function DealStage({ heading, pulls, tier, theme, ms, reduced, ha
   }
   const walked = () => {
     const i = walk[0]
+    const last = walk.length === 1 && up.every((u, k) => u || k === i) // nothing left: "See the haul" takes focus instead
     setUp((u) => { const x = [...u]; x[i] = true; return x })
     setWalk((w) => w.slice(1))
-    setTimeout(() => els.current[i]?.focus(), 0)
+    if (!last) later(() => els.current[i]?.focus(), 0)
   }
 
   useEffect(() => {

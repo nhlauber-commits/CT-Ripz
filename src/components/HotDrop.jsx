@@ -1,10 +1,11 @@
 import { HOT } from '../data/economy.js'
-import { hot } from '../state/game.js'
+import { useGame, hot } from '../state/game.js'
 import Card from './Card.jsx'
 
 // Today's Hot Drop: the theme and its featured Legendary. `poster` is the Home version (links to the Store);
 // otherwise it is the Store banner with the featured card shown big.
 export default function HotDrop({ poster = false, onGo }) {
+  useGame() // re-read at local midnight: the game's tick emits when the day changes
   const h = hot(), t = h.theme
   const share = Math.round(HOT.share * 100)
   return (

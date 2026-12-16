@@ -18,7 +18,7 @@ export default function Walkout({ p, theme, ms, haptics, fx, onEnd: end }) {
   useEffect(() => {
     later(() => { play('sting4'); buzz(4, haptics); fx.current?.({ y: 0.42, n: 120, colors: ['--legendary', '--yellow', '--white', '--orange'], power: 1.2 }) }, w * 0.52)
     later(onEnd, w)
-    const key = (e) => { if (e.key !== 'Tab') { e.preventDefault(); onEnd() } }
+    const key = (e) => { if (e.key !== 'Tab' && !e.repeat) { e.preventDefault(); onEnd() } } // a held key from the last card never skips it
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   }, [])

@@ -181,3 +181,25 @@ test('free Triples: one per 6 hours, stack to 2, build while closed, restart the
   // a clock that went back never pays
   assert.equal(accrueFree({ n: 1, last: t0 }, t0 - H).n, 1)
 })
+
+test('the odds panel\'s "at least one" odds are exact, with and without the Hype meter, and match a seeded simulation', async () => {
+  const { atLeastOdds } = await import('../src/state/economy.js')
+  const tail = (k) => R.slice(k).reduce((n, r) => n + r.w, 0) / 100
+  // no pity: the closed form
+  assert.ok(Math.abs(atLeastOdds(TIERS[1], 2) - (1 - Math.pow(1 - tail(2), 3))) < 1e-12)
+  assert.equal(atLeastOdds(TIERS[2], 2), 1)
+  assert.equal(atLeastOdds(TIERS[3], 3, { epic: 0, leg: 0 }), 1)
+  // pity due inside the pack: certain
+  assert.equal(atLeastOdds(TIERS[0], 4, { epic: 0, leg: PITY.leg - 1 }), 1)
+  assert.equal(atLeastOdds(TIERS[1], 3, { epic: PITY.epic - 3, leg: 0 }), 1)
+  // against rollPack, for a few meter positions and tiers
+  for (const [ti, pity] of [[1, { epic: 20, leg: 80 }], [2, { epic: 27, leg: 87 }], [3, { epic: 5, leg: 85 }]]) {
+    const rand = seeded(31 + ti), N = 60000
+    const hits = [0, 0, 0]
+    for (let i = 0; i < N; i++) {
+      const rs = rollPack(T[0], TIERS[ti], pity, rand).pulls.map((p) => p.ri), best = Math.max(...rs)
+      ;[2, 3, 4].forEach((k, j) => { if (best >= k) hits[j]++ })
+    }
+    ;[2, 3, 4].forEach((k, j) => assert.ok(Math.abs(hits[j] / N - atLeastOdds(TIERS[ti], k, pity)) < 0.01, `${TIERS[ti].name} k${k}: ${hits[j] / N} vs ${atLeastOdds(TIERS[ti], k, pity)}`))
+  }
+})

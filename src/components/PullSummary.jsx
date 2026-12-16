@@ -15,10 +15,10 @@ const SHOW = 20 // cards pictured in an Open x10 summary; the rest are in the ra
 // the XP gained and any level-up, then "Open another" and "Done".
 export default function PullSummary({ theme, title, pulls, forge, xp, fx, ms, reduced, again, onAgain, onClose }) {
   const later = useTimers()
-  const tot = useRef(pullTotals(pulls)).current
-  const list = useRef(bestFirst(pulls)).current
+  const [tot] = useState(() => pullTotals(pulls)) // worked out once, on the first render
+  const [list] = useState(() => bestFirst(pulls))
   const after = found(theme), total = theme.cards.length
-  const before = useRef(after - pulls.filter((p) => p.isNew).length).current
+  const [before] = useState(() => after - pulls.filter((p) => p.isNew).length)
   const [shown, setShown] = useState(reduced ? after : before) // the ticking count and bar
   const [res, setRes] = useState(null) // what a sell or shred paid
   const lead = useRef(null)
@@ -32,7 +32,7 @@ export default function PullSummary({ theme, title, pulls, forge, xp, fx, ms, re
   const cash = (f, kind) => {
     const r = f(pulls)
     setRes(r.ok ? { kind, count: r.count, coins: r.coins, ink: r.ink } : { kind: 'none' })
-    setTimeout(() => lead.current?.focus(), 0) // the buttons go, so focus moves on rather than falling off the page
+    later(() => lead.current?.focus(), 0) // the buttons go, so focus moves on rather than falling off the page
   }
   const more = pulls.length > SHOW ? pulls.length - SHOW : 0
 

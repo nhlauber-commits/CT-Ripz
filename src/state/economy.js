@@ -121,3 +121,40 @@ export function untilFree(free, now = Date.now()) {
   const f = accrueFree(free, now)
   return f.n >= FREE.max ? null : Math.max(0, FREE.every - (now - f.last))
 }
+
+/**
+ * The honest "at least one" odds for the odds panel: the chance one pack of `tier` holds a card of rarity `k` or better,
+ * with the Hype meter where it stands now (`pity` { epic, leg }, or null for none) and the tier guarantee. Exact: it walks
+ * every pity state card by card (the guarantee re-rolls the last card only when nothing reached the minimum, and a
+ * forced card is always above any minimum, so the re-roll is added on top).
+ */
+export function atLeastOdds(tier, k, pity = null) {
+  const tail = (m) => R.slice(m).reduce((n, r) => n + r.w, 0) / R.reduce((n, r) => n + r.w, 0)
+  if (tier.min != null && k <= tier.min) return 1
+  // the chance of a card at each rarity, given the counters before it
+  const dist = (p) => {
+    if (p && p.leg + 1 >= PITY.leg) return R.map((_, i) => (i === 4 ? 1 : 0))
+    const from = p && p.epic + 1 >= PITY.epic ? 3 : 0, w = R.slice(from).reduce((n, r) => n + r.w, 0)
+    return R.map((r, i) => (i >= from ? r.w / w : 0))
+  }
+  // states: counters (or none) plus whether a card >= k (hit) and >= the minimum (hitMin) has shown up
+  let states = new Map([[JSON.stringify([pity && pity.epic, pity && pity.leg, false, false]), 1]])
+  for (let c = 0; c < tier.n; c++) {
+    const next = new Map()
+    for (const [key, pr] of states) {
+      const [e, l, hit, hitMin] = JSON.parse(key)
+      const p = pity ? { epic: e, leg: l } : null
+      dist(p).forEach((q, ri) => {
+        if (!q) return
+        const np = p ? [ri >= 3 ? 0 : e + 1, ri === 4 ? 0 : l + 1] : [null, null]
+        const nk = JSON.stringify([...np, hit || ri >= k, hitMin || (tier.min != null && ri >= tier.min)])
+        next.set(nk, (next.get(nk) || 0) + pr * q)
+      })
+    }
+    states = next
+  }
+  let p = 0, none = 0
+  for (const [key, pr] of states) { const [, , hit, hitMin] = JSON.parse(key); if (hit) p += pr; if (tier.min != null && !hitMin) none += pr }
+  const out = tier.min != null ? p + (none * tail(k)) / tail(tier.min) : p
+  return Math.min(1, out > 1 - 1e-12 ? 1 : out) // a sure thing reads as exactly 1
+}

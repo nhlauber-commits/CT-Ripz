@@ -13,13 +13,14 @@ export default function BulkBar({ theme }) {
   const [ri, setRi] = useState(-1)
   const [asking, setAsking] = useState(null) // 'sell' | 'shred' | null
   const [done, setDone] = useState('')
+  const [said, setSaid] = useState(0) // a new key per result, so the same words twice are still announced
   const first = useRef(null), status = useRef(null), was = useRef(null)
   const filter = { themeId: scope === 'theme' ? theme.id : null, ri: ri < 0 ? null : ri }
   const { count, coins, ink } = dupeTotals(S, filter)
   const where = scope === 'theme' ? theme.name : 'all themes', what = ri < 0 ? 'duplicates' : R[ri].name + ' duplicates'
 
   // Back to the plain buttons when the filter changes or the spares run out.
-  useEffect(() => { setAsking(null); setDone('') }, [scope, ri, theme.id])
+  useEffect(() => { was.current = null; setAsking(null); setDone('') }, [scope, ri, theme.id]) // focus stays on the filter just pressed
   useEffect(() => { if (!count) setAsking(null) }, [count])
   // When the confirm buttons go away, focus goes to what replaced them.
   useEffect(() => {
@@ -30,6 +31,7 @@ export default function BulkBar({ theme }) {
   const run = (kind) => {
     const r = kind === 'sell' ? sellDupes(filter) : shredDupes(filter)
     setDone(r.ok ? (kind === 'sell' ? `Sold ${plural(r.count, 'card')}. ${fmt(r.coins)} coins added.` : `Shredded ${plural(r.count, 'card')}. ${fmt(r.ink)} Ink added.`) : 'Nothing to do.')
+    setSaid((n) => n + 1)
     setAsking(null)
   }
 
@@ -52,7 +54,7 @@ export default function BulkBar({ theme }) {
             ? <><b>{plural(count, 'spare')}</b> in {where} ({what}): worth {fmt(coins)} coins, or {fmt(ink)} Ink shredded. One copy of each card always stays.</>
             : `No spare copies in ${where}${ri < 0 ? '' : ' at ' + R[ri].name}.`}
         </p>
-        <div role="status" className="live">{done && <p className="bulk-done">{done}</p>}</div>
+        <div role="status" className="live">{done && <p key={said} className="bulk-done">{done}</p>}</div>
       </div>
       {count > 0 && !asking && (
         <div className="acts">
