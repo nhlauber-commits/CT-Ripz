@@ -67,11 +67,13 @@ export default function Forge({ theme, onForged }) {
               ))}
             </ul>
           )}
-        <p className="forge-say">
-          {total} of {FORGE.n} chosen{spareTotal < FORGE.n ? `. You have only ${spareTotal} spare, so you cannot forge yet.` : '.'}
-          {' '}{missing ? `You get 1 ${up.name} you do not own yet (${missing} possible).` : `You own every ${up.name} here, so you get 1 of ${pool.length} at random.`}
-        </p>
-        <div role="status" className="live">{note && <p className="forge-err">{note}</p>}</div>
+        <div className="say-box">
+          <p className="forge-say">
+            {total} of {FORGE.n} chosen{spareTotal < FORGE.n ? `. You have only ${spareTotal} spare, so you cannot forge yet.` : '.'}
+            {' '}{missing ? `You get 1 ${up.name} you do not own yet (${missing} possible).` : `You own every ${up.name} here, so you get 1 of ${pool.length} at random.`}
+          </p>
+          <div role="status" className="live">{note && <p className="forge-err">{note}</p>}</div>
+        </div>
         <div className="acts">
           <button type="button" className="btn" data-snd="tear" disabled={total !== FORGE.n} onClick={go}>Forge {FORGE.n} into 1 {up.name}</button>
           <button type="button" className="btn sec" disabled={!rows.length} onClick={() => { setCustom(null); setNote('') }}>Pick the most-owned</button>

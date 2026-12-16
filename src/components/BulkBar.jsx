@@ -46,12 +46,14 @@ export default function BulkBar({ theme }) {
           ))}
         </div>
       </div>
-      <p ref={status} tabIndex={-1} className="bulk-say">
-        {count
-          ? <><b>{plural(count, 'spare')}</b> in {where} ({what}): worth {fmt(coins)} coins, or {fmt(ink)} Ink shredded. One copy of each card always stays.</>
-          : `No spare copies in ${where}${ri < 0 ? '' : ' at ' + R[ri].name}.`}
-      </p>
-      <div role="status" className="live">{done && <p className="bulk-done">{done}</p>}</div>
+      <div className="say-box">
+        <p ref={status} tabIndex={-1} className="bulk-say">
+          {count
+            ? <><b>{plural(count, 'spare')}</b> in {where} ({what}): worth {fmt(coins)} coins, or {fmt(ink)} Ink shredded. One copy of each card always stays.</>
+            : `No spare copies in ${where}${ri < 0 ? '' : ' at ' + R[ri].name}.`}
+        </p>
+        <div role="status" className="live">{done && <p className="bulk-done">{done}</p>}</div>
+      </div>
       {count > 0 && !asking && (
         <div className="acts">
           <button type="button" className="btn sec" ref={first} onClick={() => setAsking('sell')}>Sell duplicates</button>
