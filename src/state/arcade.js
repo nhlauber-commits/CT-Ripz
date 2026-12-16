@@ -69,8 +69,8 @@ export function wonderDeal(cards, slot, rand = Math.random) {
 // ---- Upgrader ----
 /** Chance (0 to UPGRADER.cap) of turning a stake of rarity `stakeRi` into a target of rarity `targetRi`. */
 export const upgradeChance = (stakeRi, targetRi) => Math.min(UPGRADER.cap, (UPGRADER.edge * R[stakeRi].sell) / R[targetRi].sell)
-/** The chance in words: "28%" or "0.6%" (one decimal under 10%, the exact value is what the roll uses). */
-export const chanceText = (p) => { const v = p * 100; return (v >= 10 ? Math.round(v * 10) / 10 : Math.round(v * 10) / 10).toString().replace(/\.0$/, '') + '%' }
+/** The chance in words: "28%" or "0.6%" (rounded to one decimal; the roll uses the exact value). */
+export const chanceText = (p) => (Math.round(p * 1000) / 10).toString() + '%'
 /** Cards of theme `theme` that are rarer than rarity `ri`. */
 export const upgradeTargets = (theme, ri) => theme.cards.filter((c) => c.ri > ri)
 
