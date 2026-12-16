@@ -2,20 +2,24 @@
 // On first start a Classic save (packrip-v2) is copied across once and never written (src/state/save.js).
 import { useSyncExternalStore } from 'react'
 import { R, T } from '../data/game.js'
-import { TIERS, CAP, WAIT, FREE, PITY, INK, OPEN } from '../data/economy.js'
+import { TIERS, CAP, WAIT, FREE, PITY, INK, OPEN, UNLOCK } from '../data/economy.js'
 import '../art/helpers.js' // builds t.cards for every theme
-import { recordPack } from './stats.js'
+import { recordPack, recordWonder, recordUpgrade, recordBattle } from './stats.js'
 import { KEY, load, freshSave, freshSettings, RECENT_MAX } from './save.js'
 import { rollPack, pickCard, accrue, accrueFree, claimFree, untilFree as freeIn, hotDrop } from './economy.js'
 import * as P from './progress.js'
 import { tellFor } from './opening.js'
 import * as D from './dupes.js'
+import * as A from './arcade.js' // Arcade (Part 13)
+import { seeded } from './rand.js'
 
 export { KEY }
 
 let S = freshSave()
 try { S = load(localStorage) } catch (e) {}
 
+// Arcade (Part 13): a Rip Battle bonus still owed (the player left mid-reveal) is paid now.
+if (S.battleDue > 0) { S.coins += S.battleDue; S.battleDue = 0 }
 const save = () => { P.noteAchievements(S); try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} }
 save() // a copied save now lives under ctripz-v3, so the next start never copies again
 
@@ -70,8 +74,10 @@ export function tick() {
   const f = accrueFree(S.free)
   const got = f.n !== S.free.n
   S.free = f
+  const w = A.accrueWonder(S.wonder), wgot = w.n !== S.wonder.n // Arcade: a Wonder Pick charge
+  S.wonder = w
   const newDay = P.syncMissions(S, today()) // a new day or week: fresh missions, and the streak card re-reads the date
-  if (paid || got || newDay) { save(); emit() }
+  if (paid || got || wgot || newDay) { save(); emit() }
 }
 
 /** Free Triples ready to claim. */
@@ -216,3 +222,100 @@ export function setSetting(k, v) {
 /** Start over: wipes coins and cards in ctripz-v3 only (Classic's save is untouched). Settings are kept.
  *  The fresh save is written, not removed, so Classic's save is never copied in again. */
 export function reset() { S = { ...freshSave(), settings: S.settings }; save(); emit() }
+
+// ---- Arcade (Part 13): Wonder Pick, Upgrader, Rip Battle. The rules are pure, in arcade.js. ----
+/** Wonder Pick charges ready. */
+export const wonderCharges = () => A.accrueWonder(S.wonder).n
+/** Milliseconds until the next Wonder Pick charge, or null while full. */
+export const untilWonderCharge = () => A.untilWonder(S.wonder)
+
+let wonderOpen = null // the CPU's pack of the Wonder Pick in play (kept here so the screen cannot swap it)
+/** Spends a charge and deals a CPU player's 5-card pack: { theme, handle, cards }, or null (locked, or no charge). */
+export function wonderStart(rand = Math.random) {
+  if (!unlocked(UNLOCK.arcade)) return null
+  const w = A.claimWonder(S.wonder)
+  if (!w) return null
+  S.wonder = w
+  wonderOpen = A.wonderPack(rand)
+  save(); emit()
+  return wonderOpen
+}
+/** The player turned over face-down slot `slot`. Decided now with rand, then added like a pulled card (stats, Ink, XP, missions).
+ *  Returns { c, isNew, got, slots, xp }, or null if no Wonder Pick is in play. */
+export function wonderTake(slot, rand = Math.random) {
+  if (!wonderOpen) return null
+  const pack = wonderOpen
+  wonderOpen = null
+  const { got, slots } = A.wonderDeal(pack.cards, slot, rand)
+  const c = pack.cards[got], isNew = !own(c)
+  S.owned[c.key] = own(c) + 1
+  S.ink = (S.ink || 0) + INK.perCard
+  recordWonder(S.stats, { key: c.key, ri: c.ri, isNew })
+  S.recent = [c.key].concat(S.recent.filter((k) => k !== c.key)).slice(0, RECENT_MAX)
+  P.track(S, 'cardPulled', 1, c.ri)
+  P.track(S, 'wonderPicked')
+  const xp = P.awardXp(S, P.xpOf([c.ri]))
+  save(); emit()
+  return { c, isNew, got, slots, xp }
+}
+
+let forcedUp = null, forcedBattle = null // dev only (see window.__ripz below)
+/** Upgrader: stakes a spare copy for a rarer card in its theme. The dial only shows what is decided here (arcade.js upgrade()). */
+export function upgradeCards(stakeKey, targetKey, rand = Math.random) {
+  if (import.meta.env.DEV && forcedUp) { const f = forcedUp; forcedUp = null; rand = () => (f === 'win' ? 0 : 0.9999) }
+  const r = A.upgrade(S, stakeKey, targetKey, rand)
+  if (r.ok) { S = r.S; recordUpgrade(S.stats, r.win); save(); emit() }
+  return r
+}
+
+/** Rip Battle: pays for the pack, rolls both packs (no pity), and keeps the player's cards. The bonus is owed (saved) until
+ *  battleSettle() is called when the reveal ends. Returns { me, rival, mine, theirs, handle, outcome, bonus, xp, tier }, or null. */
+export function battleStart(t, ti, rand = Math.random) {
+  const tier = TIERS[ti]
+  if (!tier || !unlocked(tier.lvl) || S.coins < tier.cost) return null
+  S.coins -= tier.cost
+  if (import.meta.env.DEV && forcedBattle) {
+    const want = forcedBattle
+    forcedBattle = null
+    for (let n = 1; n < 20000; n++) {
+      const b = A.battlePacks(t, tier, seeded(n))
+      if (A.battleOutcome(tier, b.mine, b.theirs).outcome === want) { rand = seeded(n); break }
+    }
+  }
+  const b = A.battlePacks(t, tier, rand)
+  const handle = A.cpuHandle(rand)
+  const { outcome, bonus } = A.battleOutcome(tier, b.mine, b.theirs)
+  S.opened++
+  S.ink = (S.ink || 0) + tier.n * INK.perCard
+  const me = b.me.map(({ c, ri }) => { const isNew = !own(c); S.owned[c.key] = own(c) + 1; return { c, ri, isNew } })
+  recordPack(S.stats, ti, tier.cost, me.map((p) => ({ key: p.c.key, ri: p.ri, isNew: p.isNew })))
+  const keys = [...new Set(me.map((p) => p.c.key))]
+  S.recent = keys.concat(S.recent.filter((k) => !keys.includes(k))).slice(0, RECENT_MAX)
+  P.track(S, 'packOpened')
+  me.forEach((p) => P.track(S, 'cardPulled', 1, p.ri))
+  recordBattle(S.stats, outcome, bonus)
+  if (outcome === 'win') { P.track(S, 'battleWon'); S.battleDue = bonus }
+  const xp = P.awardXp(S, P.xpOf(me.map((p) => p.ri)))
+  save(); emit()
+  return { me, rival: b.rival, mine: b.mine, theirs: b.theirs, handle, outcome, bonus, xp, tier }
+}
+/** Pays the bonus a won battle is owed (once). Called when the reveal ends or is skipped. */
+export function battleSettle() {
+  if (!(S.battleDue > 0)) return 0
+  const n = S.battleDue
+  S.coins += n; S.battleDue = 0
+  save(); emit()
+  return n
+}
+
+// Dev only: window.__ripz.charge(n) sets the Wonder Pick charges, give(key, n) sets copies owned, upgrade('win'|'loss') and
+// battle('win'|'loss'|'tie') force the next Upgrader or Rip Battle result (a seeded search), level(n) sets the level.
+if (import.meta.env.DEV) {
+  Object.assign(window.__ripz, {
+    charge: (n = 2) => { S.wonder = { n, last: Date.now() }; save(); emit() },
+    give: (key, n = 2) => { if (BY[key]) { S.owned[key] = n; save(); emit() } },
+    upgrade: (v = 'win') => { forcedUp = v },
+    battle: (v = 'win') => { forcedBattle = v },
+    level: (n = 3) => { S.xp = P.xpAt(n); save(); emit() },
+  })
+}
