@@ -1,9 +1,10 @@
 # CT Ripz: design brief
 
-CT Ripz is a card-pack opening game. This brief is the direction for how it looks and the
-rules any agent working on it must follow. The look described here is the React app in `src/`.
-`pack-rip.html` still has the older navy and gold look and is kept as the source of truth for
-game data and behaviour, not for design.
+CT Ripz is a play-money card-pack opening game. This brief is the direction for how it looks and
+the rules any agent working on it must follow. The look described here is the React app in `src/`.
+`pack-rip.html` is frozen as "Classic": the older navy and gold look on its own save, still the
+source of truth for cards and art, but not for the economy or for design. The CT Ripz 2 rules are
+in [the spec](superpowers/specs/2026-12-15-ct-ripz-2-design.md).
 
 ## The job: vibrant, textured, high contrast, very stimulating
 The interface should feel like a screen-printed gig poster covered in stickers: loud colour,
@@ -13,12 +14,25 @@ quiet screen is a failed screen.** Usability must not get worse, but the look is
 The reference page is [`design/ripz-template.html`](../design/ripz-template.html). The older
 "Vault" study (`design/vault-template.html`) is kept for history only.
 
+## The finished game, screen by screen
+Every screen below is held to this brief: a plain, flat or quiet one is a failure.
+- **Home:** the login streak calendar, the free Triple and the reward-pack stash, the Hot Drop poster,
+  missions, the level bar and collection score, recent big pulls (CPU and yours) and the Legendaries.
+- **Store:** theme picker (Hot Drop marked), four pack tiers with the Hype meter, Open x10, and the odds
+  "i" (real odds, the meter's effect on this pack, and today's Hot Drop rate-up).
+- **Binder:** theme pages with category sets, the card view (sell, shred, craft), Forge, bulk sell/shred.
+- **Arcade** (level 3): Wonder Pick, Upgrader (the dial shows the real chance), Rip Battle.
+- **Stats:** history, Arcade counters, the league (Weekly and Lifetime) and achievements.
+- **Opening overlay:** drop and tear, the honest tell, rim steps, the Legendary walkout, the pull summary.
+  Under reduced motion: no tear, reel, shake or particles; cards fade in face up, stamps still show.
+- **CPU players** always appear through one component, `CpuTag`: a cyan-on-ink "CPU" chip before the handle.
+
 ## Art direction: "Hyperprint"
 Overprinted ink, halftone, die-cut stickers, holo foil.
 
 **Background (never blank).** A composed scene in layers, back to front:
 1. Slowly spinning sunburst rays in two close tones. The pair changes per tab
-   (Home violet, Store teal, Inventory magenta, Stats blue).
+   (Home violet, Store teal, Binder magenta, Arcade orange, Stats blue).
 2. Two halftone dot fields, pink from one corner and cyan from the other, fading out.
 3. Print grain over everything, then a soft dark edge so the centre reads.
 
@@ -89,20 +103,22 @@ size so they stay readable on phone-sized cards. Legendary frames are holo foil.
 
 ## Packs
 Each pack shows one Legendary from its theme inside the yellow sunburst: Mega shows the theme's
-flagship (`em`), Single and Triple show two of the others.
+flagship (`em`), and Single, Triple and Hyper show the other three.
 
 ## Do not change (the game's parameters)
 - 8 themes, 100 cards each, split 40 Common / 28 Uncommon / 18 Rare / 10 Epic / 4 Legendary.
   Keep every card name, theme, category key and label in `T` exactly.
-- Rarity odds and sell prices in `R`; the three pack tiers in `TIERS` (Single 1 card 100,
-  Triple 3 cards 270, Mega 5 cards 425 with one Rare or better).
-- Coins: start 1000, +1000 automatically every 60 seconds, but only while the balance is under
-  5000 (`START`, `PAY`, `WAIT`, `CAP`).
-- Four tabs: Home, Store, Inventory, Stats. Pack opening overlay with flip reveal. Selling
-  duplicates.
-- Saved state in localStorage under the same key (`packrip-v2`) and shape. New fields optional;
-  old saves must still load. Player history lives in one optional `stats` object
-  (`src/state/stats.js`); `best` holds at most 10 entries and `log` at most 50.
+- Play money only: no purchases, ads, cash-out or real-money anything.
+- Rarity odds and sell prices in `R`.
+- The economy (pack tiers in `TIERS`, coins in `START`, `PAY`, `WAIT`, `CAP`, and every other
+  tunable number) lives in `src/data/economy.js`. It may be tuned, but only within the spec's
+  invariants: no tier returns 100% or more of its cost, so coins never make coins.
+- Five tabs: Home, Store, Binder, Arcade, Stats; on phones they are a fixed bottom bar. Pack
+  opening overlay with flip reveal. Selling duplicates.
+- Saved state in localStorage under `ctripz-v3`, copied once from Classic's `packrip-v2` (never
+  written). New fields optional; old saves must still load. Player history lives in one optional
+  `stats` object (`src/state/stats.js`); `best` holds at most 10 entries and `log` at most 50.
+- `pack-rip.html` ("Classic") is frozen: never edited, and `npm run check` still passes.
 - The art code (`art()`, `motif()`, `car()`, `sport()`, `M`, `PROP`), the `ART` and
   `IMG` lists, and the image files in `public/art/`.
 - `IMG` override: a card listed there shows a supplied image as its whole face (empty now).

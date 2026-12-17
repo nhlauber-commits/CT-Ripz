@@ -1,8 +1,11 @@
-import { R, T, TIERS } from '../data/game.js'
+import { R, T } from '../data/game.js'
+import { TIERS } from '../data/economy.js'
 import { TOTAL } from '../art/helpers.js'
 import { useGame, BY, own, found, totalFound, dupeValue, dupeCount } from '../state/game.js'
 import { TIER_IDS } from '../state/stats.js'
 import Card from './Card.jsx'
+import Achievements from './Achievements.jsx'
+import LeagueTable from './LeagueTable.jsx'
 
 const fmt = (n) => n.toLocaleString('en-US')
 const day = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
@@ -97,6 +100,17 @@ export default function Stats({ active, go, showCard }) {
         </dl>
       </div>
 
+      <div className="sticker st-arcade paper">
+        <div className="ht" aria-hidden="true" />
+        <div className="rule"><h3>Arcade</h3></div>
+        <dl>
+          <div className="tile"><dt>Wonder Picks</dt><dd className="num">{fmt(st.arcade.wonders)}</dd></div>
+          <div className="tile"><dt>Upgrader spins</dt><dd className="num">{fmt(st.arcade.upgrades)}<small>{fmt(st.arcade.upgradeWins)} won</small></dd></div>
+          <div className="tile"><dt>Rip Battles</dt><dd className="num">{fmt(st.arcade.battles)}<small>{fmt(st.arcade.battleWins)} won · {fmt(st.arcade.battleLosses)} lost</small></dd></div>
+          <div className="tile"><dt>Battle bonus coins</dt><dd className="num">{fmt(st.arcade.battleCoins)}</dd></div>
+        </dl>
+      </div>
+
       <div className="sticker st-best">
         <div className="rule"><h3>Best pulls</h3></div>
         {st.best.length
@@ -107,7 +121,7 @@ export default function Stats({ active, go, showCard }) {
       <div className="sticker st-log paper">
         <div className="rule"><h3>Recent rips</h3></div>
         {st.log.length
-          ? <div className="st-grid">{st.log.slice(0, 20).map((e, i) => entry(e, i, `${e.p == null ? 'Pack' : TIERS[e.p].name} · ${ago(e.t)}`))}</div>
+          ? <div className="st-grid">{st.log.slice(0, 20).map((e, i) => entry(e, i, `${e.w ? 'Wonder Pick' : e.p == null ? 'Pack' : TIERS[e.p].name} · ${ago(e.t)}`))}</div>
           : <p className="none">No rips yet. The last 20 cards you pull will show up here, newest first.</p>}
       </div>
 
@@ -121,6 +135,10 @@ export default function Stats({ active, go, showCard }) {
           </div>
         ))}
       </div>
+
+      <LeagueTable />
+
+      <Achievements />
 
       {/* the card photos are Creative Commons: their authors and licences are listed here */}
       <p className="st-credits"><a href="credits.html">Photo credits</a> for the Animals and Whips cards</p>
