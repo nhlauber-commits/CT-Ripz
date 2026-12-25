@@ -18,19 +18,15 @@ export default function Settings({ open, onClose }) {
   const S = useGame(), set = S.settings
   const ref = useRef(null)
   const [armed, setArmed] = useState(false)
-  const timer = useRef(null)
-  useEffect(() => () => clearTimeout(timer.current), [])
   useEffect(() => {
     const d = ref.current
     if (open && !d.open) d.showModal()
     if (!open && d.open) d.close()
-    if (!open) { setArmed(false); clearTimeout(timer.current) }
+    if (!open) setArmed(false)
   }, [open])
 
-  const startOver = () => {
-    if (!armed) { setArmed(true); timer.current = setTimeout(() => setArmed(false), 4000); return }
-    clearTimeout(timer.current); setArmed(false); reset(); ref.current.close()
-  }
+  // Wiping takes two different buttons, and the safe one gets the focus: holding or repeating a key can never confirm it.
+  const wipe = () => { setArmed(false); reset(); ref.current.close() }
 
   return (
     <dialog className="sheet" ref={ref} aria-labelledby="set-title" onClose={onClose}>
@@ -50,12 +46,13 @@ export default function Settings({ open, onClose }) {
           </div>
         </div>
         <Toggle id="reel" label="Reel" hint="Single packs spin a reel of cards first (not with reduced motion)" on={set.reel} />
+        <Toggle id="keep" label="Keep spares for stars" hint="Selling and shredding in bulk holds back copies stars still need" on={set.keep} />
         <div className="danger">
           <p>Start over wipes your coins and cards in this game. Classic keeps its own save.</p>
-          <button type="button" className={'btn' + (armed ? ' hot' : ' sec')} onClick={startOver}>
-            {armed ? 'Press again to wipe coins and cards' : 'Start over'}
-          </button>
-          <span className="vh" role="status">{armed ? 'Press Start over again to confirm.' : ''}</span>
+          {armed
+            ? <div className="acts"><button type="button" className="btn sec" key="no" autoFocus onKeyDown={(e) => e.repeat && e.preventDefault()} onClick={() => setArmed(false)}>Keep my cards</button><button type="button" className="btn hot" key="yes" onClick={wipe}>Wipe everything</button></div>
+            : <button type="button" className="btn sec" key="ask" onClick={() => setArmed(true)}>Start over</button>}
+          <span className="vh" role="status">{armed ? 'Are you sure? This cannot be undone.' : ''}</span>
         </div>
       </div>
     </dialog>

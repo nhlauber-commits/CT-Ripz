@@ -222,7 +222,7 @@ export const BATTLE = { ms: { card: 650, start: 600, startReduced: 250 } }
 // ladder: rewards paid once each per local day for clearing that round. bounded, so Showdown can never be farmed.
 export const SHOW = {
   need: 20, deck: 40, captain: 14, hand: 8, max: 5, plays: 2, swaps: 2, offers: 3,
-  base: 350, growth: 1.6,
+  base: 160, growth: 1.72,
   points: [10, 15, 22, 32, 45], star: 0.2, link: 1,
   ladder: [
     { r: 1, reward: { ink: 20 } }, { r: 3, reward: { coins: 150 } }, { r: 5, reward: { ink: 80 } },

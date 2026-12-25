@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useGame, today, claimMissionReward } from '../state/game.js'
+import { useBeat } from './useBeat.js'
 import { missionList, untilReset, rewardText } from '../state/progress.js'
 
 const left = (ms) => {
@@ -8,7 +9,7 @@ const left = (ms) => {
 }
 
 function Board({ scope, title, note, say }) {
-  const S = useGame()
+  const S = useGame(); useBeat(30000) // the reset clock keeps moving
   const list = missionList(S, scope)
   return (
     <div className={'sticker mboard paper ' + (scope === 'd' ? 'daily' : 'weekly')}>
@@ -26,7 +27,7 @@ function Board({ scope, title, note, say }) {
               <span className="m-reward">{rewardText(m.reward)}</span>
               <button type="button" className="btn" data-snd="coin" disabled={!m.done || m.c}
                 onClick={() => { const r = claimMissionReward(scope, m.i); say(r.ok ? `Claimed ${rewardText(r.reward)} for ${m.text}.` : '') }}>
-                {m.c ? 'Claimed' : m.done ? 'Claim' : 'Locked'}<span className="vh">: {m.text}</span>
+                {m.c ? 'Claimed' : m.done ? 'Claim' : 'In progress'}<span className="vh">: {m.text}</span>
               </button>
             </div>
           </li>
@@ -36,7 +37,7 @@ function Board({ scope, title, note, say }) {
   )
 }
 
-// Three daily and three weekly missions. Rewards are claimed with a button, never automatically.
+// Three daily and three weekly missions. Each is claimed with a button; a finished one left at the reset is paid then.
 export default function Missions() {
   const [say, setSay] = useState('')
   return (

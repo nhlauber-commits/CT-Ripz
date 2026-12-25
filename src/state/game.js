@@ -182,7 +182,7 @@ export const legShares = (t) => legendaryShares(t, hot(), S.chase)
 /** The chance that a card at the base odds from theme `t` is new to the player. */
 export const newChance = (t) => chanceNew(S, t)
 
-export { target as showTarget, scorePlay, bestPlay, cardOf, roundsOf, playsFor, swapsFor } from './showdown.js'
+export { target as showTarget, scorePlay, cardOf, roundsOf } from './showdown.js'
 /** Rungs of today's Showdown ladder already paid. */
 export const showPaid = () => SD.ladderPaid(S, today())
 export const showStart = (themeId, rand = Math.random) => (arcadeOpen() ? done(SD.startRun(S, themeId, rand)) : { ok: false, why: 'locked' })

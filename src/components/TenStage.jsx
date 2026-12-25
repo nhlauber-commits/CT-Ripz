@@ -53,7 +53,7 @@ export default function TenStage({ stage, ms, fx, say, onAgain, onClose }) {
             )
           })}
         </ol>
-        <div className="acts"><button type="button" className="btn sec" autoFocus onClick={toWalk}>Skip</button></div>
+        <div className="acts"><button type="button" className="btn sec" autoFocus onClick={() => setPhase('sum')}>Skip to the haul</button></div>
       </>
     )
   }

@@ -3,7 +3,9 @@
 A play-money card-pack opening game: 8 themes of 100 cards, four pack tiers with a pity "Hype meter"
 and a daily Hot Drop, a coin wallet, Ink and duplicates (sell, shred, craft, forge), Opening 2.0 (tear,
 honest tells, walkouts, Open x10, pull summary, reel), XP, missions, a login streak, achievements,
-an Arcade (Wonder Pick, Upgrader, Rip Battle) and simulated social (a CPU pulls feed and a league).
+an Arcade (Showdown, Wonder Pick, Upgrader, Rip Battle) and simulated social (a CPU pulls feed and a league).
+CT Ripz 3 gave the collection a use: card stars, a chase card, Showdown (a card game played with owned cards) and league divisions
+([spec](docs/superpowers/specs/2026-12-25-playable-collection-design.md)).
 This is "CT Ripz 2", built in Parts 8 to 15 from
 [`docs/superpowers/specs/2026-12-15-ct-ripz-2-design.md`](docs/superpowers/specs/2026-12-15-ct-ripz-2-design.md).
 
@@ -45,7 +47,8 @@ stays the source of truth for cards and art, but no longer for the economy.
   never written. New fields optional and filled in on load; older saves still load. Only
   `src/state/game.js` saves; the pure load and migrate logic is `src/state/save.js`.
   Player history is one optional `stats` object (`src/state/stats.js`).
-- Five tabs: Home, Store, Binder, Arcade, Stats (a fixed bottom bar on phones).
+- Five tabs: Home, Store, Binder, Arcade, Stats (a fixed bottom bar on phones). Binder, Arcade and Stats are
+  split into sections (`SubTabs.jsx`); add a section, never a sixth tab.
 - Animals theme: real animals, each card a real photo (`M.paw` is only the fallback if an image fails).
   Islam theme: no depictions of people.
 - Look: ink and cream with hot pink, cyan, yellow, orange, lime and violet; halftone,

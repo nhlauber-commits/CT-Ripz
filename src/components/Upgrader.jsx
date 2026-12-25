@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { R, T } from '../data/game.js'
 import { UPGRADER } from '../data/economy.js'
 import { useGame, BY, upgradeCards } from '../state/game.js'
@@ -29,11 +29,12 @@ export default function Upgrader() {
   const confirmRef = useRef(null)
   const doneRef = useRef(null)
 
-  const dupes = useMemo(() => {
+  // Worked out every time: S.owned is changed in place, so a memo on it would go stale after a pack.
+  const dupes = (() => {
     const out = []
     T.forEach((t) => { if (themeId === 'all' || themeId === t.id) t.cards.forEach((c) => { if ((S.owned[c.key] || 0) > 1 && c.ri < 4) out.push(c) }) })
     return out.sort((a, b) => b.ri - a.ri)
-  }, [S.owned, themeId])
+  })()
   const stake = stakeKey ? BY[stakeKey] : null
   const stakeOk = stake && (S.owned[stakeKey] || 0) > 1
   const target = targetKey ? BY[targetKey] : null
@@ -43,7 +44,7 @@ export default function Upgrader() {
   useEffect(() => { if (step === 'confirm' && !ready?.ok) setStep('pick') }, [step, ready?.ok]) // the picks stopped being allowed
   useEffect(() => { if (step === 'done') doneRef.current?.focus() }, [step])
 
-  const pickStake = (c) => { setStakeKey(c.key); setTargetRi(null); setTargetKey(null); setNote('') }
+  const pickStake = (c) => { setStakeKey(c && c.key); setTargetRi(null); setTargetKey(null); setNote('') }
   const pickRarity = (ri) => { setTargetRi(ri); setTargetKey(null); setNote('') }
   const reset = () => { run.current++; setStep('pick'); setRes(null); setAng(0); setTargetKey(null); setTargetRi(null); setNote('') }
 
@@ -86,7 +87,7 @@ export default function Upgrader() {
             <div className="g-row">
               <h4>1. Stake a spare copy</h4>
               <label className="arc-sel"><span>Theme</span>
-                <select value={themeId} onChange={(e) => { setThemeId(e.target.value); setMore(false) }}>
+                <select value={themeId} onChange={(e) => { setThemeId(e.target.value); setMore(false); if (stake && e.target.value !== 'all' && stake.t.id !== e.target.value) pickStake(null) }}>
                   <option value="all">All themes</option>
                   {T.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
                 </select>
@@ -157,7 +158,7 @@ export default function Upgrader() {
       {(step === 'spin' || step === 'done') && res && (
         <div className={'g-box up-spin ' + (step === 'done' ? (res.win ? 'won' : 'lost') : '')}>
           <p className="up-chance num" aria-hidden="true">{chanceText(shown)}<i> chance</i></p>
-          <Dial chance={res.chance} angle={ang} ms={reduced ? 0 : UPGRADER.ms.spin * speed} label={step === 'done' ? `The dial landed in the ${res.win ? 'win' : 'lose'} zone. The win zone is ${chanceText(res.chance)}.` : 'The dial is spinning.'} />
+          <Dial chance={res.chance} angle={ang} ms={reduced || step === 'done' ? 0 : UPGRADER.ms.spin * speed} label={step === 'done' ? `The dial landed in the ${res.win ? 'win' : 'lose'} zone. The win zone is ${chanceText(res.chance)}.` : 'The dial is spinning.'} />
           {step === 'spin' && <div className="acts"><button type="button" className="btn sec" onClick={skip}>Skip</button></div>}
           {step === 'done' && (
             <div className="up-end">

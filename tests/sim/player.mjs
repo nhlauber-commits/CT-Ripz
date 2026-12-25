@@ -17,6 +17,7 @@ import * as PK from '../../src/state/packs.js'
 import * as P from '../../src/state/progress.js'
 import * as D from '../../src/state/dupes.js'
 import * as AP from '../../src/state/arcadeApply.js'
+import * as ST from '../../src/state/stars.js'
 import * as SO from '../../src/state/social.js'
 import { seeded } from '../../src/state/rand.js'
 
@@ -27,8 +28,8 @@ export const PACK_SEC = { base: 10, card: 2 }
 const secs = (ti) => PACK_SEC.base + PACK_SEC.card * TIERS[ti].n
 
 // `pick`: 'hot' buys in the day's Hot Drop theme, 'spread' takes the themes in turn (both craft toward the theme closest to
-// done); 'focus' buys and crafts in T[focus].
-export function play({ seed = 1, days = 28, minutes = 15, focus = 0, visits = VISITS, pick = 'hot' } = {}) {
+// done); `stars`: once a theme is complete, spends spares and Ink on its stars and keeps the copies it still needs (CT Ripz 3); 'focus' buys and crafts in T[focus].
+export function play({ seed = 1, days = 28, minutes = 15, focus = 0, visits = VISITS, pick = 'hot', stars = false } = {}) {
   const rand = seeded(seed)
   const t0 = new Date(2027, 0, 4).getTime() // a Monday, local midnight
   let theme = T[focus] // the theme packs are bought in
@@ -106,8 +107,9 @@ export function play({ seed = 1, days = 28, minutes = 15, focus = 0, visits = VI
         const r = D.craft(S, c.key); if (r.ok) S = r.S
       }
       claimAll()
-      // sell every other spare
-      const sold = D.sellAll(S)
+      if (stars) for (const t of T) if (ownedIn(t) === t.cards.length) { const r = ST.starUpAll(S, { themeId: t.id }); if (r.ok) S = r.S }
+      // sell every other spare (a stars player keeps the copies its cards still need)
+      const sold = D.sellAll(S, stars && owned() >= 100 ? { keep: true } : undefined)
       if (sold.ok) { S = sold.S; coins.sales += sold.coins; P.track(S, 'dupeSold', sold.count) }
       claimAll()
       // the best-value pack it can afford: the biggest unlocked tier

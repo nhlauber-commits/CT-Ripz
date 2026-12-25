@@ -15,7 +15,7 @@ export default function BulkBar({ theme }) {
   const [done, setDone] = useState('')
   const [said, setSaid] = useState(0) // a new key per result, so the same words twice are still announced
   const first = useRef(null), status = useRef(null), was = useRef(null)
-  const filter = { themeId: scope === 'theme' ? theme.id : null, ri: ri < 0 ? null : ri }
+  const filter = { themeId: scope === 'theme' ? theme.id : null, ri: ri < 0 ? null : ri, keep: S.settings.keep }
   const { count, coins, ink } = dupeTotals(S, filter)
   const where = scope === 'theme' ? theme.name : 'all themes', what = ri < 0 ? 'duplicates' : R[ri].name + ' duplicates'
 
@@ -51,8 +51,8 @@ export default function BulkBar({ theme }) {
       <div className="say-box">
         <p ref={status} tabIndex={-1} className="bulk-say">
           {count
-            ? <><b>{plural(count, 'spare')}</b> in {where} ({what}): worth {fmt(coins)} coins, or {fmt(ink)} Ink shredded. One copy of each card always stays.</>
-            : `No spare copies in ${where}${ri < 0 ? '' : ' at ' + R[ri].name}.`}
+            ? <><b>{plural(count, 'spare')}</b> in {where} ({what}): worth {fmt(coins)} coins, or {fmt(ink)} Ink shredded. One copy of each card always stays{S.settings.keep ? ', and so do the copies stars still need' : ''}.</>
+            : `No spare copies ${S.settings.keep ? 'beyond the ones kept for stars ' : ''}in ${where}${ri < 0 ? '' : ' at ' + R[ri].name}.`}
         </p>
         <div role="status" className="live">{done && <p key={said} className="bulk-done">{done}</p>}</div>
       </div>

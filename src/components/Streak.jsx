@@ -17,7 +17,7 @@ export default function Streak() {
     setSay(r.ok ? `Day ${r.day} claimed: ${rewardText(r.reward)}.` : 'Already claimed today.')
   }
   return (
-    <div className={'sticker streak' + (info.today ? '' : ' ready')}>
+    <div className={'sticker streak' + (info.today ? ' rested' : ' ready')}>
       <div className="streak-sun" aria-hidden="true"><Burst /></div>
       <div className="ht" aria-hidden="true" />
       <div className="streak-head">
@@ -27,7 +27,7 @@ export default function Streak() {
       <ol className="streak-days" aria-label="Login rewards, Day 1 to Day 7">
         {STREAK.map((r, k) => {
           const day = k + 1
-          const state = day <= info.n ? 'done' : day === info.next ? 'now' : 'later'
+          const state = day <= (info.today ? info.n : info.next - 1) ? 'done' : day === info.next ? 'now' : 'later'
           return (
             <li key={day} data-state={state} style={{ '--k': k }}>
               <span className="d-n">Day {day}</span>

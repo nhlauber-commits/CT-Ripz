@@ -15,7 +15,8 @@ here; read [`docs/brief.md`](../docs/brief.md) before any visual work.
   `src/data/economy.js`, never in components. It may be tuned within the spec's invariants.
   Never take `TIERS`, `START`, `PAY`, `WAIT` or `CAP` from `src/data/game.js` (a test checks).
 - Game rules are pure functions in `src/state/` (`economy.js`, `progress.js`, ...) that take
-  `rand = Math.random` so tests can pass a seeded one (`src/state/rand.js`).
+  `rand = Math.random` so tests can pass a seeded one (`src/state/rand.js`). `packs`, `progress`, `social` and `showdown`
+  change the save they are given; `dupes`, `stars` and the Upgrader return a new copy.
 - Sound: `play(name)` from `src/audio/sound.js` (Web Audio, no files). Buttons tick through one
   listener in `App`; a button can set `data-snd` to its own sound or `none`.
 - Play money only.

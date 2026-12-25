@@ -94,7 +94,8 @@ test('a run in play survives a reload exactly, and a damaged one is dropped', ()
 })
 
 test('targets: round 1 is safe for a new binder, stars reach further, and nobody goes on for ever', () => {
-  const small = sample(binder(30), 14, false), stars = sample(binder(800, 3), 14, true), plain = sample(binder(800), 14, true)
+  const small = sample(binder(30), 14, 'casual'), stars = sample(binder(800, 3), 14, 'keen'), plain = sample(binder(800), 14, 'keen'), first = sample(binder(30), 200, 'simple')
+  assert.ok(first.at(1) >= 0.7, `a first-time player usually clears round 1 (${first.at(1)})`)
   assert.ok(small.at(1) >= 0.9, `new players clear round 1 (${small.at(1)})`)
   assert.ok(small.median >= 3 && small.median <= 6, `new median ${small.median}`)
   assert.ok(stars.mean >= plain.mean + 1, `stars ${stars.mean} against ${plain.mean}`)

@@ -99,7 +99,7 @@ export default function RipBattle() {
               )
             })}
           </div>
-          <p className="g-fine">{tier.n} {tier.n === 1 ? 'card' : 'cards'} each{tier.min ? ', one Rare or better guaranteed' : ''}. A win pays {pct}% of the rival’s total in coins. Battle packs never touch your Hype meter.</p>
+          <p className="g-fine">{tier.n} {tier.n === 1 ? 'card' : 'cards'} each{tier.min ? `, one ${R[tier.min].name} or better guaranteed` : ''}. A win pays {pct}% of the rival’s total in coins. Your chase card and the Hot Drop count. The Hype meter does not.</p>
           <div className="acts">
             <button type="button" className="btn hot" disabled={!afford} onClick={fight}>{afford ? `Pay ${fmt(tier.cost)} and battle` : `${fmt(tier.cost - S.coins)} coins short`}</button>
           </div>
