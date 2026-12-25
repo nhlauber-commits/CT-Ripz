@@ -20,9 +20,10 @@ const unlocked = (S, tier) => P.levelFor(S.xp) >= tier.lvl
 export function openInto(S, t, ti, cost, rand = Math.random, date = new Date(), force = null) {
   const tier = TIERS[ti], hot = hotDrop(date)
   S.opened++
-  const { pulls: rolled, pity } = rollPack(t, tier, S.pity, rand, hot)
+  const { pulls: rolled, pity, chase } = rollPack(t, tier, S.pity, rand, hot, S.chase)
   if (force) force(rolled, t, rand)
   S.pity = pity
+  S.chase = chase || null
   S.ink = (S.ink || 0) + tier.n * INK.perCard // 1 Ink for every card opened
   const pulls = rolled.map(({ c }) => {
     const isNew = !have(S, c)

@@ -36,6 +36,15 @@ export const FREE = { every: 6 * 60 * 60 * 1000, max: 2, tier: 1 }
 // INK.craftMult times its sell price (50 / 150 / 450 / 1500 / 7500). Ink only buys cards the player does not own.
 export const INK = { perCard: 1, shredShare: 0.5, craftMult: 5 }
 
+// Stars (CT Ripz 3): spare copies plus Ink raise an owned card to 1, 2, then STARS.max stars. Star n uses
+// STARS.copies[n - 1] spare copies and STARS.ink[n - 1] times the card's shred value in Ink. Each star is worth the
+// card's collection score (SCORE) once more, so the score keeps moving after all 800 cards are found.
+export const STARS = { max: 3, copies: [1, 2, 3], ink: [1, 2, 4] }
+
+// Chase card (CT Ripz 3): the player picks one Legendary. A Legendary pulled from its theme is that card CHASE.share of
+// the time, and always when the last Legendary from that theme was a different one. Rarity odds do not move.
+export const CHASE = { share: 0.5 }
+
 // Forge: FORGE.n duplicates of one rarity in one theme become one card of the next rarity up (never past Legendary).
 export const FORGE = { n: 5 }
 
@@ -101,6 +110,8 @@ export const MISSIONS = [
   { id: 'forge', ev: 'forged', text: 'Forge {n} time{s}', d: { n: 1, reward: { ink: 60 } }, w: { n: 3, reward: { coins: 600 } } },
   { id: 'hot', ev: 'hotDropOpened', text: 'Open {n} Hot Drop pack{s}', d: { n: 1, reward: { coins: 200 } }, w: { n: 5, reward: { pack: 'triple' } } },
   { id: 'battle', ev: 'battleWon', arcade: true, text: 'Win {n} Rip Battle{s}', d: { n: 1, reward: { coins: 200 } }, w: { n: 3, reward: { pack: 'mega' } } },
+  { id: 'star', ev: 'starred', text: 'Add {n} star{s} to cards', d: { n: 2, reward: { coins: 150 } }, w: { n: 15, reward: { pack: 'triple' } } },
+  { id: 'show', ev: 'showRound', arcade: true, text: 'Clear {n} Showdown rounds', d: { n: 3, reward: { coins: 200 } }, w: { n: 15, reward: { pack: 'mega' } } },
   { id: 'wonder', ev: 'wonderPicked', arcade: true, text: 'Use Wonder Pick {n} time{s}', d: { n: 1, reward: { ink: 50 } }, w: { n: 3, reward: { coins: 500 } } },
 ]
 
@@ -141,6 +152,18 @@ export const ACHIEVEMENTS = [
   { id: 'lgpod1', name: 'On the Podium', text: 'Finish a league week in the top 3', stat: 'lgPodium', n: 1, reward: { coins: 400 } },
   { id: 'lgwin1', name: 'League Leader', text: 'Win a league week', stat: 'lgFirst', n: 1, reward: { pack: 'triple' } },
   { id: 'lgwin5', name: 'Dynasty', text: 'Win 5 league weeks', stat: 'lgFirst', n: 5, reward: { pack: 'mega' } },
+  { id: 'uniq800', name: 'Every Last One', text: 'Own all 800 cards', stat: 'unique', n: 800, reward: { coins: 10000 } },
+  { id: 'star1', name: 'Star Quality', text: 'Give a card its first star', stat: 'stars', n: 1, reward: { coins: 150 } },
+  { id: 'star100', name: 'Star Map', text: 'Reach 100 stars', stat: 'stars', n: 100, reward: { pack: 'mega' } },
+  { id: 'star1000', name: 'Galaxy', text: 'Reach 1,000 stars', stat: 'stars', n: 1000, reward: { coins: 10000 } },
+  { id: 'max1', name: 'Polished', text: 'Take a card to 3 stars', stat: 'maxed', n: 1, reward: { ink: 100 } },
+  { id: 'max100', name: 'Hall of Fame', text: 'Take 100 cards to 3 stars', stat: 'maxed', n: 100, reward: { pack: 'hyper' } },
+  { id: 'show3', name: 'Show Off', text: 'Clear round 3 in one Showdown', stat: 'showBest', n: 3, reward: { coins: 300 } },
+  { id: 'show6', name: 'Headliner', text: 'Clear round 6 in one Showdown', stat: 'showBest', n: 6, reward: { pack: 'mega' } },
+  { id: 'show10', name: 'Showstopper', text: 'Clear round 10 in one Showdown', stat: 'showBest', n: 10, reward: { pack: 'hyper' } },
+  { id: 'div1', name: 'Moving Up', text: 'Reach the Silver division', stat: 'division', n: 1, reward: { coins: 500 } },
+  { id: 'div2', name: 'Going Gold', text: 'Reach the Gold division', stat: 'division', n: 2, reward: { coins: 1000 } },
+  { id: 'div4', name: 'League Legend', text: 'Reach the Legend division', stat: 'division', n: 4, reward: { coins: 5000 } },
   { id: 'score1000', name: 'Score Chaser', text: 'Reach a collection score of 1,000', stat: 'score', n: 1000, reward: { pack: 'mega' } },
 ]
 
@@ -157,16 +180,30 @@ export const LEAGUE = {
   cpus: 20, low: 15, high: 230, skew: 1.15, skill: 0.5, e: [0.75, 1.3],
   rewards: [{ pack: 'mega' }, { pack: 'triple' }, { coins: 500 }], keep: 12,
 }
+// Divisions (CT Ripz 3): fixed and published. Each has its own CPU range (weekly totals low to high); Bronze is LEAGUE's.
+// The top `up` finishers move up a division and the bottom `down` move down. `pay` is a weekly payment for finishing a
+// week with any points in that division, on top of the podium prizes.
+// POINTS: league points besides collection score gained: each claimed mission, and each round of the week's best Showdown.
+export const DIVISIONS = [
+  { id: 'bronze', name: 'Bronze', low: LEAGUE.low, high: LEAGUE.high, pay: 0 },
+  { id: 'silver', name: 'Silver', low: 60, high: 450, pay: 200 },
+  { id: 'gold', name: 'Gold', low: 150, high: 900, pay: 400 },
+  { id: 'platinum', name: 'Platinum', low: 300, high: 1600, pay: 700 },
+  { id: 'legend', name: 'Legend', low: 500, high: 2600, pay: 1000 },
+]
+export const MOVES = { up: 5, down: 5 }
+export const POINTS = { mission: 10, round: 20 }
 // Lifetime standing (no prizes): the same 20 CPU players' total collection scores. A CPU's total is
 // start + rate * weeks since `epoch` (local date), never above `cap` (a bit under the best possible score, so a
 // complete collection is always 1st). start and rate are spread by each CPU's seed: start = start[0] + (start[1] - start[0]) * u ^ skew.
 export const LIFETIME = { epoch: [2026, 12, 14], start: [120, 2600], skew: 1.3, rate: [15, 110], cap: 4200 }
 // ---- Arcade (spec 5.5, Part 13) ----
-// Wonder Pick: one charge every `every` ms, up to `max`, building up while the game is closed. A new save starts with
+// Wonder Pick: `offers` CPU packs are on show and the player chooses which one to play for; they stay until one is used.
+// One charge every `every` ms, up to `max`, building up while the game is closed. A new save starts with
 // `start` charge ready. The CPU's pack is a TIERS[`tier`] pack (the 5-card Mega) rolled at the real odds with no pity.
 // peek: how long the 5 cards show face up (skippable). shuffle: the cosmetic shuffle. gap: delay between the
 // reveal of the other four. The pick itself is decided with rand at the moment of the pick, never by the shuffle.
-export const WONDER = { every: 3 * 60 * 60 * 1000, max: 2, start: 1, tier: 2, ms: { peek: 2000, shuffle: 1500, gap: 260 } }
+export const WONDER = { every: 3 * 60 * 60 * 1000, max: 2, start: 1, tier: 2, offers: 3, ms: { peek: 2000, shuffle: 1500, gap: 260 } }
 // Upgrader: chance = edge * stake sell / target sell, never above cap. spin: the dial's spin in ms (Fast halves it).
 export const UPGRADER = { edge: 0.85, cap: 0.75, ms: { spin: 3600 } }
 // Rip Battle: a win pays this fraction of the rival's total sell value (by tier id). Tuned so every tier's
@@ -175,3 +212,53 @@ export const UPGRADER = { edge: 0.85, cap: 0.75, ms: { spin: 3600 } }
 // ms.startReduced: the same wait with reduced motion.
 export const BATTLE_BONUS = { single: 1.0, triple: 1.0, mega: 0.6, hyper: 0.25 }
 export const BATTLE = { ms: { card: 650, start: 600, startReduced: 250 } }
+
+// ---- Showdown (CT Ripz 3) ----
+// A free, solo score chase played with cards the player owns; no card is ever lost. A deck of `deck` owned cards (`captain`
+// of them from the captain's theme where possible) is dealt in hands of `hand`. Each round allows `plays` plays of up to
+// `max` cards and `swaps` swaps, and must reach target(round) = base * growth ^ (round - 1). There is no last round.
+// A play scores (sum of card points) x (combo multiplier + links + boosts).
+// points: by rarity index. star: extra share of a card's points per star. link: multiplier for each extra card sharing a category.
+// ladder: rewards paid once each per local day for clearing that round. bounded, so Showdown can never be farmed.
+export const SHOW = {
+  need: 20, deck: 40, captain: 14, hand: 8, max: 5, plays: 2, swaps: 2, offers: 3,
+  base: 160, growth: 1.72,
+  points: [10, 15, 22, 32, 45], star: 0.2, link: 1,
+  ladder: [
+    { r: 1, reward: { ink: 20 } }, { r: 3, reward: { coins: 150 } }, { r: 5, reward: { ink: 80 } },
+    { r: 7, reward: { pack: 'single' } }, { r: 9, reward: { pack: 'triple' } },
+  ],
+  ms: { count: 700 },
+}
+// Combos, weakest first. The best one that fits a play counts. Themes work like suits and rarity like ranks.
+export const COMBOS = [
+  { id: 'loose', name: 'Loose cards', text: 'Anything', mult: 1 },
+  { id: 'pair', name: 'Pair', text: '2 of one theme', mult: 2 },
+  { id: 'two', name: 'Two pair', text: '2 + 2 themes', mult: 3 },
+  { id: 'trio', name: 'Trio', text: '3 of one theme', mult: 4 },
+  { id: 'match', name: 'Matched set', text: '5 of one rarity', mult: 5 },
+  { id: 'world', name: 'World tour', text: '5 different themes', mult: 5 },
+  { id: 'full', name: 'Full house', text: '3 + 2 themes', mult: 7 },
+  { id: 'four', name: 'Four up', text: '4 of one theme', mult: 8 },
+  { id: 'rainbow', name: 'Rainbow', text: 'All 5 rarities', mult: 10 },
+  { id: 'five', name: 'Full theme', text: '5 of one theme', mult: 12 },
+]
+// Boosts: after each cleared round the player keeps 1 of SHOW.offers. Each is held once and they stack. The rules are in showdown.js.
+export const BOOSTS = [
+  { id: 'common', name: 'Common ground', text: 'Commons score +12 points each' },
+  { id: 'upper', name: 'Upper class', text: 'Epics and Legendaries score +30 points each' },
+  { id: 'middle', name: 'Middle weight', text: 'Uncommons and Rares score +18 points each' },
+  { id: 'park', name: 'Theme park', text: '3 or more of one theme: multiplier +4' },
+  { id: 'globe', name: 'Globetrotter', text: '4 or more different themes: multiplier +5' },
+  { id: 'crew', name: 'Small crew', text: '3 cards or fewer: multiplier +7' },
+  { id: 'squad', name: 'Full squad', text: 'Exactly 5 cards: multiplier +3' },
+  { id: 'star', name: 'Star power', text: 'Multiplier +1 for every star in the play' },
+  { id: 'captain', name: 'Captain’s orders', text: 'Multiplier +1 for every card of your captain’s theme' },
+  { id: 'links', name: 'Chain links', text: 'Cards sharing a category link for +3 instead of +1' },
+  { id: 'finale', name: 'Grand finale', text: 'The last play of a round: multiplier +6' },
+  { id: 'opener', name: 'Strong opener', text: 'The first play of a round: +60 points' },
+  { id: 'snow', name: 'Snowball', text: 'Multiplier +1 for every round cleared' },
+  { id: 'swap', name: 'Fresh hands', text: '2 more swaps every round' },
+  { id: 'play', name: 'Encore', text: '1 more play every round' },
+  { id: 'hand', name: 'Deep pockets', text: 'Hold 2 more cards' },
+]

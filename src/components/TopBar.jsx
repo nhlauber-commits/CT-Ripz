@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useGame, setSetting } from '../state/game.js'
+import { useGame, setSetting, ready, streak, freeCount, wonderCharges, arcadeOpen } from '../state/game.js'
 import Logo from './Logo.jsx'
 import Wallet from './Wallet.jsx'
 import Ink from './Ink.jsx'
@@ -14,6 +14,9 @@ export default function TopBar({ tab, setTab }) {
   const S = useGame()
   const [open, setOpen] = useState(false)
   const muted = !S.settings.sound
+  // What is waiting in each tab, so a reward is never hidden behind the wrong one.
+  const r = ready()
+  const waiting = { home: r.missions + (streak().today ? 0 : 1) + freeCount() + S.freePacks.length, inventory: r.binder, arcade: arcadeOpen() ? wonderCharges() : 0, stats: r.stats }
   const onKey = (e, k) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
     if (!step) return
@@ -31,7 +34,7 @@ export default function TopBar({ tab, setTab }) {
       <nav className="tabs" role="tablist" aria-label="Sections">
         {TABS.map(([id, name], k) => (
           <button key={id} type="button" role="tab" id={'tab-' + id} aria-controls={id} aria-selected={tab === id}
-            tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)} onKeyDown={(e) => onKey(e, k)}>{name}</button>
+            tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)} onKeyDown={(e) => onKey(e, k)}>{name}{waiting[id] > 0 && <span className="tabdot num">{waiting[id] > 9 ? '9+' : waiting[id]}<span className="vh"> waiting</span></span>}</button>
         ))}
       </nav>
       <div className="purse"><LevelBar compact /><Wallet /><Ink /></div>

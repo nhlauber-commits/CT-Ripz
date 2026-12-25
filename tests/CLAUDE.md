@@ -19,3 +19,5 @@
   `tools/run-check.mjs`, which stands in Node for Apple's `jsc` on Windows and Linux.
   **Never edit `check.sh`.**
 - CI (`.github/workflows/ci.yml`) runs check, test and build on every push and pull request.
+- `stars.test.mjs`, `showdown.test.mjs`, `ripz3.test.mjs` (CT Ripz 3): card stars; Showdown combos, boosts, ladder and difficulty (the bot
+  is `sim/showdown.mjs`, runnable on its own with `[runs] [base] [growth]`); chase card, divisions, league points, Wonder Pick offers, claim all.

@@ -157,3 +157,9 @@ test('no repeatable coin source: every reward outside packs pays a limited numbe
   assert.equal(AP.battleSettle(S), 0)
   assert.equal(S.coins, 77)
 })
+
+test('a finished collection still earns league points every week (stars, CT Ripz 3)', () => {
+  const r = play({ seed: 1, pick: 'hot', minutes: 10, days: 50, stars: true })
+  assert.equal(Object.values(r.S.owned).filter((n) => n > 0).length, 800, 'every card is owned')
+  for (const w of r.S.league.results.slice(0, 3)) assert.ok(w.gain >= 200, `week ${w.week} gained ${w.gain}`)
+})

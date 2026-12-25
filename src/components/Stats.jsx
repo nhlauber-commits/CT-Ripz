@@ -1,11 +1,13 @@
 import { R, T } from '../data/game.js'
 import { TIERS } from '../data/economy.js'
 import { TOTAL } from '../art/helpers.js'
-import { useGame, BY, own, found, totalFound, dupeValue, dupeCount } from '../state/game.js'
+import { useGame, ready, BY, own, found, totalFound, dupeValue, dupeCount } from '../state/game.js'
 import { TIER_IDS } from '../state/stats.js'
 import Card from './Card.jsx'
 import Achievements from './Achievements.jsx'
 import LeagueTable from './LeagueTable.jsx'
+import Rank from './Rank.jsx'
+import SubTabs from './SubTabs.jsx'
 
 const fmt = (n) => n.toLocaleString('en-US')
 const day = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
@@ -20,7 +22,7 @@ function ago(t) {
 const BAR = 60 // the rarity bars run from 0 to 60%, so the Common bar does not fill the row
 
 // The player's history: packs ripped, what came out of them, luck, coins and recent rips.
-export default function Stats({ active, go, showCard }) {
+export default function Stats({ active, go, showCard, sec, setSec }) {
   const S = useGame()
   const st = S.stats
   const tracked = TIER_IDS.reduce((n, id) => n + st.packs[id], 0)
@@ -41,12 +43,17 @@ export default function Stats({ active, go, showCard }) {
   }
 
   return (
-    <section className="view stats" id="stats" role="tabpanel" aria-labelledby="tab-stats" hidden={!active}>
+    <section className="view stats-tab" id="stats" role="tabpanel" aria-labelledby="tab-stats" hidden={!active}>
       <div className="inv-head">
         <h2 className="misreg">Stats</h2>
         <p className="since">Counting since {day(st.since)}</p>
       </div>
 
+      <SubTabs base="st" label="Stats sections" value={sec} onChange={setSec} tabs={[['me', 'My stats'], ['league', 'League'], ['ach', 'Achievements', ready().stats]]} />
+      <div role="tabpanel" id="st-league" aria-labelledby="st-t-league" className="st-sec" hidden={sec !== 'league'}><LeagueTable /></div>
+      <div role="tabpanel" id="st-ach" aria-labelledby="st-t-ach" className="st-sec" hidden={sec !== 'ach'}><Achievements /></div>
+      <div role="tabpanel" id="st-me" aria-labelledby="st-t-me" className="st-sec stats" hidden={sec !== 'me'}>
+      <Rank go={go} />
       <div className="st-top">
         <div className="sticker st-packs paper">
           <div className="ht" aria-hidden="true" />
@@ -79,11 +86,11 @@ export default function Stats({ active, go, showCard }) {
                 <b style={{ left: (r.w / BAR) * 100 + '%' }} />
               </span>
               <span className="num">{fmt(n)}</span>
-              <small>{share.toFixed(1).replace(/\.0$/, '')}% of pulls, odds say {r.w}%</small>
+              <small>{share.toFixed(1).replace(/\.0$/, '')}% of pulls, base odds {r.w}%</small>
             </div>
           )
         })}
-        <p className="key"><b aria-hidden="true" /> Pink mark: the share the odds predict.</p>
+        <p className="key"><b aria-hidden="true" /> Pink mark: the base odds. Pack guarantees and the Hype meter push Rare and better above it.</p>
       </div>
 
       <div className="sticker st-luck">
@@ -136,12 +143,9 @@ export default function Stats({ active, go, showCard }) {
         ))}
       </div>
 
-      <LeagueTable />
-
-      <Achievements />
-
       {/* the card photos are Creative Commons: their authors and licences are listed here */}
       <p className="st-credits"><a href="credits.html">Photo credits</a> for the Animals and Whips cards</p>
+      </div>
     </section>
   )
 }

@@ -1,12 +1,12 @@
 import { R } from '../data/game.js'
 import { WELCOME } from '../data/economy.js'
 import { TOTAL } from '../art/helpers.js'
-import { useGame, BY, own, totalFound, dupeValue, level, dismissWelcome } from '../state/game.js'
+import { useGame, BY, own, totalFound, starTotal, level, dismissWelcome } from '../state/game.js'
 import Card from './Card.jsx'
 import Streak from './Streak.jsx'
 import Stash from './Stash.jsx'
 import Missions from './Missions.jsx'
-import Rank from './Rank.jsx'
+import NextUp from './NextUp.jsx'
 import HotDrop from './HotDrop.jsx'
 import FreePack from './FreePack.jsx'
 import Legendaries from './Legendaries.jsx'
@@ -31,10 +31,12 @@ export default function Home({ active, go, showCard, theme, setTheme, onClaim, o
         </div>
       )}
 
+      <NextUp theme={theme} go={go} onClaim={onClaim} onStash={onStash} />
+
       <div className="home-top">
         <Streak />
         <div className="home-packs">
-          <Stash theme={theme} setTheme={setTheme} onOpen={onStash} />
+          {S.freePacks.length > 0 && <Stash theme={theme} setTheme={setTheme} onOpen={onStash} />}
           <FreePack theme={theme} setTheme={setTheme} onClaim={onClaim} pick />
         </div>
       </div>
@@ -42,7 +44,6 @@ export default function Home({ active, go, showCard, theme, setTheme, onClaim, o
       <Missions />
 
       <HotDrop poster onGo={(t) => { setTheme(t); go('store') }} />
-      <Rank go={go} />
       {/* Part 14: simulated social */}
       <div className="home-social"><LeagueSticker go={go} /><BigPulls /></div>
 
@@ -53,22 +54,8 @@ export default function Home({ active, go, showCard, theme, setTheme, onClaim, o
           <div className="meter" aria-hidden="true"><i style={{ width: (got / TOTAL) * 100 + '%' }} /></div>
         </div>
         <div className="tile"><dt>Packs ripped</dt><dd className="num">{fmt(S.opened)}</dd></div>
-        <div className="tile"><dt>Duplicates worth</dt><dd className="num">{fmt(dupeValue())}<i>coins</i></dd></div>
+        <div className="tile"><dt>Stars added</dt><dd className="num">{fmt(starTotal(S))}<i>★</i></dd></div>
       </dl>
-
-      <Legendaries active={active} />
-
-      <div className="sticker odds paper">
-        <div className="rule"><h3>Odds</h3></div>
-        <table>
-          <thead><tr><th scope="col">Rarity</th><th scope="col">Chance</th><th scope="col">Sells for</th></tr></thead>
-          <tbody>
-            {R.map((r) => (
-              <tr key={r.id} data-r={r.id} style={{ '--w': r.w + '%' }}><td>{r.name}</td><td className="num">{r.w}%</td><td className="num">{fmt(r.sell)}</td></tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
 
       <div className="sticker case">
         <div className="rule"><h3>Last pulls</h3></div>
@@ -86,6 +73,20 @@ export default function Home({ active, go, showCard, theme, setTheme, onClaim, o
         )}
         <div className="lip" aria-hidden="true" />
       </div>
+
+      <Legendaries active={active} />
+
+      <details className="sticker odds paper">
+        <summary>Odds and sell prices</summary>
+        <table>
+          <thead><tr><th scope="col">Rarity</th><th scope="col">Chance</th><th scope="col">Sells for</th></tr></thead>
+          <tbody>
+            {R.map((r) => (
+              <tr key={r.id} data-r={r.id} style={{ '--w': r.w + '%' }}><td>{r.name}</td><td className="num">{r.w}%</td><td className="num">{fmt(r.sell)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
     </section>
   )
 }

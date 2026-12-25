@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { T } from './data/game.js'
 import { FREE } from './data/economy.js'
-import { openPack, openFree, openStash, openTen, useGame } from './state/game.js'
+import { openPack, openFree, openStash, openTen, saveFailed, useGame } from './state/game.js'
 import { play, setSound } from './audio/sound.js'
 import Defs from './components/Defs.jsx'
 import Scene from './components/Scene.jsx'
@@ -21,6 +21,7 @@ const TAPS = '.btn, [role=tab], .tool, .switch, .seg button, .themes button, .in
 export default function App() {
   const S = useGame()
   const [tab, setTab] = useState('home')
+  const [secs, setSecs] = useState({ inventory: 'cards', arcade: 'show', stats: 'me' }) // the open section of each tab
   const [theme, setTheme] = useState(T[0])
   const [stage, setStage] = useState(null) // { kind: 'pull' | 'card', ... } while the overlay is open
   // A pack opens only while no overlay is up, so a double click can never open a second pack behind the first.
@@ -66,7 +67,8 @@ export default function App() {
     const res = openTen(t, ti)
     if (res) show({ kind: 'ten', id: Date.now(), theme: t, ti, ...res })
   }
-  const again = () => (stage.kind === 'ten' ? buyTen : buy)(stage.theme, stage.ti, true)
+  // A double click on "Open another" must not buy twice: the stage it opened has to be up for a moment first.
+  const again = () => Date.now() - stage.id > 700 && (stage.kind === 'ten' ? buyTen : buy)(stage.theme, stage.ti, true)
   const claim = (t) => {
     if (busy.current) return
     const res = openFree(t)
@@ -80,7 +82,8 @@ export default function App() {
   // A forge is already decided and saved; the overlay shows the new card through the normal reveal.
   const forged = ({ theme: t, ri, c, isNew }) => show({ kind: 'pull', id: Date.now(), theme: t, ti: 0, forge: true, pulls: [{ c, isNew }], rs: [ri] })
   const showCard = (c) => show({ kind: 'card', id: c.key, c })
-  const go = (id) => { setTab(id); document.getElementById('tab-' + id)?.focus() }
+  const setSec = (id) => (sec) => setSecs((s) => ({ ...s, [id]: sec }))
+  const go = (id, sec) => { if (sec) setSec(id)(sec); setTab(id); if (id === tab) window.scrollTo(0, 0); document.getElementById('tab-' + id)?.focus() }
 
   return (
     <>
@@ -89,12 +92,13 @@ export default function App() {
       <Ticker />
       <div className="frame">
         <TopBar tab={tab} setTab={setTab} />
+        {saveFailed() && <p className="savebad" role="alert">Your progress is not being saved. This browser’s storage is full or blocked.</p>}
         <main>
           <Home active={tab === 'home'} go={go} showCard={showCard} theme={theme} setTheme={setTheme} onClaim={() => claim(theme)} onStash={claimStash} />
           <Store active={tab === 'store'} theme={theme} setTheme={setTheme} onBuy={(ti) => buy(theme, ti)} onTen={(ti) => buyTen(theme, ti)} onClaim={() => claim(theme)} />
-          <Inventory active={tab === 'inventory'} theme={theme} setTheme={setTheme} showCard={showCard} onForged={forged} />
-          <Arcade active={tab === 'arcade'} go={go} />
-          <Stats active={tab === 'stats'} go={go} showCard={showCard} />
+          <Inventory active={tab === 'inventory'} theme={theme} setTheme={setTheme} showCard={showCard} onForged={forged} sec={secs.inventory} setSec={setSec('inventory')} />
+          <Arcade active={tab === 'arcade'} go={go} sec={secs.arcade} setSec={setSec('arcade')} />
+          <Stats active={tab === 'stats'} go={go} showCard={showCard} sec={secs.stats} setSec={setSec('stats')} />
         </main>
       </div>
       <OpeningOverlay stage={stage} onAgain={again} onClose={close} />

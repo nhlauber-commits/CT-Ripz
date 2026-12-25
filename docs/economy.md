@@ -76,3 +76,19 @@ returns below the 75% floor, or less sell-back. The owner chose to keep today's 
 
 Income for this player: about 13,000 coins per hour of play from free coins and rewards over 28 days (offline
 build-up included), about 26,000 in the first week while one-off rewards land; about 105 packs per hour.
+
+## CT Ripz 3: stars, chase card, Showdown, divisions
+Design: [the CT Ripz 3 spec](superpowers/specs/2026-12-25-playable-collection-design.md). None of this moves `R`, the pack odds or the returns.
+- `STARS`: up to 3 per card, for 1, 2 then 3 spare copies plus Ink (1, 2 then 4 times the card's shred value). Each star adds the
+  card's score again and 20% to its Showdown points. The last copy is never used. Stars use the same Ink as crafting.
+- `CHASE.share` 0.5: the chosen Legendary is half of its theme's Legendaries, and certain after a miss. Rarity odds stay the same.
+- `SHOW`: Showdown targets are `base` 160 times `growth` 1.72 per round (160, 280, 470 ...). The ladder pays once a day.
+  Bot results (`node tests/sim/showdown.mjs`): a first-time player with 30 cards clears round 1 about 7 times in 10;
+  a casual one reaches about round 6; 800 cards with 3 stars about round 9.
+- `DIVISIONS`: Bronze to Legend with fixed, published CPU ranges. The top 5 of 21 move up, the bottom 5 move down. Weekly pay 0 / 200 / 400 / 700 / 1000.
+- `POINTS`: league points are score gained plus 10 per claimed mission and 20 per round of the week's best Showdown.
+- `WONDER.offers` 3: the player picks which CPU pack to play for; the card is still an even 1 in 5.
+
+Why: with every card owned, the simulated player's weekly league gain fell to 0 by week 4 and it finished last. With stars it
+still gains about 300 to 600 a week in week 8 (Showdown not counted) and moves between Silver and Gold
+(`play({ stars: true })`, held by `balance.test.mjs`).

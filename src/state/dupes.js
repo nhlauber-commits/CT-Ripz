@@ -5,6 +5,7 @@
 import { R, T } from '../data/game.js'
 import '../art/helpers.js' // builds t.cards for every theme
 import { INK, FORGE } from '../data/economy.js'
+import { starNeed } from './stars.js'
 import { recordSale, recordShred, recordCraft, recordForge } from './stats.js'
 
 export const CARD = {}
@@ -26,13 +27,14 @@ const copy = (S) => structuredClone(S)
 /** A filter matches a card by theme id and/or rarity index. Missing or null parts match everything. */
 const fits = (c, f) => (!f || f.themeId == null || c.t.id === f.themeId) && (!f || f.ri == null || c.ri === f.ri)
 
-/** The spare copies (everything past the first) of every owned card that fits the filter: [{ key, ri, n }]. */
+/** The spare copies (everything past the first) of every owned card that fits the filter: [{ key, ri, n }].
+ *  With `filter.keep`, the copies a card still needs for its stars are held back. */
 export function spares(S, filter) {
   const out = []
   for (const t of T) {
     if (filter && filter.themeId != null && t.id !== filter.themeId) continue
     for (const c of t.cards) {
-      const n = have(S, c.key) - 1
+      const n = have(S, c.key) - 1 - (filter && filter.keep ? starNeed(S, c.key) : 0)
       if (n > 0 && fits(c, filter)) out.push({ key: c.key, ri: c.ri, n })
     }
   }
@@ -155,7 +157,16 @@ export function packDupes(pulls) {
   return [...m].map(([key, n]) => ({ key, n }))
 }
 
+// The pack's duplicates, less the copies held back for stars when `keep` is on.
+const packList = (S, pulls, keep) => (keep ? packDupes(pulls).map((x) => ({ key: x.key, n: Math.min(x.n, have(S, x.key) - 1 - starNeed(S, x.key)) })).filter((x) => x.n > 0) : packDupes(pulls))
+/** What a pack's duplicates would pay now: { count, coins, ink }. */
+export function packTotals(S, pulls, keep = false) {
+  return packList(S, pulls, keep).reduce((a, x) => {
+    const n = Math.min(x.n, have(S, x.key) - 1), ri = CARD[x.key].ri
+    return n > 0 ? { count: a.count + n, coins: a.coins + n * sellValue(ri), ink: a.ink + n * shredValue(ri) } : a
+  }, { count: 0, coins: 0, ink: 0 })
+}
 /** Sells the duplicates from one pack (never a last copy). Returns a result like `sellAll`. */
-export const sellPack = (S, pulls) => spend(S, packDupes(pulls), 'sell', false)
+export const sellPack = (S, pulls, keep = false) => spend(S, packList(S, pulls, keep), 'sell', false)
 /** Shreds the duplicates from one pack into Ink (never a last copy). */
-export const shredPack = (S, pulls) => spend(S, packDupes(pulls), 'shred', false)
+export const shredPack = (S, pulls, keep = false) => spend(S, packList(S, pulls, keep), 'shred', false)

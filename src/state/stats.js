@@ -94,7 +94,7 @@ export function recordWonder(st, pull, now = Date.now()) {
   st.cards++
   st.byRarity[pull.ri]++
   if (!pull.isNew) st.dupesPulled++
-  if (pull.ri == 4) { st.sinceLegendary = 0; if (!st.firstLegendary) st.firstLegendary = { k: pull.key, t: now } } else st.sinceLegendary++
+  if (pull.ri == 4) { st.sinceLegendary = 0; if (!st.firstLegendary) st.firstLegendary = { k: pull.key, t: now } } // `sinceLegendary` counts packs, and this is not one
   const e = { k: pull.key, t: now, p: null, r: pull.ri, w: 1 } // w: from Wonder Pick (the Stats log says so)
   st.log = [e].concat(st.log).slice(0, LOG_MAX)
   st.best = [e].concat(st.best).sort((a, b) => (b.r ?? 0) - (a.r ?? 0) || b.t - a.t).slice(0, BEST_MAX)
