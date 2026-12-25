@@ -3,16 +3,18 @@
 // Only src/state/game.js writes the save.
 import { START, FREE, PITY, TIERS } from '../data/economy.js'
 import { loadStats, freshStats } from './stats.js'
-import { accrue, accrueFree, freshPity } from './economy.js'
+import { accrue, accrueFree, freshPity, loadChase } from './economy.js'
 import { freshLeague, loadLeague, syncLeague } from './social.js'
-import { freshWonder, loadWonder, accrueWonder } from './arcade.js' // Arcade (Part 13)
+import { freshWonder, loadWonder, accrueWonder, loadOffer } from './arcade.js' // Arcade (Part 13)
+import { loadStars } from './stars.js'
+import { freshShow, loadShow } from './showdown.js'
 import { freshMissions, freshStreak, loadProgress, syncMissions, backfill, noteAchievements } from './progress.js'
 
 export const KEY = 'ctripz-v3'
 export const OLD_KEY = 'packrip-v2' // Classic's save: read once to copy, never written
 export const RECENT_MAX = 7
 
-export const freshSettings = () => ({ sound: true, haptics: true, speed: 'normal', reel: false })
+export const freshSettings = () => ({ sound: true, haptics: true, speed: 'normal', reel: false, keep: false })
 
 /** A new player's save. A brand-new player starts with one free Triple ready, so they can rip at once. */
 export const freshSave = (now = Date.now()) => syncDay({
@@ -21,6 +23,8 @@ export const freshSave = (now = Date.now()) => syncDay({
   claimed: {}, counts: {}, achievements: {}, missions: freshMissions(), streak: freshStreak(),
   league: freshLeague(), // Part 14: the week, the score it started with, and results waiting for the results screen
   wonder: freshWonder(now), // Arcade (Part 13): Wonder Pick charges { n, last }
+  wonderPacks: [], wonderOpen: null, // the CPU packs on offer, and the one being played for
+  stars: {}, chase: null, show: freshShow(), notice: 0, // CT Ripz 3: card stars, the chase card, Showdown, auto-paid missions
 }, now)
 function syncDay(S, now) { syncMissions(S, new Date(now)); syncLeague(S, new Date(now)); return S }
 
@@ -58,13 +62,19 @@ export function fill(s, now = Date.now()) {
   S.freePacks = Array.isArray(s.freePacks) ? s.freePacks.filter((p) => p && typeof p == 'object' && TIERS.some((t) => t.id === p.tier)) : []
   S.battleDue = typeof s.battleDue == 'number' && isFinite(s.battleDue) && s.battleDue > 0 ? Math.floor(s.battleDue) : 0
   const set = Object.assign(freshSettings(), obj(s.settings) ? clean(s.settings) : null)
-  for (const k of ['sound', 'haptics', 'reel']) set[k] = typeof set[k] == 'boolean' ? set[k] : freshSettings()[k]
+  for (const k of ['sound', 'haptics', 'reel', 'keep']) set[k] = typeof set[k] == 'boolean' ? set[k] : freshSettings()[k]
   if (set.speed !== 'fast') set.speed = 'normal'
   S.settings = set
   Object.assign(S, loadProgress(s))
   S.welcome = s.welcome === true
   S.league = loadLeague(s.league)
   S.wonder = loadWonder(s.wonder, now) // Arcade (Part 13)
+  S.wonderPacks = (Array.isArray(s.wonderPacks) ? s.wonderPacks : []).map(loadOffer).filter(Boolean)
+  S.wonderOpen = loadOffer(s.wonderOpen)
+  S.stars = loadStars(s.stars, owned)
+  S.chase = loadChase(s.chase)
+  S.show = loadShow(s.show)
+  S.notice = cnt(s.notice, 1000)
   return S
 }
 

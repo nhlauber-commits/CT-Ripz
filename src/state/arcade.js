@@ -44,13 +44,26 @@ export function untilWonder(w, now = Date.now()) {
   return f.n >= WONDER.max ? null : Math.max(0, WONDER.every - (now - f.last))
 }
 
-/** A CPU player's pack for Wonder Pick: random theme, real odds, no pity. Returns { theme, handle, cards: [card x5] }. */
-export function wonderPack(rand = Math.random) {
-  const theme = T[Math.floor(rand() * T.length)]
+/** A CPU player's pack for Wonder Pick: random theme (from `themes`), real odds, no pity. Returns { theme, handle, cards: [card x5] }. */
+export function wonderPack(rand = Math.random, themes = T) {
+  const theme = themes[Math.floor(rand() * themes.length)]
   const handle = cpuHandle(rand)
   const { pulls } = rollPack(theme, TIERS[WONDER.tier], null, rand, null)
   return { theme, handle, cards: pulls.map((p) => p.c) }
 }
+// A CPU pack is saved as plain data: { t: theme id, who: handle, keys: [card keys] }.
+const toOffer = (p) => ({ t: p.theme.id, who: p.handle, keys: p.cards.map((c) => c.key) })
+/** A saved CPU pack ready to show: { theme, handle, cards }. */
+export const fromOffer = (o) => ({ theme: T.find((t) => t.id === o.t), handle: o.who, cards: o.keys.map((k) => CARD[k]) })
+/** Repairs one saved CPU pack, or null. */
+export const loadOffer = (o) => (o && typeof o == 'object' && typeof o.who == 'string' && T.some((t) => t.id === o.t) && Array.isArray(o.keys) && o.keys.length === TIERS[WONDER.tier].n && o.keys.every((k) => CARD[k]) ? { t: o.t, who: o.who, keys: o.keys } : null)
+/** WONDER.offers CPU packs, each from a different theme. */
+export function wonderOffers(rand = Math.random) {
+  const out = []
+  while (out.length < WONDER.offers) out.push(toOffer(wonderPack(rand, T.filter((t) => !out.some((o) => o.t === t.id)))))
+  return out
+}
+
 /**
  * The player turned over face-down slot `slot`. Decided here, with rand, and uniform: each card of the pack is
  * equally likely whichever slot is tapped (the shuffle on screen is only for show).
@@ -100,11 +113,11 @@ export function upgrade(S, stakeKey, targetKey, rand = Math.random) {
 
 // ---- Rip Battle ----
 const value = (pulls) => pulls.reduce((n, p) => n + R[p.ri].sell, 0)
-/** Both packs of a battle, rolled at the real odds with no pity: { me, rival, mine, theirs } (pulls are { c, ri }). */
-export function battlePacks(t, tier, rand = Math.random) {
-  const me = rollPack(t, tier, null, rand, null).pulls
-  const rival = rollPack(t, tier, null, rand, null).pulls
-  return { me, rival, mine: value(me), theirs: value(rival) }
+/** Both packs of a battle, rolled at the real odds with no pity; the day's Hot Drop counts for both and the chase card for the player: { me, rival, mine, theirs } (pulls are { c, ri }). */
+export function battlePacks(t, tier, rand = Math.random, hot = null, chase = null) {
+  const { pulls: me, chase: after } = rollPack(t, tier, null, rand, hot, chase)
+  const rival = rollPack(t, tier, null, rand, hot).pulls
+  return { me, rival, mine: value(me), theirs: value(rival), chase: after }
 }
 /** Who won, and the coin bonus: a strictly higher total wins BATTLE_BONUS[tier] of the rival's total. Ties and losses pay nothing. */
 export function battleOutcome(tier, mine, theirs) {

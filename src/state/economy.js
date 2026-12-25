@@ -2,7 +2,7 @@
 // so Node can test them. Every roll takes `rand` so tests can seed it.
 import { R, T } from '../data/game.js'
 import '../art/helpers.js' // builds t.cards for every theme
-import { PAY, WAIT, CAP, PITY, HOT, FREE } from '../data/economy.js'
+import { PAY, WAIT, CAP, PITY, HOT, FREE, CHASE } from '../data/economy.js'
 
 /** One card's rarity index, rolled from R's weights, at `min` or better. */
 export function roll(min = 0, rand = Math.random) {
@@ -19,6 +19,8 @@ export function rollRarities(tier, rand = Math.random) {
   if (tier.min && Math.max(...rs) < tier.min) rs[tier.n - 1] = roll(tier.min, rand)
   return rs
 }
+
+const pickFrom = (pool, rand) => pool[Math.floor(rand() * pool.length)]
 
 /** A random card of rarity `ri` from theme `t` (t.cards built by src/art/helpers.js). */
 export function pickCard(t, ri, rand = Math.random) {
@@ -61,8 +63,43 @@ export function hotDrop(date = new Date()) {
   return { theme, card: legs[mod(Math.floor(day / T.length), legs.length)], day }
 }
 
-/** A Legendary of `t`. In the Hot Drop theme it is the featured card HOT.share of the time, else one of the others, evenly. */
-function pickLegendary(t, hot, rand) {
+// ---- the chase card (CT Ripz 3): S.chase is { key, miss } or null. `miss`: the last Legendary from its theme was another card. ----
+const LEGS = new Map(T.flatMap((t) => t.cards.filter((c) => c.ri === 4).map((c) => [c.key, c])))
+/** The chased card, or null. */
+export const chaseCard = (chase) => (chase && LEGS.get(chase.key)) || null
+/** Repairs a loaded `chase` field. */
+export const loadChase = (v) => (v && typeof v == 'object' && LEGS.has(v.key) ? { key: v.key, miss: !!v.miss } : null)
+/**
+ * The chance each Legendary of theme `t` has when a Legendary comes from it: Map of card key to share. The chase card
+ * takes CHASE.share (or everything after a miss), then the Hot Drop's featured card HOT.share of what is left, then evenly.
+ */
+export function legendaryShares(t, hot = null, chase = null) {
+  const out = new Map(), legs = t.cards.filter((c) => c.ri === 4), c = chaseCard(chase)
+  let left = 1, rest = legs
+  const take = (card, share) => { out.set(card.key, left * share); left *= 1 - share; rest = rest.filter((x) => x.key !== card.key) }
+  if (c && c.t.id === t.id) take(c, chase.miss ? 1 : CHASE.share)
+  if (hot && hot.theme.id === t.id && rest.some((x) => x.key === hot.card.key)) take(hot.card, HOT.share)
+  rest.forEach((x) => out.set(x.key, left / rest.length))
+  return out
+}
+/** The chance that one card at the base odds (no Hype meter, no pack guarantee) from theme `t` is new to the player. */
+export function newChance(S, t) {
+  const total = R.reduce((n, r) => n + r.w, 0)
+  return R.reduce((p, r, ri) => { const l = t.cards.filter((c) => c.ri === ri); return p + (r.w / total) * (l.filter((c) => !(S.owned[c.key] > 0)).length / l.length) }, 0)
+}
+
+/** A Legendary of `t`. The chase card is tried first (see legendaryShares). In the Hot Drop theme it is the featured card HOT.share of the time, else one of the others, evenly. */
+function pickLegendary(t, hot, rand, chase = null) {
+  const want = chaseCard(chase)
+  if (want && want.t.id === t.id) {
+    if (chase.miss || rand() < CHASE.share) return want
+    const left = t.cards.filter((c) => c.ri === 4 && c.key !== want.key)
+    if (hot && hot.theme.id === t.id && hot.card.key !== want.key) {
+      if (rand() < HOT.share) return hot.card
+      return pickFrom(left.filter((c) => c.key !== hot.card.key), rand)
+    }
+    return pickFrom(left, rand)
+  }
   if (!hot || hot.theme.id !== t.id) return pickCard(t, 4, rand)
   if (rand() < HOT.share) return hot.card
   const others = t.cards.filter((c) => c.ri === 4 && c.key !== hot.card.key)
@@ -74,9 +111,10 @@ function pickLegendary(t, hot, rand) {
  * `pity` is { epic, leg } (cards since the last Epic+ and Legendary), or null for no pity (Rip Battle).
  * Before each card the Legendary limit is checked, then the Epic limit; then the tier guarantee is applied
  * to the last card, as before. A counter resets whenever a card of that rarity or higher appears.
- * `hot` is hotDrop()'s result, or null. The pity passed in is never changed.
+ * `hot` is hotDrop()'s result, or null. `chase` is S.chase, or null; the returned `chase` carries its new `miss`.
+ * The pity and chase passed in are never changed.
  */
-export function rollPack(t, tier, pity, rand = Math.random, hot = null) {
+export function rollPack(t, tier, pity, rand = Math.random, hot = null, chase = null) {
   let p = pity ? { epic: pity.epic, leg: pity.leg } : null
   const step = (q, ri) => ({ epic: ri >= 3 ? 0 : q.epic + 1, leg: ri === 4 ? 0 : q.leg + 1 })
   const rs = []
@@ -91,8 +129,15 @@ export function rollPack(t, tier, pity, rand = Math.random, hot = null) {
     rs[tier.n - 1] = roll(tier.min, rand)
     if (p) p = step(before, rs[tier.n - 1])
   }
-  const pulls = rs.map((ri) => ({ c: ri === 4 ? pickLegendary(t, hot, rand) : pickCard(t, ri, rand), ri }))
-  return { pulls, pity: p }
+  const want = chaseCard(chase)
+  let ch = chase
+  const pulls = rs.map((ri) => {
+    if (ri !== 4) return { c: pickCard(t, ri, rand), ri }
+    const c = pickLegendary(t, hot, rand, ch)
+    if (want && want.t.id === t.id) ch = { key: ch.key, miss: c.key !== want.key }
+    return { c, ri }
+  })
+  return { pulls, pity: p, chase: ch }
 }
 
 /**

@@ -46,7 +46,7 @@ test('a packrip-v2 save is copied: coins, owned cards, opened count, recent pull
   // new fields get their defaults
   assert.ok(S.xp > 0)
   assert.deepEqual(S.freePacks, [{ tier: 'mega', from: 'welcome' }])
-  assert.deepEqual(S.settings, { sound: true, haptics: true, speed: 'normal', reel: false })
+  assert.deepEqual(S.settings, { sound: true, haptics: true, speed: 'normal', reel: false, keep: false })
   // Classic's coin timer is not paid back-dated
   assert.equal(S.last, NOW)
 })
@@ -132,7 +132,7 @@ test('missing and damaged fields are filled in, unknown later fields kept', () =
     settings: { sound: false, speed: 'warp', reel: 'yes' }, freePacks: [{ tier: 'mega', from: 'level' }, null], ink: 40 }) })
   const S = load(st, NOW)
   assert.deepEqual(S.owned, { 'a:1': 2 })
-  assert.deepEqual(S.settings, { sound: false, haptics: true, speed: 'normal', reel: false })
+  assert.deepEqual(S.settings, { sound: false, haptics: true, speed: 'normal', reel: false, keep: false })
   assert.deepEqual(S.freePacks, [{ tier: 'mega', from: 'level' }])
   assert.equal(S.opened, 0)
   assert.equal(S.ink, 40)

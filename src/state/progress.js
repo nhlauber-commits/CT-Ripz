@@ -6,9 +6,10 @@
 import { R, T } from '../data/game.js'
 import { hash } from '../art/helpers.js' // also builds t.cards for every theme
 import {
-  XP, LEVEL, SCORE, STREAK, MILESTONES, SET, BADGES, WELCOME, MISSIONS, MISSION_COUNT, ACHIEVEMENTS, TIERS, UNLOCK,
+  XP, LEVEL, SCORE, STREAK, MILESTONES, SET, BADGES, WELCOME, MISSIONS, MISSION_COUNT, ACHIEVEMENTS, TIERS, UNLOCK, STARS, POINTS,
 } from '../data/economy.js'
 import { seeded } from './rand.js'
+import { starsOf, starTotal } from './stars.js'
 
 // ---- XP and levels ----
 /** XP the first time a card of rarity `ri` is opened, and every time: XP.perRarity. */
@@ -103,13 +104,20 @@ export function drawMissions(scope, key, arcade) {
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]] }
   return pool.slice(0, MISSION_COUNT[scope]).map((id) => ({ id, p: 0, c: false }))
 }
-/** Starts a new day's or week's missions when the date has moved on. Returns true if anything changed. */
+/** Starts a new day's or week's missions when the date has moved on. Finished missions nobody claimed are paid first
+ *  (S.notice says how many), so a reward is never lost to the clock. Returns true if anything changed. */
 export function syncMissions(S, date = new Date()) {
   let changed = false
   for (const scope of ['d', 'w']) {
     const key = scope === 'd' ? dayKey(date) : weekKey(date)
     const have = S.missions[scope].key
     if (have === key || have > key) continue // same period, or the clock moved back: keep what was drawn and claimed
+    for (const m of missionList(S, scope)) {
+      if (!m.done || m.c) continue
+      S.missions[scope].list[m.i].c = true
+      grant(S, m.reward, 'mission')
+      S.notice = (S.notice || 0) + 1
+    }
     S.missions[scope] = { key, list: drawMissions(scope, key, levelFor(S.xp) >= UNLOCK.arcade) }
     changed = true
   }
@@ -147,6 +155,7 @@ export function claimMission(S, scope, i) {
   if (m.p < g.n) return refuse('unfinished')
   m.c = true
   grant(S, g.reward, 'mission')
+  if (S.league) S.league.pts = (S.league.pts || 0) + POINTS.mission // league points for this week
   return { ok: true, reward: g.reward }
 }
 
@@ -186,10 +195,10 @@ export function setProgress(S, set) {
 /** The sets of one theme. */
 export const setsOf = (t) => SETS.filter((s) => s.themeId === t.id)
 
-// Collection score: owned unique cards by rarity (duplicates do not count).
+// Collection score: owned unique cards by rarity, and the same again for each star on them (duplicates do not count).
 export function collectionScore(S) {
   let n = 0
-  for (const t of T) for (const c of t.cards) if (have(S, c)) n += SCORE[c.ri]
+  for (const t of T) for (const c of t.cards) if (have(S, c)) n += SCORE[c.ri] * (1 + starsOf(S, c.key))
   return n
 }
 
@@ -220,6 +229,11 @@ export function statValue(S, stat) {
     case 'lgWeeks': return S.counts.leagueWeeks || 0
     case 'lgFirst': return S.counts.leagueFirst || 0
     case 'lgPodium': return S.counts.leaguePodium || 0
+    // CT Ripz 3: stars, Showdown and divisions
+    case 'stars': return starTotal(S)
+    case 'maxed': return Object.values(S.stars || {}).filter((n) => n >= STARS.max).length
+    case 'showBest': return S.show ? S.show.best : 0
+    case 'division': return S.counts.divBest || 0
     default: return 0
   }
 }
@@ -249,11 +263,27 @@ export function claimItem(S, id) {
   grant(S, it.reward, it.kind === 'ach' ? 'achievement' : 'collection')
   return { ok: true, reward: it.reward }
 }
+/** Which collection rewards are ready, by where they are claimed: { binder, stats, theme } (`theme`: the id of the first
+ *  theme with a Binder reward, or null). Rarity badges and achievements are in Stats, milestones and sets in the Binder. */
+export function readyRewards(S) {
+  const out = { binder: 0, stats: 0, theme: null }
+  for (const it of ITEMS.values()) {
+    if (S.claimed[it.id] || !reached(S, it)) continue
+    if (it.kind === 'ms' || it.kind === 'set') { out.binder++; out.theme = out.theme || it.id.split(':')[1] } else out.stats++
+  }
+  return out
+}
 /** How many collection rewards are ready to claim. */
-export function readyCount(S) {
-  let n = 0
-  for (const it of ITEMS.values()) if (!S.claimed[it.id] && reached(S, it)) n++
-  return n
+export const readyCount = (S) => { const r = readyRewards(S); return r.binder + r.stats }
+/** Finished missions waiting for their button. */
+export const readyMissions = (S) => ['d', 'w'].reduce((n, sc) => n + missionList(S, sc).filter((m) => m.done && !m.c).length, 0)
+/** Claims every finished mission and collection reward. Returns { ok, count, coins, ink, packs: [tier ids] }. */
+export function claimAll(S) {
+  const out = { ok: false, count: 0, coins: 0, ink: 0, packs: [] }
+  const add = (r) => { if (!r.ok) return; out.ok = true; out.count++; out.coins += r.reward.coins || 0; out.ink += r.reward.ink || 0; if (r.reward.pack) out.packs.push(r.reward.pack) }
+  for (const sc of ['d', 'w']) for (const m of missionList(S, sc)) if (m.done && !m.c) add(claimMission(S, sc, m.i))
+  for (const it of ITEMS.values()) if (!S.claimed[it.id] && reached(S, it)) add(claimItem(S, it.id))
+  return out
 }
 /** Remembers achievements that have been reached (so a locked sticker stays unlocked). Returns true if any are new. */
 export function noteAchievements(S) {

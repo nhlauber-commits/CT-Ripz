@@ -4,7 +4,7 @@
 // CPU players are always shown with a CPU tag (`cpu: true` on every row and entry).
 import { T } from '../data/game.js'
 import { hash } from '../art/helpers.js' // also builds t.cards for every theme
-import { TIERS, FEED, LEAGUE, LIFETIME } from '../data/economy.js'
+import { TIERS, FEED, LEAGUE, LIFETIME, DIVISIONS, MOVES, POINTS } from '../data/economy.js'
 import { HANDLES } from '../data/social.js'
 import { seeded } from './rand.js'
 import { rollPack } from './economy.js'
@@ -60,16 +60,19 @@ export function minePulls(S, byKey) {
 export const weekStart = (week) => { const [y, m, d] = week.split('-').map(Number); return new Date(y, m - 1, d).getTime() }
 export const weekEnd = (week) => { const [y, m, d] = week.split('-').map(Number); return new Date(y, m - 1, d + 7).getTime() }
 
-/** The 20 CPU players of one week: [{ name, final, e }], the handles picked by a seeded shuffle of the list. */
-export function roster(week) {
-  const rand = seeded(hash('lg:' + week))
+/** The division a save or result is in, always a valid index. */
+const divOf = (d) => clamp(Number.isInteger(d) ? d : 0, 0, DIVISIONS.length - 1)
+/** The 20 CPU players of one week in one division (an index into DIVISIONS): [{ name, final, e }], the handles picked by a seeded shuffle of the list. */
+export function roster(week, div = 0) {
+  const D = DIVISIONS[divOf(div)]
+  const rand = seeded(hash('lg:' + week + (div ? ':' + div : '')))
   const pool = HANDLES.slice()
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]] }
   return pool.slice(0, LEAGUE.cpus).map((name) => {
     const skill = seeded(hash('skill:' + name))() // the CPU's steady strength, the same every week
     const u = LEAGUE.skill * skill + (1 - LEAGUE.skill) * rand()
     const [e0, e1] = LEAGUE.e
-    return { name, final: Math.round(LEAGUE.low + (LEAGUE.high - LEAGUE.low) * Math.pow(u, LEAGUE.skew)), e: e0 + (e1 - e0) * rand() }
+    return { name, final: Math.round(D.low + (D.high - D.low) * Math.pow(u, LEAGUE.skew)), e: e0 + (e1 - e0) * rand() }
   })
 }
 
@@ -78,15 +81,15 @@ export function roster(week) {
  * Rows are { rank, name, cpu, you, gain }. `at` is the time to show (ms); at or after the week's end it is the final table.
  * Returns { week, rows, rank (the player's place), gain, p (0 to 1 through the week), final, left (ms to the reset) }.
  */
-export function league(week, { gain = 0, at = Date.now() } = {}) {
+export function league(week, { gain = 0, at = Date.now(), div = 0 } = {}) {
   const a = weekStart(week), b = weekEnd(week)
   const p = clamp((at - a) / (b - a), 0, 1)
-  const rows = roster(week).map((c) => ({ name: c.name, cpu: true, you: false, gain: Math.floor(c.final * Math.pow(p, c.e)) }))
+  const rows = roster(week, div).map((c) => ({ name: c.name, cpu: true, you: false, gain: Math.floor(c.final * Math.pow(p, c.e)) }))
   rows.push({ name: 'You', cpu: false, you: true, gain: Math.max(0, Math.floor(gain)) })
   // best first; on a tie the CPU stays ahead of the player
   rows.sort((x, y) => y.gain - x.gain || (x.you ? 1 : y.you ? -1 : 0))
   rows.forEach((r, i) => { r.rank = i + 1 })
-  return { week, rows, rank: rows.find((r) => r.you).rank, gain: rows.find((r) => r.you).gain, p, final: p >= 1, left: Math.max(0, b - at) }
+  return { week, div: divOf(div), rows, rank: rows.find((r) => r.you).rank, gain: rows.find((r) => r.you).gain, p, final: p >= 1, left: Math.max(0, b - at) }
 }
 
 // ---- lifetime standing ----
@@ -116,7 +119,19 @@ export function lifetime(now = Date.now(), playerScore = 0) {
 }
 
 // ---- the player's league record (S.league) ----
-export const freshLeague = () => ({ week: '', start: 0, results: [] })
+/** div: the division (index into DIVISIONS). pts: this week's points from missions. round: this week's best Showdown round. */
+export const freshLeague = () => ({ week: '', start: 0, results: [], div: 0, pts: 0, round: 0 })
+/** This week's league points and where they came from: { cards, missions, show, total }. */
+export function leaguePoints(S) {
+  const cards = Math.max(0, collectionScore(S) - S.league.start), missions = S.league.pts || 0, show = (S.league.round || 0) * POINTS.round
+  return { cards, missions, show, total: cards + missions + show }
+}
+/** Where a finish in place `rank` leads: 1 up a division, -1 down, 0 stays. */
+export function moveFor(rank, div) {
+  if (rank <= MOVES.up && div < DIVISIONS.length - 1) return 1
+  if (rank > LEAGUE.cpus + 1 - MOVES.down && div > 0) return -1
+  return 0
+}
 const num = (v) => (typeof v == 'number' && isFinite(v) && v >= 0 ? Math.floor(v) : 0)
 /** Repairs S.league from a loaded save. */
 const newest = (a, b) => (a.week < b.week ? 1 : a.week > b.week ? -1 : 0)
@@ -124,13 +139,13 @@ export function loadLeague(s) {
   const l = s && typeof s == 'object' ? s : {}
   const results = (Array.isArray(l.results) ? l.results : [])
     .filter((r) => r && typeof r.week == 'string' && num(r.rank) >= 1)
-    .map((r) => ({ week: r.week, rank: num(r.rank), gain: num(r.gain), claimed: !!r.claimed }))
+    .map((r) => ({ week: r.week, rank: num(r.rank), gain: num(r.gain), div: divOf(r.div), claimed: !!r.claimed }))
   const byWeek = new Map() // one result per week: an older save may hold a duplicate (keep the claimed one)
   for (const r of results) if (!byWeek.has(r.week) || (r.claimed && !byWeek.get(r.week).claimed)) byWeek.set(r.week, r)
   const one = results.filter((r) => byWeek.get(r.week) === r)
   // every unclaimed result is kept (it still owes a prize); claimed ones are trimmed to LEAGUE.keep
   const kept = one.filter((r) => !r.claimed).concat(one.filter((r) => r.claimed).sort(newest).slice(0, LEAGUE.keep))
-  return { week: typeof l.week == 'string' ? l.week : '', start: num(l.start), results: kept.sort((a, b) => (a.week < b.week ? 1 : -1)) }
+  return { week: typeof l.week == 'string' ? l.week : '', start: num(l.start), results: kept.sort((a, b) => (a.week < b.week ? 1 : -1)), div: divOf(l.div), pts: num(l.pts), round: num(l.round) }
 }
 
 /**
@@ -145,15 +160,17 @@ export function syncLeague(S, date = new Date()) {
   // After weeks closed, one result is right: the score cannot change while the game is closed, so all of the gain
   // happened in the last active week (L.week). The skipped weeks had no activity and pay nothing.
   if (L.week && !L.results.some((r) => r.week === L.week)) {
-    const t = league(L.week, { gain: score - L.start, at: weekEnd(L.week) })
-    L.results.unshift({ week: L.week, rank: t.rank, gain: t.gain, claimed: false })
+    const div = divOf(L.div), t = league(L.week, { gain: leaguePoints(S).total, at: weekEnd(L.week), div })
+    L.results.unshift({ week: L.week, rank: t.rank, gain: t.gain, div, claimed: false })
+    L.div = div + moveFor(t.rank, div)
+    S.counts.divBest = Math.max(S.counts.divBest || 0, L.div)
     S.counts.leagueWeeks = (S.counts.leagueWeeks || 0) + 1
     if (t.rank === 1) S.counts.leagueFirst = (S.counts.leagueFirst || 0) + 1
     if (t.rank <= LEAGUE.rewards.length) S.counts.leaguePodium = (S.counts.leaguePodium || 0) + 1
     const open = L.results.filter((r) => !r.claimed), done = L.results.filter((r) => r.claimed).slice(0, LEAGUE.keep)
     L.results = open.concat(done).sort((a, b) => (a.week < b.week ? 1 : -1))
   }
-  L.week = now; L.start = score
+  L.week = now; L.start = score; L.pts = 0; L.round = 0
   return true
 }
 
@@ -163,6 +180,9 @@ export const nth = (n) => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; ret
 /** The reward for finishing in place `rank` (1-based), or null below the podium. */
 export const prizeFor = (rank) => LEAGUE.rewards[rank - 1] || null
 
+/** The division's weekly payment for a result (nothing for a week with no points). */
+export const payFor = (r) => (r.gain > 0 ? DIVISIONS[divOf(r.div)].pay : 0)
+
 /** Claims a finished week's result once: pays the prize (a stash pack or coins) and marks it. Below the podium it just closes. */
 export function claimLeague(S, week) {
   const r = S.league.results.find((x) => x.week === week)
@@ -171,7 +191,9 @@ export function claimLeague(S, week) {
   r.claimed = true
   const reward = prizeFor(r.rank)
   if (reward) grant(S, reward, 'league')
-  return { ok: true, rank: r.rank, reward }
+  const pay = payFor(r)
+  if (pay) grant(S, { coins: pay }, 'league')
+  return { ok: true, rank: r.rank, reward, pay }
 }
 /** The oldest finished week not yet claimed, or null. */
 export const pending = (S) => S.league.results.filter((r) => !r.claimed).slice(-1)[0] || null
